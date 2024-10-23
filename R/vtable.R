@@ -7,11 +7,25 @@
 #' @param data A `data.frame` to be represented in the table.
 #' @param columns Default columns configuration list for `data`.
 #' @param sort Enable columns sorting.
+#' @param groupBy Enable the group display function to display the hierarchical structure of the group fields in the data.
+#'  The value is the group field name, which can be configured as one field or an array of multiple fields.
 #' @param showHeader Whether to display the table header.
 #' @param transpose Whether to transpose, default is false.
 #' @param frozenColCount The number of frozen columns.
 #' @param frozenRowCount The number of frozen columns(including the header).
 #' @param rightFrozenColCount Freeze Columns Right.
+#' @param widthMode Table column width calculation mode, can be 'standard' (standard mode),
+#'  'adaptive' (container width adaptive mode) or 'autoWidth' (automatic width mode), default is 'standard'.
+#'   * 'standard': Use the width specified by the width property as the column width.
+#'   * 'adaptive': Use the width of the table container to allocate column width.
+#'   * 'autoWidth': Calculate column width automatically based on the width of the column header and body cells content, ignoring the width property settings.
+#' @param heightMode The calculation mode of table row height, which can be 'standard' (standard mode),
+#'  'adaptive' (adaptive container height mode) or 'autoHeight' (automatic row height mode), the default is 'standard'.
+#'   * 'standard': use defaultRowHeight and defaultHeaderRowHeight as row height.
+#'   * 'adaptive': Use the height of the container to assign the height of each row.
+#'   * 'autoHeight': Automatically calculate line height based on content, based on fontSize and lineHeight(font height)，include padding.
+#'    The related collocation setting item autoWrapText automatically wraps the line, and the line height can be calculated according to the content of
+#'    the multi-line text after the line wrap.
 #' @param autoWrapText Whether to automatically wrap text.
 #' @param autoFillWidth The configuration item autoFillWidth is used to control whether to automatically fill the container width.
 #'  Different from the effect of adaptive adaptive container of width mode widthMode, autoFillWidth controls that only when the number of columns is small,
@@ -21,6 +35,7 @@
 #'  Different from the effect of adaptive adaptive container of height mode heightMode, autoFillHeight controls that only when the number of rows is small,
 #'  the table can automatically fill the height of the container, but when the number of rows exceeds the container, according to the actual situation
 #'  A scroll bar can appear to set the row height.
+#'  @param enableTreeStickCell Enable the group title sticking function.
 #'  @param ... Additional parameters.
 #'
 #' @inheritParams htmlwidgets::createWidget
@@ -34,17 +49,23 @@
 #' @importFrom htmlwidgets createWidget sizingPolicy
 #'
 #' @export
+#'
+#' @example examples/vtable.R
 vtable <- function(data,
                    columns = NULL,
                    sort = TRUE,
+                   groupBy = NULL,
                    showHeader = TRUE,
                    transpose = FALSE,
                    frozenColCount = 0,
                    frozenRowCount = 0,
                    rightFrozenColCount = 0,
+                   widthMode = c("standard", "adaptive", "autoWidth"),
+                   heightMode = c("standard", "adaptive", "autoHeight"),
                    autoWrapText = FALSE,
                    autoFillWidth = TRUE,
                    autoFillHeight = FALSE,
+                   enableTreeStickCell = FALSE,
                    ...,
                    width = NULL,
                    height = NULL,
@@ -52,17 +73,21 @@ vtable <- function(data,
   if (is.null(columns))
     columns <- columns_default(data, sort = sort)
   x <- list(
-    specs = list(
+    specs = list_(
       records = prepare_data(data),
       columns = columns,
+      groupBy = groupBy,
       showHeader = showHeader,
       transpose = transpose,
       frozenColCount = frozenColCount,
       frozenRowCount = frozenRowCount,
       rightFrozenColCount = rightFrozenColCount,
+      widthMode = match.arg(widthMode),
+      heightMode = match.arg(heightMode),
       autoWrapText = autoWrapText,
       autoFillWidth = autoFillWidth,
       autoFillHeight = autoFillHeight,
+      enableTreeStickCell = enableTreeStickCell,
       ...
     )
   )
@@ -89,26 +114,3 @@ vtable <- function(data,
   )
 }
 
-#' Shiny bindings for vtable
-#'
-#' Output and render functions for using vtable within Shiny
-#' applications and interactive Rmd documents.
-#'
-#' @inheritParams htmlwidgets::shinyWidgetOutput
-#' @inheritParams htmlwidgets::shinyRenderWidget
-#'
-#' @name vtable-shiny
-#'
-#' @importFrom htmlwidgets shinyWidgetOutput
-#'
-#' @export
-vtableOutput <- function(outputId, width = "100%", height = "400px"){
-  shinyWidgetOutput(outputId, "vtable", width, height, package = "vtabler")
-}
-
-#' @rdname vtable-shiny
-#' @export
-renderVtable <- function(expr, env = parent.frame(), quoted = FALSE) {
-  if (!quoted) { expr <- substitute(expr) } # force quoted
-  shinyRenderWidget(expr, vtableOutput, env, quoted = TRUE)
-}
