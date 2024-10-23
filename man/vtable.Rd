@@ -4,10 +4,53 @@
 \alias{vtable}
 \title{Create interactive tables with VTable}
 \usage{
-vtable(..., width = NULL, height = NULL, elementId = NULL)
+vtable(
+  data,
+  columns = NULL,
+  sort = TRUE,
+  showHeader = TRUE,
+  transpose = FALSE,
+  frozenColCount = 0,
+  frozenRowCount = 0,
+  rightFrozenColCount = 0,
+  autoWrapText = FALSE,
+  autoFillWidth = TRUE,
+  autoFillHeight = FALSE,
+  ...,
+  width = NULL,
+  height = NULL,
+  elementId = NULL
+)
 }
 \arguments{
-\item{...}{Additional parameters.}
+\item{data}{A \code{data.frame} to be represented in the table.}
+
+\item{columns}{Default columns configuration list for \code{data}.}
+
+\item{sort}{Enable columns sorting.}
+
+\item{showHeader}{Whether to display the table header.}
+
+\item{transpose}{Whether to transpose, default is false.}
+
+\item{frozenColCount}{The number of frozen columns.}
+
+\item{frozenRowCount}{The number of frozen columns(including the header).}
+
+\item{rightFrozenColCount}{Freeze Columns Right.}
+
+\item{autoWrapText}{Whether to automatically wrap text.}
+
+\item{autoFillWidth}{The configuration item autoFillWidth is used to control whether to automatically fill the container width.
+Different from the effect of adaptive adaptive container of width mode widthMode, autoFillWidth controls that only when the number of columns is small,
+the table can automatically fill the width of the container, but when the number of columns exceeds the container, according to the actual situation
+A scroll bar can appear to set the column width.}
+
+\item{autoFillHeight}{The configuration item autoFillHeight is used to control whether to automatically fill the container height.
+Different from the effect of adaptive adaptive container of height mode heightMode, autoFillHeight controls that only when the number of rows is small,
+the table can automatically fill the height of the container, but when the number of rows exceeds the container, according to the actual situation
+A scroll bar can appear to set the row height.
+@param ... Additional parameters.}
 
 \item{width}{Fixed width for widget (in css units). The default is
 \code{NULL}, which results in intelligent automatic sizing based on the
@@ -20,10 +63,6 @@ widget's container.}
 \item{elementId}{Use an explicit element ID for the widget (rather than an
 automatically generated one). Useful if you have other JavaScript that
 needs to explicitly discover and interact with a specific widget instance.}
-
-\item{data}{Can be a \code{data.frame} if function used with other layers functions or a list of parameters for configuring a chart.}
-
-\item{mapping}{Default list of aesthetic mappings to use for chart, only used if \code{data} is a \code{data.frame}.}
 }
 \value{
 A \code{\link[=vtable]{vtable()}} \code{htmlwidget} object.
