@@ -74,9 +74,11 @@ A scroll bar can appear to set the column width.}
 \item{autoFillHeight}{The configuration item autoFillHeight is used to control whether to automatically fill the container height.
 Different from the effect of adaptive adaptive container of height mode heightMode, autoFillHeight controls that only when the number of rows is small,
 the table can automatically fill the height of the container, but when the number of rows exceeds the container, according to the actual situation
-A scroll bar can appear to set the row height.
-@param enableTreeStickCell Enable the group title sticking function.
-@param ... Additional parameters.}
+A scroll bar can appear to set the row height.}
+
+\item{enableTreeStickCell}{Enable the group title sticking function.}
+
+\item{...}{Additional parameters.}
 
 \item{width}{Fixed width for widget (in css units). The default is
 \code{NULL}, which results in intelligent automatic sizing based on the
