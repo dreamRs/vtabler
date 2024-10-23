@@ -9,6 +9,8 @@
 #' @param sort Enable columns sorting.
 #' @param groupBy Enable the group display function to display the hierarchical structure of the group fields in the data.
 #'  The value is the group field name, which can be configured as one field or an array of multiple fields.
+#' @param selection Selection mode for rows: `"checkbox"` (multiple) or `"radio"` (single).
+#'  In shiny application, retrieve selection through `input$<outputId>_selection`.
 #' @param showHeader Whether to display the table header.
 #' @param transpose Whether to transpose, default is false.
 #' @param frozenColCount The number of frozen columns.
@@ -55,6 +57,7 @@ vtable <- function(data,
                    columns = NULL,
                    sort = TRUE,
                    groupBy = NULL,
+                   selection = NULL,
                    showHeader = TRUE,
                    transpose = FALSE,
                    frozenColCount = 0,
@@ -75,7 +78,7 @@ vtable <- function(data,
   x <- list(
     specs = list_(
       records = prepare_data(data),
-      columns = columns,
+      columns = add_column_selection(columns, selection = selection),
       groupBy = groupBy,
       showHeader = showHeader,
       transpose = transpose,

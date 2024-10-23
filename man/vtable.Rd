@@ -9,6 +9,7 @@ vtable(
   columns = NULL,
   sort = TRUE,
   groupBy = NULL,
+  selection = NULL,
   showHeader = TRUE,
   transpose = FALSE,
   frozenColCount = 0,
@@ -35,6 +36,9 @@ vtable(
 
 \item{groupBy}{Enable the group display function to display the hierarchical structure of the group fields in the data.
 The value is the group field name, which can be configured as one field or an array of multiple fields.}
+
+\item{selection}{Selection mode for rows: \code{"checkbox"} (multiple) or \code{"radio"} (single).
+In shiny application, retrieve selection through \verb{input$<outputId>_selection}.}
 
 \item{showHeader}{Whether to display the table header.}
 
