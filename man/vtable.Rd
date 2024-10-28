@@ -6,7 +6,7 @@
 \usage{
 vtable(
   data,
-  columns = NULL,
+  columns = vcolumns(),
   sort = TRUE,
   groupBy = NULL,
   selection = NULL,
@@ -30,7 +30,7 @@ vtable(
 \arguments{
 \item{data}{A \code{data.frame} to be represented in the table.}
 
-\item{columns}{Default columns configuration list for \code{data}.}
+\item{columns}{Default columns configuration list, see \code{\link[=vcolumns]{vcolumns()}} or examples.}
 
 \item{sort}{Enable columns sorting.}
 
@@ -112,6 +112,42 @@ library(palmerpenguins)
 
 # Default table
 vtable(penguins)
+
+
+## Columns configuration
+# Configure specific column
+vtable(
+  penguins, 
+  columns = vcolumns(
+    species = vcol_props(
+      title = "Species",
+      sort = FALSE,
+      width = 200
+    )
+  )
+)
+
+# Display only columns specified
+vtable(
+  penguins, 
+  columns = vcolumns(
+    species = vcol_props(title = "Species"),
+    bill_length_mm = vcol_props(title = "Bill length"),
+    .include_all_columns = FALSE
+  )
+)
+
+# Use default properties for columns
+vtable(
+  penguins, 
+  columns = vcolumns(
+    species = vcol_props(title = "Species"),
+    .default_col_props = vcol_props(sort = FALSE)
+  )
+)
+
+
+## Table options
 
 # Adjust columns width
 vtable(penguins, widthMode = "autoWidth")

@@ -5,7 +5,7 @@
 #' VTable is a table component library, see more about it here : [https://www.visactor.io/vtable](https://www.visactor.io/vtable).
 #'
 #' @param data A `data.frame` to be represented in the table.
-#' @param columns Default columns configuration list for `data`.
+#' @param columns Default columns configuration list, see [vcolumns()] or examples.
 #' @param sort Enable columns sorting.
 #' @param groupBy Enable the group display function to display the hierarchical structure of the group fields in the data.
 #'  The value is the group field name, which can be configured as one field or an array of multiple fields.
@@ -54,7 +54,7 @@
 #'
 #' @example examples/vtable.R
 vtable <- function(data,
-                   columns = NULL,
+                   columns = vcolumns(),
                    sort = TRUE,
                    groupBy = NULL,
                    selection = NULL,
@@ -77,8 +77,8 @@ vtable <- function(data,
     columns <- columns_default(data, sort = sort)
   x <- list(
     specs = list_(
-      records = prepare_data(data),
-      columns = add_column_selection(columns, selection = selection),
+      records = process_data(data),
+      columns = process_columns(data, columns, sort = sort, selection = selection),
       groupBy = groupBy,
       showHeader = showHeader,
       transpose = transpose,

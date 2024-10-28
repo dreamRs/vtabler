@@ -1,6 +1,37 @@
 
 pkgload::load_all()
 
+vtable(penguins)
+
+vtable(
+  penguins, 
+  columns = vcolumns(
+    species = vcol_props(
+      title = "Species",
+      sort = FALSE,
+      width = 200
+    )
+  )
+)
+
+vtable(
+  penguins, 
+  columns = vcolumns(
+    species = vcol_props(title = "Species"),
+    bill_length_mm = vcol_props(title = "Bill length"),
+    .include_all_columns = FALSE
+  )
+)
+
+vtable(
+  penguins, 
+  columns = vcolumns(
+    species = vcol_props(title = "Species"),
+    .default_col_props = vcol_props(sort = FALSE)
+  )
+)
+
+
 
 vtable(penguins, pagination = list(perPageCount = 10))
 
@@ -8,16 +39,33 @@ vtable(penguins, pagination = list(perPageCount = 10))
 vtable(penguins, theme = "bright")
 
 
-vtable(
-  penguins,
-  columns = c(
-    list(list(
-      field = "selection",
-      title = "",
-      width = 60,
-      headerType = "checkbox",
-      cellType = "checkbox"
-    )),
-    columns_default(penguins)
-  )
+
+vtable(penguins, columns = vcolumns(species = vcol_props(width = 200), .include_all_columns = TRUE, .default_col_props))
+
+
+
+
+library(rlang)
+
+is_named(list(a = 1, b = 2, 5))
+
+
+columns_default(penguins[, 1])
+
+x <- list(
+  species = list(title = "Species")
+)
+
+
+
+setdiff(names(penguins), "species")
+
+c(
+  lapply(
+    X = seq_along(x),
+    FUN = function(i) {
+      modifyList(x[[i]], list(field = names(x)[i]))
+    }
+  ),
+  columns_default(penguins[, setdiff(names(penguins), "species"), drop = FALSE], sort = TRUE)
 )
