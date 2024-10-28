@@ -15,6 +15,9 @@ Imports:
     htmlwidgets,
     rlang
 Suggests:
-  ggplot2,
-  palmerpenguins,
-  shiny
+    ggplot2,
+    knitr,
+    palmerpenguins,
+    rmarkdown,
+    shiny
+VignetteBuilder: knitr

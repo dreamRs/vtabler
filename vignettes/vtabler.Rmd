@@ -1,0 +1,118 @@
+---
+title: "vtabler"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{vtabler}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>"
+)
+```
+
+```{r setup}
+library(vtabler)
+library(palmerpenguins)
+```
+
+
+## Basic usage
+
+Create a table with `vtable()`:
+
+```{r basic-usage}
+vtable(penguins)
+```
+
+
+### Width mode
+
+Default width mode is 'standard' (use the width specified by the width property as the column width), an alternative is 'autoWidth' (Calculate column width automatically based on the width of the column header and body cells content, ignoring the width property settings).
+
+```{r width-mode-auto}
+vtable(penguins, widthMode = "autoWidth")
+```
+
+
+
+### Column configuration
+
+Use `vcolumns()` to configure columns:
+
+```{r col-config-1}
+vtable(
+  penguins, 
+  columns = vcolumns(
+    species = vcol_props(
+      title = "Species",
+      sort = FALSE,
+      width = 200
+    )
+  )
+)
+```
+
+By default all columns are displayed, you can restrict this to columns with a configuration:
+
+```{r col-config-2}
+vtable(
+  penguins, 
+  columns = vcolumns(
+    species = vcol_props(title = "Species"),
+    bill_length_mm = vcol_props(title = "Bill length"),
+    .include_all_columns = FALSE
+  )
+)
+```
+
+You use a default configuration for all columns:
+
+```{r col-config-3}
+vtable(
+  penguins, 
+  columns = vcolumns(
+    species = vcol_props(title = "Species"),
+    .default_col_props = vcol_props(style = list(textAlign = "center"))
+  )
+)
+```
+
+
+
+## Sorting
+
+Tables are sortable by default. Disable sorting with:
+
+```{r sort-1}
+vtable(penguins, sort = FALSE)
+```
+
+
+Active sorting on a specific column:
+
+```{r sort-2}
+vtable(
+  penguins, 
+  sort = FALSE,
+  columns = vcolumns(
+    bill_length_mm = vcol_props(sort = TRUE)
+  )
+)
+```
+
+Define initial sorting state with:
+
+```{r sort-3}
+vtable(
+  penguins, 
+  sortState = list(
+    list(field = "bill_length_mm", order = "desc")
+  )
+)
+```
+
+

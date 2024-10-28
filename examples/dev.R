@@ -3,6 +3,11 @@ pkgload::load_all()
 
 vtable(penguins)
 
+
+vtable(penguins, sortState = list(list(field = "bill_length_mm", order = "desc")))
+
+vtable(penguins, widthMode = "autoWidth", theme = list(scrollStyle = list(visible = "always")))
+
 vtable(
   penguins, 
   columns = vcolumns(
@@ -32,6 +37,38 @@ vtable(
 )
 
 
+vtable(
+  penguins, 
+  columns = vcolumns(
+    bill_length_mm = vcol_props(
+      title = "bill_length_mm",
+      style = list(
+        bgColor = "steelblue"
+      )
+    )
+  )
+)
+
+
+vtable(
+  penguins, 
+  columns = vcolumns(
+    species = vcol_props(title = "Species"),
+    .default_col_props = vcol_props(style = list(textAlign = "center"))
+  )
+)
+
+vtable(
+  penguins, 
+  columns = vcolumns(
+    bill_length_mm = vcol_props(
+      title = "bill_length_mm",
+      style = list(
+        bgColor = JS("args => args.dataValue > 39 ? 'steelblue' : 'forestgreen';")
+      )
+    )
+  )
+)
 
 vtable(penguins, pagination = list(perPageCount = 10))
 

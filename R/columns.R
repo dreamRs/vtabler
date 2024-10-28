@@ -67,7 +67,14 @@ process_columns <- function(data,
   cols <- lapply(
     X = seq_along(columns),
     FUN = function(i) {
-      res <- modifyList(columns[[i]], list(field = names(columns)[i]))
+      res <- modifyList(
+        x = columns[[i]], 
+        val = list(
+          field = names(columns)[i]
+        )
+      )
+      if (is.null(res$title))
+        res$title <-  names(columns)[i]
       if (is.null(res$sort))
         res$sort <- sort
       return(res)
@@ -82,8 +89,14 @@ process_columns <- function(data,
         .default_col_props = attr(columns, ".default_col_props")
       )
     )
+    cols <- cols[match(x = get_cols_field(cols), table = unique(c(names(data), get_cols_field(cols))))]
   }
   add_column_selection(cols, selection = selection)
+}
+
+
+get_cols_field <- function(x) {
+  unlist(lapply(x, `[[`, "field"))
 }
 
 
