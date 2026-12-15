@@ -22,6 +22,8 @@ vtable(
   autoFillHeight = FALSE,
   enableTreeStickCell = FALSE,
   theme = getOption("vtabler.theme"),
+  editable = FALSE,
+  edit_trigger = "doubleclick",
   ...,
   width = NULL,
   height = NULL,
@@ -88,6 +90,13 @@ A scroll bar can appear to set the row height.}
 \code{"bootstrap"} to use colors of the page, a theme created with \code{\link[=vtable_theme]{vtable_theme()}},
 or a \code{list} of theme properties, see \href{https://visactor.io/vtable/option/ListTable#theme}{online documentation}.
 Default theme for all tables can be set with \code{options(vtabler.theme = ...)}.}
+
+\item{editable}{Make all columns editable, with an editor chosen according to the type of each column
+(see \link{editors}). Use \code{editor} in \code{\link[=vcol_props]{vcol_props()}} to make only some columns editable.
+In Shiny, edits are sent to \verb{input$<outputId>_edit}, see \code{\link[=vtable_edit_data]{vtable_edit_data()}}.}
+
+\item{edit_trigger}{How to start editing a cell: \code{"doubleclick"} (default), \code{"click"}, \code{"keydown"}
+(start typing on a selected cell) or \code{"api"}. Several values can be used.}
 
 \item{...}{Additional parameters.}
 

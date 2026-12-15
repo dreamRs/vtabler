@@ -1,5 +1,6 @@
 import "widgets";
 import * as VTable from "@visactor/vtable";
+import { InputEditor, DateInputEditor, ListEditor, TextAreaEditor } from "@visactor/vtable-editors";
 
 // ---- Themes ----
 
@@ -339,9 +340,117 @@ function evalFunction(code) {
   return new Function("return (" + code + ");")();
 }
 
+
+// ---- Editors ----
+
+// Convert an edited value (string) to the type of the column.
+// Returns null for empty values and NaN for invalid ones.
+function convertValue(value, type) {
+  if (value === null || value === undefined) return null;
+  if (typeof value !== "string") value = String(value);
+  const v = value.trim();
+  if (v === "" || v === "NA") return null;
+  switch (type) {
+    case "numeric":
+    case "integer": {
+      // accept a comma as decimal separator if there is no dot
+      const n = Number(v.indexOf(".") < 0 ? v.replace(",", ".") : v);
+      if (isNaN(n)) return NaN;
+      if (type === "integer" && !Number.isInteger(n)) return NaN;
+      return n;
+    }
+    case "logical":
+      if (/^(true|t|yes|1)$/i.test(v)) return true;
+      if (/^(false|f|no|0)$/i.test(v)) return false;
+      return NaN;
+    case "date":
+      return /^\d{4}-\d{2}-\d{2}$/.test(v) && !isNaN(new Date(v).getTime()) ? v : NaN;
+    default:
+      return value;
+  }
+}
+
+function isInvalid(value) {
+  return typeof value === "number" && isNaN(value);
+}
+
+// Add type conversion and validation to an editor class
+function typed(EditorClass) {
+  return class extends EditorClass {
+    constructor(config, type, validate) {
+      super(config);
+      this.vtablerType = type;
+      this.vtablerValidate = validate;
+    }
+    onStart(context) {
+      // show values as text in editors (e.g. TRUE/FALSE in list editor)
+      const value = context.value;
+      const text = value === null || value === undefined ? "" : (typeof value === "boolean" ? String(value).toUpperCase() : value);
+      super.onStart(Object.assign({}, context, { value: text }));
+    }
+    getValue() {
+      return convertValue(super.getValue(), this.vtablerType);
+    }
+    validateValue(newValue, oldValue, position, table) {
+      let valid = !isInvalid(newValue);
+      if (valid && typeof this.vtablerValidate === "function") {
+        const record = table ? table.getRecordByCell(position.col, position.row) : undefined;
+        try {
+          valid = this.vtablerValidate(newValue, oldValue, record) !== false;
+        } catch (e) {
+          console.error("vtabler: error in validate function:", e);
+          valid = false;
+        }
+      }
+      // invalid values are rejected: previous value is restored
+      return valid ? true : "invalidate-exit";
+    }
+  };
+}
+
+const EDITOR_CLASSES = {
+  input: typed(InputEditor),
+  textarea: typed(TextAreaEditor),
+  date: typed(DateInputEditor),
+  list: typed(ListEditor)
+};
+
+function createEditor(spec, type) {
+  const EditorClass = EDITOR_CLASSES[spec.vtabler_editor] || EDITOR_CLASSES.input;
+  const config = spec.vtabler_editor === "list" ? { values: [].concat(spec.values || []) } : undefined;
+  const validate = typeof spec.validate === "string" ? evalFunction(spec.validate) : undefined;
+  if (spec.vtabler_editor === "date") type = "date";
+  return new EditorClass(config, type, validate);
+}
+
+// Replace editors specifications from R by editors instances
+function prepareEditors(columns, fieldTypes) {
+  flattenColumns(columns).forEach((col) => {
+    const spec = col.editor;
+    if (spec && typeof spec === "object" && spec.vtabler_editor !== undefined) {
+      col.editor = createEditor(spec, (fieldTypes || {})[col.field] || "character");
+    }
+  });
+  return columns;
+}
+
+// Copy of values by row id, to report previous values of edited cells
+// (VTable's rawValue can be wrong when the table is filtered)
+function buildShadow(records, rowidField) {
+  const shadow = new Map();
+  (records || []).forEach((record) => {
+    if (record && record[rowidField] !== undefined) {
+      shadow.set(record[rowidField], Object.assign({}, record));
+    }
+  });
+  return shadow;
+}
+
 const proxyMethods = {
   update_data: function(table, x, args) {
-    table.setRecords(prepareRecords(toRecords(args.records), table.options.columns));
+    const records = prepareRecords(toRecords(args.records), table.options.columns);
+    x.shadow = buildShadow(records, x.rowidField);
+    table.setRecords(records);
   },
   sort: function(table, x, args) {
     table.updateSortState(args.sortState || null);
@@ -368,6 +477,17 @@ const proxyMethods = {
   },
   update_theme: function(table, x, args, widget) {
     widget.setTheme(args.theme, true);
+  },
+  update_cells: function(table, x, args) {
+    const rows = [].concat(args.rows || []);
+    const fields = [].concat(args.field || []);
+    const values = [].concat(args.values || []);
+    rows.forEach((rowid, i) => {
+      const value = values[i] === undefined ? null : values[i];
+      // records keep their original order in the data source: index = rowid - 1
+      table.changeCellValueBySource(rowid - 1, fields[i], value, false);
+      if (x.shadow && x.shadow.has(rowid)) x.shadow.get(rowid)[fields[i]] = value;
+    });
   }
 };
 
@@ -442,7 +562,7 @@ HTMLWidgets.widget({
         }
 
         const options = Object.assign({}, x.specs);
-        options.columns = prepareColumns(options.columns || []);
+        options.columns = prepareEditors(prepareColumns(options.columns || []), x.fieldTypes);
         options.records = prepareRecords(options.records || [], options.columns);
         themeSpec = options.theme;
         const resolved = resolveTheme(themeSpec, el);
@@ -463,6 +583,7 @@ HTMLWidgets.widget({
           config.selectionType = selCol ? selCol.cellType : null;
         }
 
+        config.shadow = x.fieldTypes ? buildShadow(options.records, config.rowidField) : null;
         vtable = new VTable.ListTable(el, options);
         const table = vtable;
         const EVENT_TYPE = VTable.ListTable.EVENT_TYPE;
@@ -478,6 +599,36 @@ HTMLWidgets.widget({
             if (args.field === config.selectionField) sendSelection();
           });
         }
+
+        // Edits, sent by batch (e.g. several cells changed at once)
+        let edits = [];
+        let editsTimer = null;
+        const flushEdits = () => {
+          editsTimer = null;
+          if (edits.length < 1) return;
+          sendInput("edit", {
+            row: edits.map((e) => e.row),
+            field: edits.map((e) => e.field),
+            value: edits.map((e) => e.value),
+            old: edits.map((e) => e.old)
+          });
+          edits = [];
+        };
+        table.on(EVENT_TYPE.CHANGE_CELL_VALUE, (args) => {
+          const record = table.getRecordByCell(args.col, args.row);
+          if (!record || record[config.rowidField] === undefined) return;
+          const field = args.field !== undefined ? args.field : table.getHeaderField(args.col, args.row);
+          const rowid = record[config.rowidField];
+          const value = args.changedValue === undefined ? null : args.changedValue;
+          let old = args.rawValue === undefined ? null : args.rawValue;
+          if (config.shadow && config.shadow.has(rowid)) {
+            const prev = config.shadow.get(rowid);
+            old = prev[field] === undefined ? null : prev[field];
+            prev[field] = value;
+          }
+          edits.push({ row: rowid, field: field, value: value, old: old });
+          if (editsTimer === null) editsTimer = setTimeout(flushEdits, 0);
+        });
 
         // Click on body cells
         table.on(EVENT_TYPE.CLICK_CELL, (args) => {

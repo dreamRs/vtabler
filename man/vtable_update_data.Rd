@@ -24,6 +24,7 @@ Other vtable proxy:
 \code{\link{vtable_filter}()},
 \code{\link{vtable_select}()},
 \code{\link{vtable_sort}()},
+\code{\link{vtable_update_cells}()},
 \code{\link{vtable_update_theme}()}
 }
 \concept{vtable proxy}

@@ -23,6 +23,7 @@
   "homepage": "https://github.com/dreamRs/vtabler#readme",
   "devDependencies": {
     "@visactor/vtable": "^1.26.9",
+    "@visactor/vtable-editors": "^1.26.9",
     "css-loader": "^7.1.5",
     "style-loader": "^4.0.0",
     "webpack": "^5.113.0",

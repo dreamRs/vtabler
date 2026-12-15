@@ -78,6 +78,7 @@ vcolumns <- function(...,
 #' @param maxWidth Limit the maximum column width of this column.
 #' @param minWidth Limit the minimum column width of this column.
 #' @param format Format of values displayed, see [format_number()] and [format_date()].
+#' @param editor Make the column editable, see [editors].
 #' @param ... Additional parameters, see [online documentation](https://visactor.io/vtable/option/ListTable#columns-text).
 #'
 #' @return A named list that can be used in [vcolumns()] to define columns properties.
@@ -99,7 +100,10 @@ vcol_props <- function(title = NULL,
                        maxWidth = NULL,
                        minWidth = NULL,
                        format = NULL,
+                       editor = NULL,
                        ...) {
+  if (!is.null(editor))
+    stopifnot("'editor' must be created with `editor_input()`, `editor_list()`, ..." = inherits(editor, "vtabler_editor"))
   if (!is.null(format))
     stopifnot("'format' must be created with `format_number()`, `format_date()`, ..." = inherits(format, "vtabler_format"))
   dropNulls(list2(
@@ -109,6 +113,7 @@ vcol_props <- function(title = NULL,
     maxWidth = maxWidth,
     minWidth = minWidth,
     fieldFormat = if (!is.null(format)) unclass(format),
+    editor = editor,
     ...
   ))
 }

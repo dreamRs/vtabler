@@ -43,6 +43,11 @@
 #'  `"bootstrap"` to use colors of the page, a theme created with [vtable_theme()],
 #'  or a `list` of theme properties, see [online documentation](https://visactor.io/vtable/option/ListTable#theme).
 #'  Default theme for all tables can be set with `options(vtabler.theme = ...)`.
+#' @param editable Make all columns editable, with an editor chosen according to the type of each column
+#'  (see [editors]). Use `editor` in [vcol_props()] to make only some columns editable.
+#'  In Shiny, edits are sent to `input$<outputId>_edit`, see [vtable_edit_data()].
+#' @param edit_trigger How to start editing a cell: `"doubleclick"` (default), `"click"`, `"keydown"`
+#'  (start typing on a selected cell) or `"api"`. Several values can be used.
 #' @param ... Additional parameters.
 #'
 #' @inheritParams htmlwidgets::createWidget
@@ -75,15 +80,23 @@ vtable <- function(data,
                    autoFillHeight = FALSE,
                    enableTreeStickCell = FALSE,
                    theme = getOption("vtabler.theme"),
+                   editable = FALSE,
+                   edit_trigger = "doubleclick",
                    ...,
                    width = NULL,
                    height = NULL,
                    elementId = NULL) {
+  data_orig <- as.data.frame(data)
   data <- process_data(data)
+  cols <- process_columns(data, columns, sort = sort, selection = selection)
+  cols <- process_editors(cols, data_orig, editable = editable)
+  editing <- has_editors(cols)
+  edit_trigger <- match.arg(edit_trigger, c("doubleclick", "click", "keydown", "api"), several.ok = TRUE)
+  args <- list(...)
   x <- list(
     specs = list_(
       records = add_rowid(data),
-      columns = process_columns(data, columns, sort = sort, selection = selection),
+      columns = cols,
       groupBy = groupBy,
       showHeader = showHeader,
       transpose = transpose,
@@ -97,10 +110,15 @@ vtable <- function(data,
       autoFillHeight = autoFillHeight,
       enableTreeStickCell = enableTreeStickCell,
       theme = process_theme(theme),
+      editCellTrigger = if (editing) edit_trigger,
+      keyboardOptions = if (editing && is.null(args$keyboardOptions)) {
+        list(editCellOnEnter = TRUE, moveFocusCellOnTab = TRUE, copySelected = TRUE)
+      },
       ...
     ),
     selectionField = if (!is.null(selection)) selection_field,
-    rowidField = rowid_field
+    rowidField = rowid_field,
+    fieldTypes = if (editing) get_field_types(data_orig)
   )
   # records are serialized as an array of objects (one per row)
   attr(x, "TOJSON_ARGS") <- list(dataframe = "rows")

@@ -232,3 +232,43 @@ To use the same theme for every table, set it once:
 ```{r theme-option, eval=FALSE}
 options(vtabler.theme = vtable_theme("bootstrap"))
 ```
+
+
+## Editing
+
+Make all columns editable with `editable = TRUE`: the editor depends on the type of each column (text input, date picker, drop-down list for factors and logicals). Double-click a cell to edit it, then press Enter:
+
+```{r edit-1}
+vtable(penguins, editable = TRUE)
+```
+
+Or choose editors for some columns only, with an optional validation function written in JavaScript:
+
+```{r edit-2}
+vtable(
+  penguins,
+  columns = vcolumns(
+    species = vcol_props(editor = editor_list()),
+    bill_length_mm = vcol_props(editor = editor_input(validate = "value => value > 0"))
+  ),
+  edit_trigger = "click"
+)
+```
+
+Edited values are converted to the type of the column, and invalid values (text in a numeric column, a value rejected by `validate`) are discarded.
+
+In Shiny, edits are sent to `input$<outputId>_edit`. Use `vtable_edit_data()` to apply them to your data:
+
+```{r edit-shiny, eval=FALSE}
+server <- function(input, output, session) {
+  rv <- reactiveValues(data = penguins)
+  output$table <- renderVtable({
+    vtable(isolate(rv$data), editable = TRUE)
+  })
+  observeEvent(input$table_edit, {
+    rv$data <- vtable_edit_data(rv$data, input$table_edit)
+  })
+}
+```
+
+To change values from the server (for example to revert an edit rejected by a check in R), use `vtable_update_cells()` with a proxy.
