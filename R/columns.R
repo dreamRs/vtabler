@@ -6,6 +6,10 @@
 #' @param .default_col_props Default properties for columns, see [vcol_props()].
 #'  They apply to all columns, including those specified in `...`
 #'  (properties set in `...` take precedence).
+#' @param .groups Grouped headers: a named list of character vectors, where names are
+#'  the titles of groups and values are the variables in each group,
+#'  e.g. `list(Bill = c("bill_length_mm", "bill_depth_mm"))`. A group is displayed
+#'  at the position of its first variable.
 #'
 #' @return A named list of class `"vcolumns"` that can be used in [vtable()].
 #' @export
@@ -23,6 +27,17 @@
 #'   )
 #' )
 #'
+#' # Grouped headers
+#' vtable(
+#'   penguins,
+#'   columns = vcolumns(
+#'     .groups = list(
+#'       Bill = c("bill_length_mm", "bill_depth_mm"),
+#'       Body = c("flipper_length_mm", "body_mass_g")
+#'     )
+#'   )
+#' )
+#'
 #' # Display only specified columns
 #' vtable(
 #'   penguins,
@@ -34,13 +49,21 @@
 #' )
 vcolumns <- function(...,
                      .include_all_columns = TRUE,
-                     .default_col_props = vcol_props()) {
+                     .default_col_props = vcol_props(),
+                     .groups = NULL) {
   cols <- list2(...)
   if (length(cols) > 0)
     stopifnot("All elements in '...' must be named." = is_named(cols))
   class(cols) <- c(class(cols), "vcolumns")
   attr(cols, ".include_all_columns") <- isTRUE(.include_all_columns)
   attr(cols, ".default_col_props") <- .default_col_props
+  if (!is.null(.groups)) {
+    stopifnot(
+      "'.groups' must be a named list of character vectors." =
+        is.list(.groups) && is_named(.groups) && all(vapply(.groups, is.character, logical(1)))
+    )
+  }
+  attr(cols, ".groups") <- .groups
   return(cols)
 }
 
@@ -54,6 +77,7 @@ vcolumns <- function(...,
 #'  If a percentage is specified, the current column width will be adjusted according to the total table width.
 #' @param maxWidth Limit the maximum column width of this column.
 #' @param minWidth Limit the minimum column width of this column.
+#' @param format Format of values displayed, see [format_number()] and [format_date()].
 #' @param ... Additional parameters, see [online documentation](https://visactor.io/vtable/option/ListTable#columns-text).
 #'
 #' @return A named list that can be used in [vcolumns()] to define columns properties.
@@ -74,13 +98,17 @@ vcol_props <- function(title = NULL,
                        width = NULL,
                        maxWidth = NULL,
                        minWidth = NULL,
+                       format = NULL,
                        ...) {
+  if (!is.null(format))
+    stopifnot("'format' must be created with `format_number()`, `format_date()`, ..." = inherits(format, "vtabler_format"))
   dropNulls(list2(
     title = title,
     sort = sort,
     width = width,
     maxWidth = maxWidth,
     minWidth = minWidth,
+    fieldFormat = if (!is.null(format)) unclass(format),
     ...
   ))
 }
@@ -122,6 +150,8 @@ process_columns <- function(data,
     # Columns in data keep data order, extra columns (not in data) go last
     cols <- cols[order(match(get_cols_field(cols), names(data)), na.last = TRUE)]
   }
+  cols <- lapply(cols, finalize_column, data = data)
+  cols <- group_columns(cols, attr(columns, ".groups"))
   add_column_selection(cols, selection = selection)
 }
 
@@ -137,6 +167,36 @@ new_column <- function(field, props, sort = TRUE, default_props = list()) {
 
 get_cols_field <- function(x) {
   unlist(lapply(x, `[[`, "field"))
+}
+
+# Columns at the lowest level (inside groups)
+flatten_columns <- function(cols) {
+  unlist(
+    lapply(cols, function(col) {
+      if (!is.null(col$columns)) flatten_columns(col$columns) else list(col)
+    }),
+    recursive = FALSE
+  )
+}
+
+group_columns <- function(cols, groups = NULL) {
+  if (length(groups) < 1)
+    return(cols)
+  for (title in names(groups)) {
+    fields <- groups[[title]]
+    idx <- which(vapply(cols, function(col) isTRUE(col$field %in% fields), logical(1)))
+    missing <- setdiff(fields, get_cols_field(cols[idx]))
+    if (length(missing) > 0) {
+      stop(
+        "Group '", title, "': variable(s) not found in table columns (or already in another group): ",
+        paste(missing, collapse = ", "), call. = FALSE
+      )
+    }
+    group <- list(title = title, columns = cols[idx])
+    cols[[idx[1]]] <- group
+    cols <- cols[-idx[-1]]
+  }
+  cols
 }
 
 columns_default <- function(data, sort = TRUE, .default_col_props = NULL) {

@@ -4,7 +4,12 @@
 \alias{vcolumns}
 \title{Define columns displayed in table}
 \usage{
-vcolumns(..., .include_all_columns = TRUE, .default_col_props = vcol_props())
+vcolumns(
+  ...,
+  .include_all_columns = TRUE,
+  .default_col_props = vcol_props(),
+  .groups = NULL
+)
 }
 \arguments{
 \item{...}{Named list of column properties.}
@@ -14,6 +19,11 @@ vcolumns(..., .include_all_columns = TRUE, .default_col_props = vcol_props())
 \item{.default_col_props}{Default properties for columns, see \code{\link[=vcol_props]{vcol_props()}}.
 They apply to all columns, including those specified in \code{...}
 (properties set in \code{...} take precedence).}
+
+\item{.groups}{Grouped headers: a named list of character vectors, where names are
+the titles of groups and values are the variables in each group,
+e.g. \code{list(Bill = c("bill_length_mm", "bill_depth_mm"))}. A group is displayed
+at the position of its first variable.}
 }
 \value{
 A named list of class \code{"vcolumns"} that can be used in \code{\link[=vtable]{vtable()}}.
@@ -29,6 +39,17 @@ vtable(
   penguins,
   columns = vcolumns(
     species = vcol_props(title = "Species", width = 200)
+  )
+)
+
+# Grouped headers
+vtable(
+  penguins,
+  columns = vcolumns(
+    .groups = list(
+      Bill = c("bill_length_mm", "bill_depth_mm"),
+      Body = c("flipper_length_mm", "body_mass_g")
+    )
   )
 )
 
