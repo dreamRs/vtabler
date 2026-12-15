@@ -24,6 +24,7 @@ made in R. Changes made with this function are not sent back to \verb{input$<out
 }
 \seealso{
 Other vtable proxy: 
+\code{\link{vtable_add_rows}()},
 \code{\link{vtable_filter}()},
 \code{\link{vtable_select}()},
 \code{\link{vtable_sort}()},

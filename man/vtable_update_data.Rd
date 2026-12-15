@@ -21,6 +21,7 @@ filters and selection are reset.
 }
 \seealso{
 Other vtable proxy: 
+\code{\link{vtable_add_rows}()},
 \code{\link{vtable_filter}()},
 \code{\link{vtable_select}()},
 \code{\link{vtable_sort}()},

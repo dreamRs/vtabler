@@ -38,7 +38,8 @@ if \code{selection} is used in \code{\link[=vtable]{vtable()}} (\code{NULL} when
 \item \code{input$table_click}: a list with the clicked row (\code{row}, index in the original data),
 variable (\code{field}) and \code{value}. Only clicks on body cells are reported.
 \item \code{input$table_edit}: edits made in the table, a list with \code{row} (index of rows in the original data),
-\code{field}, \code{value} (new values) and \code{old} (previous values). Several cells can be sent at once.
+\code{field}, \code{value} (new values) and \code{old} (previous values). Several cells can be sent at once
+(paste, fill handle). Clicks on checkboxes of a \code{\link[=vcol_checkbox]{vcol_checkbox()}} column are sent as edits too.
 See \code{\link[=vtable_edit_data]{vtable_edit_data()}} to apply them to your data.
 \item \code{input$table_sort}: current sort state, a list with \code{field} and \code{order}
 (character vectors, several values if the table is sorted on multiple columns),
