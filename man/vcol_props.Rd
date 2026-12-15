@@ -10,6 +10,7 @@ vcol_props(
   width = NULL,
   maxWidth = NULL,
   minWidth = NULL,
+  format = NULL,
   ...
 )
 }
@@ -25,6 +26,8 @@ If a percentage is specified, the current column width will be adjusted accordin
 \item{maxWidth}{Limit the maximum column width of this column.}
 
 \item{minWidth}{Limit the minimum column width of this column.}
+
+\item{format}{Format of values displayed, see \code{\link[=format_number]{format_number()}} and \code{\link[=format_date]{format_date()}}.}
 
 \item{...}{Additional parameters, see \href{https://visactor.io/vtable/option/ListTable#columns-text}{online documentation}.}
 }

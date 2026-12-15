@@ -116,3 +116,90 @@ vtable(
 ```
 
 
+
+
+## Formatting values
+
+Numbers and dates can be formatted with `format_number()`, `format_percent()`, `format_currency()` and `format_date()`, used in the `format` argument of `vcol_props()`. Only the display changes, sorting still uses the original values:
+
+```{r format-1}
+vtable(
+  penguins,
+  columns = vcolumns(
+    bill_length_mm = vcol_props(format = format_number(digits = 2)),
+    body_mass_g = vcol_props(format = format_number(locale = "fr-FR", suffix = " g"))
+  )
+)
+```
+
+```{r format-2}
+sales <- data.frame(
+  date = as.Date("2024-01-01") + c(0, 31, 60),
+  share = c(0.152, 0.5, 0.987),
+  price = c(9.99, 1500, 23)
+)
+vtable(
+  sales,
+  columns = vcolumns(
+    date = vcol_props(format = format_date(dateStyle = "long", locale = "en-GB")),
+    share = vcol_props(format = format_percent(digits = 1)),
+    price = vcol_props(format = format_currency("EUR", locale = "fr-FR"))
+  )
+)
+```
+
+
+## Cell types
+
+Besides text, columns can display progress bars, sparklines, links, images or checkboxes:
+
+```{r cell-progressbar}
+vtable(
+  penguins,
+  columns = vcolumns(
+    body_mass_g = vcol_progressbar(title = "Body mass", barColor = "#5470c6")
+  )
+)
+```
+
+Sparklines need a list-column of numeric vectors:
+
+```{r cell-sparkline}
+set.seed(42)
+trends <- data.frame(
+  product = c("A", "B", "C", "D"),
+  sales = I(lapply(1:4, function(i) cumsum(rnorm(12))))
+)
+vtable(
+  trends,
+  columns = vcolumns(
+    sales = vcol_sparkline(title = "Monthly sales", color = "#91cc75", points = "all")
+  )
+)
+```
+
+```{r cell-link}
+vtable(
+  penguins,
+  columns = vcolumns(
+    species = vcol_link(template = "https://en.wikipedia.org/wiki/{species}_penguin")
+  )
+)
+```
+
+
+## Grouped headers
+
+Group several columns under a common header with `.groups`:
+
+```{r grouped-headers}
+vtable(
+  penguins,
+  columns = vcolumns(
+    .groups = list(
+      Bill = c("bill_length_mm", "bill_depth_mm"),
+      Body = c("flipper_length_mm", "body_mass_g")
+    )
+  )
+)
+```

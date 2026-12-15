@@ -19,6 +19,84 @@ function toRecords(data) {
   return HTMLWidgets.dataframeToD3(data);
 }
 
+// Columns at the lowest level (inside grouped headers)
+function flattenColumns(columns) {
+  const res = [];
+  (columns || []).forEach((col) => {
+    if (Array.isArray(col.columns)) {
+      res.push(...flattenColumns(col.columns));
+    } else {
+      res.push(col);
+    }
+  });
+  return res;
+}
+
+// Formatters created in R with format_number(), format_date(), ...
+function createFormatter(field, spec) {
+  const na = spec.na !== undefined ? spec.na : "";
+  const prefix = spec.prefix || "";
+  const suffix = spec.suffix || "";
+  const locale = spec.locale || undefined;
+  const options = spec.options || {};
+  let format;
+  if (spec.vtabler_format === "date") {
+    const formatter = new Intl.DateTimeFormat(locale, options);
+    // dates without time are displayed in UTC, otherwise the day can change
+    const utcFormatter = options.timeZone
+      ? formatter
+      : new Intl.DateTimeFormat(locale, Object.assign({ timeZone: "UTC" }, options));
+    format = (value) => {
+      const isDateOnly = typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value);
+      const date = new Date(value);
+      if (isNaN(date.getTime())) return value;
+      return (isDateOnly ? utcFormatter : formatter).format(date);
+    };
+  } else {
+    const formatter = new Intl.NumberFormat(locale, options);
+    format = (value) => {
+      const number = typeof value === "number" ? value : Number(value);
+      if (isNaN(number)) return value;
+      return formatter.format(number);
+    };
+  }
+  return (record) => {
+    const value = record ? record[field] : undefined;
+    if (value === null || value === undefined || value === "") return na;
+    return prefix + format(value) + suffix;
+  };
+}
+
+function prepareColumns(columns) {
+  flattenColumns(columns).forEach((col) => {
+    const spec = col.fieldFormat;
+    if (spec && typeof spec === "object" && spec.vtabler_format !== undefined) {
+      col.fieldFormat = createFormatter(col.field, spec);
+    }
+  });
+  return columns;
+}
+
+// Sparkline cells: arrays of numbers -> arrays of {x, y}
+function prepareRecords(records, columns) {
+  const sparklines = flattenColumns(columns)
+    .filter((col) => col.cellType === "sparkline")
+    .map((col) => col.field);
+  if (sparklines.length < 1) return records;
+  return records.map((record) => {
+    const res = Object.assign({}, record);
+    sparklines.forEach((field) => {
+      const values = res[field];
+      if (Array.isArray(values) && values.length > 0 && typeof values[0] !== "object") {
+        res[field] = values.map((y, i) => ({ x: i + 1, y: y }));
+      } else if (values === null || values === undefined) {
+        res[field] = [];
+      }
+    });
+    return res;
+  });
+}
+
 // Body rows of the table, with the record and its row id
 function forEachBodyRow(table, col, callback) {
   for (let row = table.columnHeaderLevelCount; row < table.rowCount; row++) {
@@ -114,7 +192,7 @@ function evalFunction(code) {
 
 const proxyMethods = {
   update_data: function(table, x, args) {
-    table.setRecords(toRecords(args.records));
+    table.setRecords(prepareRecords(toRecords(args.records), table.options.columns));
   },
   sort: function(table, x, args) {
     table.updateSortState(args.sortState || null);
@@ -186,6 +264,8 @@ HTMLWidgets.widget({
         }
 
         const options = Object.assign({}, x.specs);
+        options.columns = prepareColumns(options.columns || []);
+        options.records = prepareRecords(options.records || [], options.columns);
         if (options.theme !== undefined) {
           options.theme = getTheme(options.theme);
           if (options.theme === undefined) delete options.theme;
