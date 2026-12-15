@@ -25,6 +25,7 @@ test_that("records keep their types and are serialized row-wise", {
   expect_identical(records[[1]]$c, TRUE)
   expect_identical(records[[1]]$d, "2024-01-01")
   expect_null(records[[3]]$a)
+  expect_identical(records[[3]]$.vtabler_rowid, 3L)
 })
 
 test_that("columns = NULL works", {

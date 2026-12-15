@@ -29,3 +29,19 @@ is useful if you want to save an expression in a variable.}
 Output and render functions for using vtable within Shiny
 applications and interactive Rmd documents.
 }
+\section{Inputs}{
+
+A table with output ID \code{table} sends the following inputs to the server:
+\itemize{
+\item \code{input$table_selection}: indices of selected rows in the original data,
+if \code{selection} is used in \code{\link[=vtable]{vtable()}} (\code{NULL} when no row is selected).
+\item \code{input$table_click}: a list with the clicked row (\code{row}, index in the original data),
+variable (\code{field}) and \code{value}. Only clicks on body cells are reported.
+\item \code{input$table_sort}: current sort state, a list with \code{field} and \code{order}
+(character vectors, several values if the table is sorted on multiple columns),
+\code{NULL} when the table is not sorted.
+}
+
+To modify a table without re-rendering it, see \code{\link[=vtableProxy]{vtableProxy()}}.
+}
+
