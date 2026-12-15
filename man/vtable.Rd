@@ -21,7 +21,7 @@ vtable(
   autoFillWidth = TRUE,
   autoFillHeight = FALSE,
   enableTreeStickCell = FALSE,
-  theme = NULL,
+  theme = getOption("vtabler.theme"),
   ...,
   width = NULL,
   height = NULL,
@@ -84,8 +84,10 @@ A scroll bar can appear to set the row height.}
 
 \item{enableTreeStickCell}{Enable the group title sticking function.}
 
-\item{theme}{Table theme: either the name of a built-in theme (\code{"default"}, \code{"arco"}, \code{"bright"}, \code{"dark"}, \code{"simplify"})
-or a \code{list} of theme properties, see \href{https://visactor.io/vtable/option/ListTable#theme}{online documentation}.}
+\item{theme}{Table theme: the name of a built-in theme (\code{"default"}, \code{"arco"}, \code{"bright"}, \code{"dark"}, \code{"simplify"}),
+\code{"bootstrap"} to use colors of the page, a theme created with \code{\link[=vtable_theme]{vtable_theme()}},
+or a \code{list} of theme properties, see \href{https://visactor.io/vtable/option/ListTable#theme}{online documentation}.
+Default theme for all tables can be set with \code{options(vtabler.theme = ...)}.}
 
 \item{...}{Additional parameters.}
 

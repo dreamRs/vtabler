@@ -39,8 +39,10 @@
 #'  the table can automatically fill the height of the container, but when the number of rows exceeds the container, according to the actual situation
 #'  A scroll bar can appear to set the row height.
 #' @param enableTreeStickCell Enable the group title sticking function.
-#' @param theme Table theme: either the name of a built-in theme (`"default"`, `"arco"`, `"bright"`, `"dark"`, `"simplify"`)
+#' @param theme Table theme: the name of a built-in theme (`"default"`, `"arco"`, `"bright"`, `"dark"`, `"simplify"`),
+#'  `"bootstrap"` to use colors of the page, a theme created with [vtable_theme()],
 #'  or a `list` of theme properties, see [online documentation](https://visactor.io/vtable/option/ListTable#theme).
+#'  Default theme for all tables can be set with `options(vtabler.theme = ...)`.
 #' @param ... Additional parameters.
 #'
 #' @inheritParams htmlwidgets::createWidget
@@ -72,7 +74,7 @@ vtable <- function(data,
                    autoFillWidth = TRUE,
                    autoFillHeight = FALSE,
                    enableTreeStickCell = FALSE,
-                   theme = NULL,
+                   theme = getOption("vtabler.theme"),
                    ...,
                    width = NULL,
                    height = NULL,
@@ -94,7 +96,7 @@ vtable <- function(data,
       autoFillWidth = autoFillWidth,
       autoFillHeight = autoFillHeight,
       enableTreeStickCell = enableTreeStickCell,
-      theme = theme,
+      theme = process_theme(theme),
       ...
     ),
     selectionField = if (!is.null(selection)) selection_field,
