@@ -80,7 +80,7 @@ vtable <- function(data,
   data <- process_data(data)
   x <- list(
     specs = list_(
-      records = data,
+      records = add_rowid(data),
       columns = process_columns(data, columns, sort = sort, selection = selection),
       groupBy = groupBy,
       showHeader = showHeader,
@@ -97,7 +97,8 @@ vtable <- function(data,
       theme = theme,
       ...
     ),
-    selectionField = if (!is.null(selection)) selection_field
+    selectionField = if (!is.null(selection)) selection_field,
+    rowidField = rowid_field
   )
   # records are serialized as an array of objects (one per row)
   attr(x, "TOJSON_ARGS") <- list(dataframe = "rows")

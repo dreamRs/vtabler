@@ -17,3 +17,12 @@ process_data <- function(data) {
   data
 }
 
+
+rowid_field <- ".vtabler_rowid"
+
+# Add an internal identifier to records (index of the row in the original data),
+# used to report selection and clicks independently of sorting and filtering.
+add_rowid <- function(data) {
+  data[[rowid_field]] <- seq_len(nrow(data))
+  data
+}
