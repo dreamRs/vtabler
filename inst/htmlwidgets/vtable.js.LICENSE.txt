@@ -1,0 +1,21 @@
+/* Adapted from fmin by Ben Frederickson
+ * https://github.com/benfred/fmin
+ * Licensed under the BSD-3-Clause
+
+ * url: https://github.com/benfred/fmin/blob/master/src/bisect.js
+ * License: https://github.com/benfred/fmin/blob/master/LICENSE
+ * @license
+ */
+
+/* Adapted from vega by University of Washington Interactive Data Lab
+ * https://vega.github.io/vega/
+ * Licensed under the BSD-3-Clause
+
+ * url: https://github.com/vega/vega/blob/main/packages/vega-util/src/logger.js
+ * License: https://github.com/vega/vega/blob/main/LICENSE
+ * @license
+ */
+
+/*! @license DOMPurify 3.4.17 | (c) Cure53 and other contributors | Released under the Apache license 2.0 and Mozilla Public License 2.0 | github.com/cure53/DOMPurify/blob/3.4.17/LICENSE */
+
+/*! regenerator-runtime -- Copyright (c) 2014-present, Facebook, Inc. -- license (MIT): https://github.com/babel/babel/blob/main/packages/babel-helpers/LICENSE */

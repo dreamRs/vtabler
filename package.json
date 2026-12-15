@@ -1,7 +1,7 @@
 {
   "name": "vtabler",
   "version": "1.0.0",
-  "description": "",
+  "description": "htmlwidgets interface to VisActor VTable",
   "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
@@ -12,21 +12,21 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/pvictor/vtabler.git"
+    "url": "git+https://github.com/dreamRs/vtabler.git"
   },
   "keywords": [],
-  "author": "",
-  "license": "ISC",
+  "author": "Victor Perrier",
+  "license": "MIT",
   "bugs": {
-    "url": "https://github.com/pvictor/vtabler/issues"
+    "url": "https://github.com/dreamRs/vtabler/issues"
   },
-  "homepage": "https://github.com/pvictor/vtabler#readme",
+  "homepage": "https://github.com/dreamRs/vtabler#readme",
   "devDependencies": {
-    "@visactor/vtable": "^1.10.1",
-    "css-loader": "^7.1.2",
+    "@visactor/vtable": "^1.26.9",
+    "css-loader": "^7.1.5",
     "style-loader": "^4.0.0",
-    "webpack": "^5.95.0",
-    "webpack-cli": "^5.1.4",
+    "webpack": "^5.113.0",
+    "webpack-cli": "^7.3.3",
     "webpack-merge": "^6.0.1"
   }
 }
