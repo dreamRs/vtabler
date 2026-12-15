@@ -10,6 +10,9 @@
 #'    if `selection` is used in [vtable()] (`NULL` when no row is selected).
 #'  * `input$table_click`: a list with the clicked row (`row`, index in the original data),
 #'    variable (`field`) and `value`. Only clicks on body cells are reported.
+#'  * `input$table_edit`: edits made in the table, a list with `row` (index of rows in the original data),
+#'    `field`, `value` (new values) and `old` (previous values). Several cells can be sent at once.
+#'    See [vtable_edit_data()] to apply them to your data.
 #'  * `input$table_sort`: current sort state, a list with `field` and `order`
 #'    (character vectors, several values if the table is sorted on multiple columns),
 #'    `NULL` when the table is not sorted.
