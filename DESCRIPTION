@@ -15,12 +15,14 @@ Imports:
     htmlwidgets,
     rlang
 Suggests:
+    bslib,
     ggplot2,
     knitr,
     palmerpenguins,
     rmarkdown,
     shiny,
     jsonlite,
+    withr,
     testthat (>= 3.0.0)
 VignetteBuilder: knitr
 Config/testthat/edition: 3

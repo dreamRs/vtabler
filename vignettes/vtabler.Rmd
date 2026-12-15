@@ -203,3 +203,32 @@ vtable(
   )
 )
 ```
+
+
+## Themes
+
+Use one of VTable's built-in themes (`"default"`, `"arco"`, `"bright"`, `"dark"`, `"simplify"`), or customize one with `vtable_theme()`:
+
+```{r theme-1}
+vtable(
+  penguins,
+  theme = vtable_theme(
+    header_bg_color = "#112446",
+    header_color = "#FFF",
+    stripe_color = "#F4F6FA",
+    accent = "#E8590C"
+  )
+)
+```
+
+```{r theme-2}
+vtable(penguins, theme = vtable_theme("dark", accent = "#FFC107"))
+```
+
+With `vtable_theme("bootstrap")`, colors and font come from the page's Bootstrap theme (for example one defined with {bslib} in Shiny, R Markdown or Quarto), and the table follows dark mode toggles such as `bslib::input_dark_mode()`.
+
+To use the same theme for every table, set it once:
+
+```{r theme-option, eval=FALSE}
+options(vtabler.theme = vtable_theme("bootstrap"))
+```
