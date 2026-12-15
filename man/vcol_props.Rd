@@ -34,3 +34,14 @@ A named list that can be used in \code{\link[=vcolumns]{vcolumns()}} to define c
 \description{
 Columns properties
 }
+\examples{
+library(palmerpenguins)
+
+vtable(
+  penguins,
+  columns = vcolumns(
+    species = vcol_props(title = "Species", sort = FALSE, width = 200),
+    .default_col_props = vcol_props(style = list(textAlign = "center"))
+  )
+)
+}

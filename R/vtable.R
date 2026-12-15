@@ -10,7 +10,8 @@
 #' @param groupBy Enable the group display function to display the hierarchical structure of the group fields in the data.
 #'  The value is the group field name, which can be configured as one field or an array of multiple fields.
 #' @param selection Selection mode for rows: `"checkbox"` (multiple) or `"radio"` (single).
-#'  In shiny application, retrieve selection through `input$<outputId>_selection`.
+#'  In shiny application, retrieve selection through `input$<outputId>_selection`:
+#'  the indices of selected rows in `data` (not affected by sorting or grouping).
 #' @param showHeader Whether to display the table header.
 #' @param transpose Whether to transpose, default is false.
 #' @param frozenColCount The number of frozen columns.
@@ -38,6 +39,8 @@
 #'  the table can automatically fill the height of the container, but when the number of rows exceeds the container, according to the actual situation
 #'  A scroll bar can appear to set the row height.
 #' @param enableTreeStickCell Enable the group title sticking function.
+#' @param theme Table theme: either the name of a built-in theme (`"default"`, `"arco"`, `"bright"`, `"dark"`, `"simplify"`)
+#'  or a `list` of theme properties, see [online documentation](https://visactor.io/vtable/option/ListTable#theme).
 #' @param ... Additional parameters.
 #'
 #' @inheritParams htmlwidgets::createWidget
@@ -69,15 +72,15 @@ vtable <- function(data,
                    autoFillWidth = TRUE,
                    autoFillHeight = FALSE,
                    enableTreeStickCell = FALSE,
+                   theme = NULL,
                    ...,
                    width = NULL,
                    height = NULL,
                    elementId = NULL) {
-  if (is.null(columns))
-    columns <- columns_default(data, sort = sort)
+  data <- process_data(data)
   x <- list(
     specs = list_(
-      records = process_data(data),
+      records = data,
       columns = process_columns(data, columns, sort = sort, selection = selection),
       groupBy = groupBy,
       showHeader = showHeader,
@@ -91,9 +94,13 @@ vtable <- function(data,
       autoFillWidth = autoFillWidth,
       autoFillHeight = autoFillHeight,
       enableTreeStickCell = enableTreeStickCell,
+      theme = theme,
       ...
-    )
+    ),
+    selectionField = if (!is.null(selection)) selection_field
   )
+  # records are serialized as an array of objects (one per row)
+  attr(x, "TOJSON_ARGS") <- list(dataframe = "rows")
   createWidget(
     name = "vtable",
     x = x,

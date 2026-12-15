@@ -11,11 +11,34 @@ vcolumns(..., .include_all_columns = TRUE, .default_col_props = vcol_props())
 
 \item{.include_all_columns}{Include other columns not specified in \code{...} in the table.}
 
-\item{.default_col_props}{Default properties for columns, see \code{\link[=vcol_props]{vcol_props()}}.}
+\item{.default_col_props}{Default properties for columns, see \code{\link[=vcol_props]{vcol_props()}}.
+They apply to all columns, including those specified in \code{...}
+(properties set in \code{...} take precedence).}
 }
 \value{
 A named list of class \code{"vcolumns"} that can be used in \code{\link[=vtable]{vtable()}}.
 }
 \description{
 Define columns displayed in table
+}
+\examples{
+library(palmerpenguins)
+
+# Configure one column, keep all others
+vtable(
+  penguins,
+  columns = vcolumns(
+    species = vcol_props(title = "Species", width = 200)
+  )
+)
+
+# Display only specified columns
+vtable(
+  penguins,
+  columns = vcolumns(
+    species = vcol_props(title = "Species"),
+    bill_length_mm = vcol_props(title = "Bill length"),
+    .include_all_columns = FALSE
+  )
+)
 }

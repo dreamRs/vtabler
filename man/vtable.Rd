@@ -21,6 +21,7 @@ vtable(
   autoFillWidth = TRUE,
   autoFillHeight = FALSE,
   enableTreeStickCell = FALSE,
+  theme = NULL,
   ...,
   width = NULL,
   height = NULL,
@@ -38,7 +39,8 @@ vtable(
 The value is the group field name, which can be configured as one field or an array of multiple fields.}
 
 \item{selection}{Selection mode for rows: \code{"checkbox"} (multiple) or \code{"radio"} (single).
-In shiny application, retrieve selection through \verb{input$<outputId>_selection}.}
+In shiny application, retrieve selection through \verb{input$<outputId>_selection}:
+the indices of selected rows in \code{data} (not affected by sorting or grouping).}
 
 \item{showHeader}{Whether to display the table header.}
 
@@ -81,6 +83,9 @@ the table can automatically fill the height of the container, but when the numbe
 A scroll bar can appear to set the row height.}
 
 \item{enableTreeStickCell}{Enable the group title sticking function.}
+
+\item{theme}{Table theme: either the name of a built-in theme (\code{"default"}, \code{"arco"}, \code{"bright"}, \code{"dark"}, \code{"simplify"})
+or a \code{list} of theme properties, see \href{https://visactor.io/vtable/option/ListTable#theme}{online documentation}.}
 
 \item{...}{Additional parameters.}
 
