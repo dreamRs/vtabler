@@ -8,10 +8,12 @@ list_ <- function(...) {
 }
 
 process_data <- function(data) {
-  apply(
-    X = data,
-    MARGIN = 1,
-    FUN = as.list
-  )
+  data <- as.data.frame(data)
+  # Factors are sent as character, other types (numeric, logical, dates)
+  # keep their JSON type: records are serialized row-wise, see `vtable()`.
+  is_fct <- vapply(data, is.factor, logical(1))
+  data[is_fct] <- lapply(data[is_fct], as.character)
+  rownames(data) <- NULL
+  data
 }
 
