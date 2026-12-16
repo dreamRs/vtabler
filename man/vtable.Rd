@@ -24,6 +24,8 @@ vtable(
   theme = getOption("vtabler.theme"),
   editable = FALSE,
   edit_trigger = "doubleclick",
+  paste = TRUE,
+  fill_handle = FALSE,
   ...,
   width = NULL,
   height = NULL,
@@ -97,6 +99,12 @@ In Shiny, edits are sent to \verb{input$<outputId>_edit}, see \code{\link[=vtabl
 
 \item{edit_trigger}{How to start editing a cell: \code{"doubleclick"} (default), \code{"click"}, \code{"keydown"}
 (start typing on a selected cell) or \code{"api"}. Several values can be used.}
+
+\item{paste}{Allow pasting values (e.g. copied from a spreadsheet) in editable cells, with \code{Ctrl+V}.
+Pasted values are converted and validated like values entered in editors.}
+
+\item{fill_handle}{Display a fill handle on selected cells, to copy values to adjacent editable cells
+by dragging it, like in a spreadsheet.}
 
 \item{...}{Additional parameters.}
 

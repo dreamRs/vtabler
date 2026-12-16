@@ -48,6 +48,10 @@
 #'  In Shiny, edits are sent to `input$<outputId>_edit`, see [vtable_edit_data()].
 #' @param edit_trigger How to start editing a cell: `"doubleclick"` (default), `"click"`, `"keydown"`
 #'  (start typing on a selected cell) or `"api"`. Several values can be used.
+#' @param paste Allow pasting values (e.g. copied from a spreadsheet) in editable cells, with `Ctrl+V`.
+#'  Pasted values are converted and validated like values entered in editors.
+#' @param fill_handle Display a fill handle on selected cells, to copy values to adjacent editable cells
+#'  by dragging it, like in a spreadsheet.
 #' @param ... Additional parameters.
 #'
 #' @inheritParams htmlwidgets::createWidget
@@ -82,6 +86,8 @@ vtable <- function(data,
                    theme = getOption("vtabler.theme"),
                    editable = FALSE,
                    edit_trigger = "doubleclick",
+                   paste = TRUE,
+                   fill_handle = FALSE,
                    ...,
                    width = NULL,
                    height = NULL,
@@ -112,7 +118,15 @@ vtable <- function(data,
       theme = process_theme(theme),
       editCellTrigger = if (editing) edit_trigger,
       keyboardOptions = if (editing && is.null(args$keyboardOptions)) {
-        list(editCellOnEnter = TRUE, moveFocusCellOnTab = TRUE, copySelected = TRUE)
+        list(
+          editCellOnEnter = TRUE,
+          moveFocusCellOnTab = TRUE,
+          copySelected = TRUE,
+          pasteValueToCell = isTRUE(paste)
+        )
+      },
+      excelOptions = if (editing && isTRUE(fill_handle) && is.null(args$excelOptions)) {
+        list(fillHandle = TRUE)
       },
       ...
     ),

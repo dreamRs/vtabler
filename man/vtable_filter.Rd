@@ -25,6 +25,7 @@ filters to display all rows. Selection is reset when filters are updated.
 }
 \seealso{
 Other vtable proxy: 
+\code{\link{vtable_add_rows}()},
 \code{\link{vtable_select}()},
 \code{\link{vtable_sort}()},
 \code{\link{vtable_update_cells}()},

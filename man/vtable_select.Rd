@@ -24,6 +24,7 @@ or clear current selection. Selection is sent back to \verb{input$<outputId>_sel
 }
 \seealso{
 Other vtable proxy: 
+\code{\link{vtable_add_rows}()},
 \code{\link{vtable_filter}()},
 \code{\link{vtable_sort}()},
 \code{\link{vtable_update_cells}()},

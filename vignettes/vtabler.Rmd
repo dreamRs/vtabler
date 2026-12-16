@@ -272,3 +272,21 @@ server <- function(input, output, session) {
 ```
 
 To change values from the server (for example to revert an edit rejected by a check in R), use `vtable_update_cells()` with a proxy.
+
+Values can also be pasted with `Ctrl+V` (for example from a spreadsheet), and with `fill_handle = TRUE` a handle on the selection copies values to adjacent cells. Pasted and filled values are converted and validated like typed values.
+
+### Adding and deleting rows
+
+In Shiny, add or delete rows with `vtable_add_rows()` and `vtable_delete_rows()`, and make the same change to your data with `insert_rows()` or by subsetting: row indices used by the table (selection, edits, clicks) then stay aligned with your data.
+
+```{r rows-shiny, eval=FALSE}
+observeEvent(input$add, {
+  new <- data.frame(task = "New task", hours = 0)
+  rv$data <- insert_rows(rv$data, new)
+  vtable_add_rows(vtableProxy("table"), new)
+})
+observeEvent(input$delete, {
+  rv$data <- rv$data[-input$table_selection, , drop = FALSE]
+  vtable_delete_rows(vtableProxy("table"), input$table_selection)
+})
+```

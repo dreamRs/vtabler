@@ -408,6 +408,69 @@ function typed(EditorClass) {
   };
 }
 
+// Convert and validate a value changed without editor (paste, fill handle)
+function checkValue(value, old, record, type, editor) {
+  const converted = convertValue(value, type || "character");
+  if (isInvalid(converted)) return { valid: false };
+  const values = editor.editorConfig && Array.isArray(editor.editorConfig.values) ? editor.editorConfig.values : null;
+  let result = converted;
+  if (values && converted !== null) {
+    const text = String(converted).toLowerCase();
+    const match = values.find((v) => String(v).toLowerCase() === text);
+    if (match === undefined) return { valid: false };
+    // use the value as written in the list (e.g. factor level)
+    if (typeof converted === "string") result = String(match);
+  }
+  if (typeof editor.vtablerValidate === "function") {
+    try {
+      if (editor.vtablerValidate(result, old, record) === false) return { valid: false };
+    } catch (e) {
+      return { valid: false };
+    }
+  }
+  return { valid: true, value: result };
+}
+
+// Normalized copy of the last selected range
+function lastRange(table) {
+  const ranges = (table.stateManager && table.stateManager.select && table.stateManager.select.ranges) || [];
+  if (ranges.length < 1) return null;
+  const r = ranges[ranges.length - 1];
+  return {
+    startCol: Math.min(r.start.col, r.end.col),
+    endCol: Math.max(r.start.col, r.end.col),
+    startRow: Math.min(r.start.row, r.end.row),
+    endRow: Math.max(r.start.row, r.end.row)
+  };
+}
+
+// Fill handle: repeat values of the source range in the extended range
+function fillRange(table, src, dst) {
+  if (!src || !dst) return;
+  const h = src.endRow - src.startRow + 1;
+  const w = src.endCol - src.startCol + 1;
+  const value = (col, row) => {
+    const c = src.startCol + ((((col - src.startCol) % w) + w) % w);
+    const r = src.startRow + ((((row - src.startRow) % h) + h) % h);
+    return table.getCellOriginValue(c, r);
+  };
+  const blocks = [];
+  if (dst.endRow > src.endRow) blocks.push({ startCol: src.startCol, endCol: src.endCol, startRow: src.endRow + 1, endRow: dst.endRow });
+  if (dst.startRow < src.startRow) blocks.push({ startCol: src.startCol, endCol: src.endCol, startRow: dst.startRow, endRow: src.startRow - 1 });
+  if (dst.endCol > src.endCol) blocks.push({ startCol: src.endCol + 1, endCol: dst.endCol, startRow: src.startRow, endRow: src.endRow });
+  if (dst.startCol < src.startCol) blocks.push({ startCol: dst.startCol, endCol: src.startCol - 1, startRow: src.startRow, endRow: src.endRow });
+  blocks.forEach((b) => {
+    const values = [];
+    for (let row = b.startRow; row <= b.endRow; row++) {
+      const line = [];
+      for (let col = b.startCol; col <= b.endCol; col++) line.push(value(col, row));
+      values.push(line);
+    }
+    // only editable cells are changed, values go through CHANGE_CELL_VALUE (conversion, validation, Shiny)
+    table.changeCellValues(b.startCol, b.startRow, values, true);
+  });
+}
+
 const EDITOR_CLASSES = {
   input: typed(InputEditor),
   textarea: typed(TextAreaEditor),
@@ -434,6 +497,27 @@ function prepareEditors(columns, fieldTypes) {
   return columns;
 }
 
+function getSelectedIds(table, x) {
+  if (typeof x.selectionField !== "string") return [];
+  const sel = getSelection(table, x);
+  return sel === null ? [] : [].concat(sel);
+}
+
+// Records are kept in the order of data in R: after adding or deleting rows,
+// row ids are renumbered so that they stay equal to row indices in R,
+// then records are set again, with filters and selection
+function rebuildRecords(table, x, selected) {
+  x.records.forEach((record, i) => {
+    record[x.rowidField] = i + 1;
+  });
+  if (x.shadow) x.shadow = buildShadow(x.records, x.rowidField);
+  table.setRecords(x.records);
+  if (x.filterRules && x.filterRules.length > 0) table.updateFilterRules(x.filterRules);
+  if (typeof x.selectionField === "string" && selected && selected.length > 0) {
+    setSelection(table, x, selected);
+  }
+}
+
 // Copy of values by row id, to report previous values of edited cells
 // (VTable's rawValue can be wrong when the table is filtered)
 function buildShadow(records, rowidField) {
@@ -449,8 +533,30 @@ function buildShadow(records, rowidField) {
 const proxyMethods = {
   update_data: function(table, x, args) {
     const records = prepareRecords(toRecords(args.records), table.options.columns);
+    x.records = records;
+    x.filterRules = null;
     x.shadow = buildShadow(records, x.rowidField);
     table.setRecords(records);
+  },
+  add_rows: function(table, x, args) {
+    const newRecords = prepareRecords(toRecords(args.records), table.options.columns);
+    const n = x.records.length;
+    let position = typeof args.position === "number" ? args.position : n + 1;
+    position = Math.min(Math.max(position, 1), n + 1);
+    const k = newRecords.length;
+    // row ids of selected rows after insertion
+    const selected = getSelectedIds(table, x).map((id) => (id >= position ? id + k : id));
+    x.records.splice(position - 1, 0, ...newRecords);
+    rebuildRecords(table, x, selected);
+  },
+  delete_rows: function(table, x, args) {
+    const rows = [].concat(args.rows || []).filter((id) => id >= 1 && id <= x.records.length);
+    if (rows.length < 1) return;
+    const removed = new Set(rows);
+    const shift = (id) => id - rows.filter((r) => r < id).length;
+    const selected = getSelectedIds(table, x).filter((id) => !removed.has(id)).map(shift);
+    x.records = x.records.filter((record) => !removed.has(record[x.rowidField]));
+    rebuildRecords(table, x, selected);
   },
   sort: function(table, x, args) {
     table.updateSortState(args.sortState || null);
@@ -462,6 +568,7 @@ const proxyMethods = {
       }
       return rule;
     });
+    x.filterRules = rules;
     table.updateFilterRules(rules);
   },
   select: function(table, x, args) {
@@ -583,12 +690,14 @@ HTMLWidgets.widget({
           config.selectionType = selCol ? selCol.cellType : null;
         }
 
-        config.shadow = x.fieldTypes ? buildShadow(options.records, config.rowidField) : null;
+        config.records = options.records;
+        config.filterRules = null;
+        config.fieldTypes = x.fieldTypes || null;
+        config.shadow = buildShadow(options.records, config.rowidField);
         vtable = new VTable.ListTable(el, options);
         const table = vtable;
         const EVENT_TYPE = VTable.ListTable.EVENT_TYPE;
 
-        if (!HTMLWidgets.shinyMode) return;
 
         // Selection
         if (typeof config.selectionField === "string") {
@@ -614,20 +723,62 @@ HTMLWidgets.widget({
           });
           edits = [];
         };
+        const pushEdit = (rowid, field, value, old) => {
+          edits.push({ row: rowid, field: field, value: value, old: old });
+          if (editsTimer === null) editsTimer = setTimeout(flushEdits, 0);
+        };
+        const editorsByField = {};
+        flattenColumns(table.options.columns).forEach((col) => {
+          if (col.editor && typeof col.editor === "object") editorsByField[col.field] = col.editor;
+        });
         table.on(EVENT_TYPE.CHANGE_CELL_VALUE, (args) => {
           const record = table.getRecordByCell(args.col, args.row);
           if (!record || record[config.rowidField] === undefined) return;
           const field = args.field !== undefined ? args.field : table.getHeaderField(args.col, args.row);
           const rowid = record[config.rowidField];
-          const value = args.changedValue === undefined ? null : args.changedValue;
+          let value = args.changedValue === undefined ? null : args.changedValue;
           let old = args.rawValue === undefined ? null : args.rawValue;
-          if (config.shadow && config.shadow.has(rowid)) {
-            const prev = config.shadow.get(rowid);
-            old = prev[field] === undefined ? null : prev[field];
-            prev[field] = value;
+          const prev = config.shadow && config.shadow.has(rowid) ? config.shadow.get(rowid) : null;
+          if (prev) old = prev[field] === undefined ? null : prev[field];
+          // values changed without editor (paste, fill handle) are converted and validated too
+          const editor = editorsByField[field];
+          if (editor && config.fieldTypes) {
+            const checked = checkValue(value, old, record, config.fieldTypes[field], editor);
+            if (!checked.valid) {
+              table.changeCellValueBySource(rowid - 1, field, old, false);
+              return;
+            }
+            if (checked.value !== value) {
+              value = checked.value;
+              table.changeCellValueBySource(rowid - 1, field, value, false);
+            }
           }
-          edits.push({ row: rowid, field: field, value: value, old: old });
-          if (editsTimer === null) editsTimer = setTimeout(flushEdits, 0);
+          if (prev) prev[field] = value;
+          pushEdit(rowid, field, value, old);
+        });
+        // fill handle
+        let fillSource = null;
+        table.on(EVENT_TYPE.MOUSEDOWN_FILL_HANDLE, () => {
+          fillSource = lastRange(table);
+        });
+        table.on(EVENT_TYPE.DRAG_FILL_HANDLE_END, () => {
+          fillRange(table, fillSource, lastRange(table));
+          fillSource = null;
+        });
+
+        // checkbox columns (vcol_checkbox()): clicks change values
+        table.on(EVENT_TYPE.CHECKBOX_STATE_CHANGE, (args) => {
+          if (args.field === config.selectionField) return;
+          const record = table.getRecordByCell(args.col, args.row);
+          if (!record || record[config.rowidField] === undefined) return;
+          const rowid = record[config.rowidField];
+          const value = args.checked === true;
+          const prev = config.shadow && config.shadow.has(rowid) ? config.shadow.get(rowid) : null;
+          const old = prev ? (prev[args.field] === undefined ? null : prev[args.field]) : record[args.field];
+          if (old === value) return;
+          record[args.field] = value;
+          if (prev) prev[args.field] = value;
+          pushEdit(rowid, args.field, value, old);
         });
 
         // Click on body cells
