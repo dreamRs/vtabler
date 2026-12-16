@@ -1,6 +1,10 @@
 import "widgets";
 import * as VTable from "@visactor/vtable";
 import { InputEditor, DateInputEditor, ListEditor, TextAreaEditor } from "@visactor/vtable-editors";
+import { ContextMenuPlugin } from "vtable-plugins-es/context-menu";
+
+// used by the optional Excel export bundle (vtabler-excel.js)
+window.vtablerVTable = VTable;
 
 // ---- Themes ----
 
@@ -511,11 +515,231 @@ function rebuildRecords(table, x, selected) {
     record[x.rowidField] = i + 1;
   });
   if (x.shadow) x.shadow = buildShadow(x.records, x.rowidField);
+  resetHistory(x);
   table.setRecords(x.records);
   if (x.filterRules && x.filterRules.length > 0) table.updateFilterRules(x.filterRules);
   if (typeof x.selectionField === "string" && selected && selected.length > 0) {
     setSelection(table, x, selected);
   }
+}
+
+
+// Insert records at position (row index in R data, default: at the end)
+function insertRecords(table, x, newRecords, position) {
+  const n = x.records.length;
+  position = typeof position === "number" ? position : n + 1;
+  position = Math.min(Math.max(position, 1), n + 1);
+  const k = newRecords.length;
+  // row ids of selected rows after insertion
+  const selected = getSelectedIds(table, x).map((id) => (id >= position ? id + k : id));
+  x.records.splice(position - 1, 0, ...newRecords);
+  rebuildRecords(table, x, selected);
+  return position;
+}
+
+function deleteRecords(table, x, rows) {
+  rows = rows.filter((id) => id >= 1 && id <= x.records.length);
+  if (rows.length < 1) return [];
+  const removed = new Set(rows);
+  const shift = (id) => id - rows.filter((r) => r < id).length;
+  const selected = getSelectedIds(table, x).filter((id) => !removed.has(id)).map(shift);
+  x.records = x.records.filter((record) => !removed.has(record[x.rowidField]));
+  rebuildRecords(table, x, selected);
+  return Array.from(removed).sort((a, b) => a - b);
+}
+
+// ---- Undo / redo ----
+// History of edits by row id and field: not affected by sorting or filtering.
+// Cleared when rows are added or deleted, or when data is updated.
+
+const MAX_HISTORY = 100;
+
+function resetHistory(x) {
+  x.undoStack = [];
+  x.redoStack = [];
+}
+
+function pushHistory(x, batch) {
+  if (!x.undo || batch.length < 1) return;
+  x.undoStack.push(batch);
+  if (x.undoStack.length > MAX_HISTORY) x.undoStack.shift();
+  x.redoStack = [];
+}
+
+function isEditing(table) {
+  const manager = table.editorManager;
+  return !!(manager && manager.editingEditor);
+}
+
+// ---- Export ----
+
+function csvEscape(value, sep) {
+  if (value === null || value === undefined) return "";
+  if (Array.isArray(value)) value = value.map((v) => (v && typeof v === "object" ? v.y : v)).join(" ");
+  else if (typeof value === "object") value = JSON.stringify(value);
+  const text = String(value);
+  if (text.indexOf(sep) >= 0 || /["\r\n]/.test(text)) return '"' + text.replace(/"/g, '""') + '"';
+  return text;
+}
+
+function downloadBlob(content, type, filename) {
+  const blob = new Blob([content], { type: type });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => {
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }, 100);
+}
+
+// Data as displayed (sorted and filtered): titles, groups of grouped headers, and rows
+// with values from data or as formatted in the table
+function tableData(table, x, formatted) {
+  const groups = [];
+  const columns = [];
+  (table.options.columns || []).forEach((col) => {
+    if (Array.isArray(col.columns)) {
+      flattenColumns(col.columns).forEach((leaf) => {
+        columns.push(leaf);
+        groups.push(typeof col.title === "string" ? col.title : "");
+      });
+    } else {
+      columns.push(col);
+      groups.push(null);
+    }
+  });
+  const keep = columns.map((col) => col.field !== x.selectionField);
+  const allFields = columns.map((col) => col.field);
+  const cols = columns.filter((col, i) => keep[i]);
+  const rows = [];
+  const firstCol = cols.length > 0 ? allFields.indexOf(cols[0].field) : 0;
+  forEachBodyRow(table, Math.max(firstCol, 0), (row, record) => {
+    rows.push(cols.map((col) => (formatted ? table.getCellValue(allFields.indexOf(col.field), row) : record[col.field])));
+  });
+  return {
+    fields: cols.map((col) => col.field),
+    titles: cols.map((col) => (typeof col.title === "string" ? col.title : col.field)),
+    groups: groups.filter((g, i) => keep[i]),
+    rows: rows
+  };
+}
+
+function tableToCsv(table, x, options) {
+  const sep = options.sep || ",";
+  const data = tableData(table, x, options.formatted);
+  const lines = [data.titles.map((t) => csvEscape(t, sep)).join(sep)];
+  data.rows.forEach((row) => lines.push(row.map((v) => csvEscape(v, sep)).join(sep)));
+  return lines.join("\r\n");
+}
+
+function cellToExcel(value, type, formatted) {
+  if (value === null || value === undefined) return null;
+  if (Array.isArray(value)) return value.map((v) => (v && typeof v === "object" ? v.y : v)).join(" ");
+  if (typeof value === "object") return JSON.stringify(value);
+  if (!formatted && typeof value === "string" && (type === "date" || type === "datetime")) {
+    const date = new Date(type === "date" ? value + "T00:00:00Z" : value);
+    if (!isNaN(date.getTime())) return date;
+  }
+  return value;
+}
+
+function tableToExcel(table, x, options) {
+  const ExcelJS = window.vtablerExcel.ExcelJS;
+  const data = tableData(table, x, options.formatted);
+  const types = data.fields.map((f) => (x.fieldTypes || {})[f]);
+  const workbook = new ExcelJS.Workbook();
+  const sheet = workbook.addWorksheet(options.sheet || "Sheet1");
+  let headerRows = 1;
+  if (data.groups.some((g) => g !== null)) {
+    headerRows = 2;
+    sheet.addRow(data.groups.map((g, i) => (g === null ? data.titles[i] : g)));
+    sheet.addRow(data.titles);
+    // merge cells of groups, and of columns not in a group
+    let i = 0;
+    while (i < data.groups.length) {
+      if (data.groups[i] === null) {
+        sheet.mergeCells(1, i + 1, 2, i + 1);
+        i++;
+        continue;
+      }
+      let j = i;
+      while (j + 1 < data.groups.length && data.groups[j + 1] === data.groups[i]) j++;
+      if (j > i) sheet.mergeCells(1, i + 1, 1, j + 1);
+      i = j + 1;
+    }
+  } else {
+    sheet.addRow(data.titles);
+  }
+  for (let r = 1; r <= headerRows; r++) {
+    sheet.getRow(r).font = { bold: true };
+    sheet.getRow(r).alignment = { vertical: "middle", horizontal: "center" };
+  }
+  data.rows.forEach((row) => sheet.addRow(row.map((v, i) => cellToExcel(v, types[i], options.formatted))));
+  sheet.columns.forEach((column, i) => {
+    if (types[i] === "date" && !options.formatted) column.numFmt = "yyyy-mm-dd";
+    if (types[i] === "datetime" && !options.formatted) column.numFmt = "yyyy-mm-dd hh:mm:ss";
+    const lengths = [String(data.titles[i]).length].concat(
+      data.rows.slice(0, 200).map((row) => (row[i] === null || row[i] === undefined ? 0 : String(row[i]).length))
+    );
+    column.width = Math.min(Math.max(...lengths, 6) + 2, 50);
+  });
+  sheet.views = [{ state: "frozen", ySplit: headerRows }];
+  return workbook.xlsx.writeBuffer();
+}
+
+function exportTable(table, x, options) {
+  options = options || {};
+  const format = options.format || "csv";
+  if (format === "csv") {
+    const filename = options.filename || "table.csv";
+    // BOM so that Excel reads UTF-8 correctly
+    downloadBlob("﻿" + tableToCsv(table, x, options), "text/csv;charset=utf-8", filename);
+  } else if (format === "xlsx") {
+    if (!window.vtablerExcel) {
+      console.warn("vtabler: Excel export requires `vtable(export_excel = TRUE)`.");
+      return;
+    }
+    const filename = options.filename || "table.xlsx";
+    tableToExcel(table, x, options).then(
+      (buffer) => downloadBlob(buffer, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", filename),
+      (error) => console.error("vtabler: Excel export failed:", error)
+    );
+  }
+}
+
+// ---- Context menu ----
+
+const MENU_KEYS = {
+  copy: "copy",
+  cut: "cut",
+  paste: "paste",
+  insert_row_above: "vtabler_insert_row_above",
+  insert_row_below: "vtabler_insert_row_below",
+  delete_row: "vtabler_delete_row",
+  undo: "vtabler_undo",
+  redo: "vtabler_redo",
+  export_csv: "vtabler_export_csv",
+  export_excel: "vtabler_export_excel"
+};
+const HEADER_MENU_KEYS = ["copy", "undo", "redo", "export_csv", "export_excel"];
+
+function menuItems(spec, header) {
+  const items = [];
+  (spec.items || []).forEach((item) => {
+    if (item === "---" || item.key === "---") {
+      if (items.length > 0 && items[items.length - 1] !== "---") items.push("---");
+      return;
+    }
+    if (header && HEADER_MENU_KEYS.indexOf(item.key) < 0) return;
+    const menuKey = item.custom ? "vtabler_custom_" + item.key : MENU_KEYS[item.key];
+    if (menuKey) items.push({ text: item.label, menuKey: menuKey });
+  });
+  while (items.length > 0 && items[items.length - 1] === "---") items.pop();
+  return items;
 }
 
 // Copy of values by row id, to report previous values of edited cells
@@ -536,27 +760,23 @@ const proxyMethods = {
     x.records = records;
     x.filterRules = null;
     x.shadow = buildShadow(records, x.rowidField);
+    resetHistory(x);
     table.setRecords(records);
   },
   add_rows: function(table, x, args) {
-    const newRecords = prepareRecords(toRecords(args.records), table.options.columns);
-    const n = x.records.length;
-    let position = typeof args.position === "number" ? args.position : n + 1;
-    position = Math.min(Math.max(position, 1), n + 1);
-    const k = newRecords.length;
-    // row ids of selected rows after insertion
-    const selected = getSelectedIds(table, x).map((id) => (id >= position ? id + k : id));
-    x.records.splice(position - 1, 0, ...newRecords);
-    rebuildRecords(table, x, selected);
+    insertRecords(table, x, prepareRecords(toRecords(args.records), table.options.columns), args.position);
   },
   delete_rows: function(table, x, args) {
-    const rows = [].concat(args.rows || []).filter((id) => id >= 1 && id <= x.records.length);
-    if (rows.length < 1) return;
-    const removed = new Set(rows);
-    const shift = (id) => id - rows.filter((r) => r < id).length;
-    const selected = getSelectedIds(table, x).filter((id) => !removed.has(id)).map(shift);
-    x.records = x.records.filter((record) => !removed.has(record[x.rowidField]));
-    rebuildRecords(table, x, selected);
+    deleteRecords(table, x, [].concat(args.rows || []));
+  },
+  undo: function(table, x, args, widget) {
+    widget.applyHistory("undo");
+  },
+  redo: function(table, x, args, widget) {
+    widget.applyHistory("redo");
+  },
+  export: function(table, x, args) {
+    exportTable(table, x, args);
   },
   sort: function(table, x, args) {
     table.updateSortState(args.sortState || null);
@@ -651,6 +871,24 @@ HTMLWidgets.widget({
         Shiny.setInputValue(el.id + "_" + name, value, { priority: "event" });
       }
     };
+
+    // Undo / redo with keyboard (Ctrl+Z, Ctrl+Y or Ctrl+Shift+Z), when not editing a cell
+    let applyHistory = () => false;
+    el.addEventListener(
+      "keydown",
+      (e) => {
+        if (!vtable || !config.undo || isEditing(vtable)) return;
+        if (!(e.ctrlKey || e.metaKey)) return;
+        const key = (e.key || "").toLowerCase();
+        let done = false;
+        if (key === "z" && !e.shiftKey) done = applyHistory("undo");
+        else if (key === "y" || (key === "z" && e.shiftKey)) done = applyHistory("redo");
+        else return;
+        e.preventDefault();
+        e.stopPropagation();
+      },
+      true
+    );
     const sendSelection = () => {
       if (vtable && typeof config.selectionField === "string") {
         sendInput("selection", getSelection(vtable, config));
@@ -683,8 +921,39 @@ HTMLWidgets.widget({
         config = {
           selectionField: x.selectionField,
           rowidField: x.rowidField,
-          selectionType: null
+          selectionType: null,
+          undo: x.undo === true
         };
+        resetHistory(config);
+
+        // Context menu, items handled by vtabler (except copy/cut/paste)
+        let menuHandlers = {};
+        if (x.contextMenu) {
+          const callbacks = {};
+          const handle = (key) => (args, tbl) => {
+            if (typeof menuHandlers[key] === "function") menuHandlers[key](args, tbl);
+          };
+          Object.keys(MENU_KEYS).forEach((key) => {
+            if (["copy", "cut", "paste"].indexOf(key) < 0) callbacks[MENU_KEYS[key]] = handle(key);
+          });
+          (x.contextMenu.items || []).forEach((item) => {
+            if (item.custom) callbacks["vtabler_custom_" + item.key] = handle("custom:" + item.key);
+          });
+          options.plugins = (options.plugins || []).concat([
+            new ContextMenuPlugin({
+              bodyCellMenuItems: menuItems(x.contextMenu, false),
+              headerCellMenuItems: menuItems(x.contextMenu, true),
+              cornerSeriesNumberMenuItems: [],
+              columnSeriesNumberMenuItems: [],
+              rowSeriesNumberMenuItems: [],
+              canvasMenuItems: [],
+              contextMenuWorkOnlyCell: true,
+              // default max height (300px) hides items of the default menu
+              customMenuAttributions: { style: { menuContainer: { maxHeight: "80vh" } } },
+              menuClickCallback: callbacks
+            })
+          ]);
+        }
         if (typeof x.selectionField === "string") {
           const selCol = (options.columns || []).find((col) => col.field === x.selectionField);
           config.selectionType = selCol ? selCol.cellType : null;
@@ -715,6 +984,7 @@ HTMLWidgets.widget({
         const flushEdits = () => {
           editsTimer = null;
           if (edits.length < 1) return;
+          pushHistory(config, edits.slice());
           sendInput("edit", {
             row: edits.map((e) => e.row),
             field: edits.map((e) => e.field),
@@ -794,6 +1064,117 @@ HTMLWidgets.widget({
           });
         });
 
+        // Undo / redo: apply previous (or next) values by row id, send them as edits
+        applyHistory = (direction) => {
+          const from = direction === "undo" ? config.undoStack : config.redoStack;
+          const to = direction === "undo" ? config.redoStack : config.undoStack;
+          if (!from || from.length < 1) return false;
+          flushEdits();
+          const batch = from.pop();
+          const changes = (direction === "undo" ? batch.slice().reverse() : batch).map((e) => ({
+            row: e.row,
+            field: e.field,
+            value: direction === "undo" ? e.old : e.value,
+            old: direction === "undo" ? e.value : e.old
+          }));
+          changes.forEach((c) => {
+            table.changeCellValueBySource(c.row - 1, c.field, c.value, false);
+            const prev = config.shadow && config.shadow.get(c.row);
+            if (prev) prev[c.field] = c.value;
+            // checkbox columns keep a state of their own: update it too
+            const col = flattenColumns(table.options.columns).find((cl) => cl.field === c.field);
+            if (col && col.cellType === "checkbox" && c.field !== config.selectionField) {
+              forEachBodyRow(table, 0, (row, record) => {
+                if (record[config.rowidField] === c.row) {
+                  table.setCellCheckboxStateByRecordIndex(table.getRecordIndexByCell(0, row), c.field, c.value === true);
+                }
+              });
+            }
+          });
+          table.renderWithRecreateCells();
+          to.push(batch);
+          sendInput("edit", {
+            row: changes.map((c) => c.row),
+            field: changes.map((c) => c.field),
+            value: changes.map((c) => c.value),
+            old: changes.map((c) => c.old)
+          });
+          return true;
+        };
+
+        // Context menu actions
+        const rowsFromMenu = (args) => {
+          // selected rows if the clicked cell is selected, otherwise the clicked row
+          const clicked = table.getRecordByCell(args.colIndex, args.rowIndex);
+          if (!clicked || clicked[config.rowidField] === undefined) return [];
+          const ids = new Set();
+          const ranges = table.getSelectedCellRanges ? table.getSelectedCellRanges() : [];
+          let inSelection = false;
+          ranges.forEach((r) => {
+            const r0 = Math.min(r.start.row, r.end.row), r1 = Math.max(r.start.row, r.end.row);
+            const c0 = Math.min(r.start.col, r.end.col), c1 = Math.max(r.start.col, r.end.col);
+            if (args.rowIndex >= r0 && args.rowIndex <= r1 && args.colIndex >= c0 && args.colIndex <= c1) inSelection = true;
+          });
+          if (inSelection) {
+            ranges.forEach((r) => {
+              const r0 = Math.min(r.start.row, r.end.row), r1 = Math.max(r.start.row, r.end.row);
+              for (let row = Math.max(r0, table.columnHeaderLevelCount); row <= r1; row++) {
+                const rec = table.getRecordByCell(args.colIndex, row);
+                if (rec && rec[config.rowidField] !== undefined) ids.add(rec[config.rowidField]);
+              }
+            });
+          }
+          ids.add(clicked[config.rowidField]);
+          return Array.from(ids).sort((a, b) => a - b);
+        };
+        const emptyRecord = () => {
+          const rec = {};
+          flattenColumns(table.options.columns).forEach((col) => {
+            if (col.field !== config.selectionField) rec[col.field] = null;
+          });
+          return rec;
+        };
+        const insertFromMenu = (args, below) => {
+          const rows = rowsFromMenu(args);
+          if (rows.length < 1) return;
+          flushEdits();
+          const position = below ? Math.max(...rows) + 1 : Math.min(...rows);
+          insertRecords(table, config, prepareRecords([emptyRecord()], table.options.columns), position);
+          sendInput("rows", { action: "add", position: position, n: 1 });
+          sendSelection();
+        };
+        menuHandlers = {
+          insert_row_above: (args) => insertFromMenu(args, false),
+          insert_row_below: (args) => insertFromMenu(args, true),
+          delete_row: (args) => {
+            const rows = rowsFromMenu(args);
+            if (rows.length < 1) return;
+            flushEdits();
+            const deleted = deleteRecords(table, config, rows);
+            if (deleted.length > 0) {
+              sendInput("rows", { action: "delete", rows: deleted });
+              sendSelection();
+            }
+          },
+          undo: () => applyHistory("undo"),
+          redo: () => applyHistory("redo"),
+          export_csv: () => exportTable(table, config, Object.assign({ format: "csv" }, x.export || {})),
+          export_excel: () => exportTable(table, config, Object.assign({}, x.export || {}, { format: "xlsx" }))
+        };
+        (x.contextMenu ? x.contextMenu.items || [] : []).forEach((item) => {
+          if (!item.custom) return;
+          menuHandlers["custom:" + item.key] = (args) => {
+            const record = table.getRecordByCell(args.colIndex, args.rowIndex);
+            const field = table.getHeaderField(args.colIndex, args.rowIndex);
+            sendInput("context_menu", {
+              key: item.key,
+              row: record && record[config.rowidField] !== undefined ? record[config.rowidField] : null,
+              field: field === undefined ? null : field,
+              value: record && field !== undefined && record[field] !== undefined ? record[field] : null
+            });
+          };
+        });
+
         // Sort
         table.on(EVENT_TYPE.AFTER_SORT, () => {
           sendInput("sort", getSortState(table));
@@ -820,6 +1201,10 @@ HTMLWidgets.widget({
         }
       },
 
+      applyHistory: function(direction) {
+        return applyHistory(direction);
+      },
+
       callProxy: function(method, args) {
         if (!vtable) return;
         const fun = proxyMethods[method];
@@ -828,7 +1213,7 @@ HTMLWidgets.widget({
           return;
         }
         fun(vtable, config, args, this);
-        if (method === "update_theme") return;
+        if (method === "update_theme" || method === "export" || method === "undo" || method === "redo") return;
         if (method === "sort") {
           sendInput("sort", getSortState(vtable));
         } else {

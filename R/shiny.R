@@ -14,6 +14,8 @@
 #'    `field`, `value` (new values) and `old` (previous values). Several cells can be sent at once
 #'    (paste, fill handle). Clicks on checkboxes of a [vcol_checkbox()] column are sent as edits too.
 #'    See [vtable_edit_data()] to apply them to your data.
+#'  * `input$table_rows`: rows inserted or deleted from the context menu, see [vtable_rows_data()].
+#'  * `input$table_context_menu`: clicks on custom items of the context menu, see [vtable_context_menu()].
 #'  * `input$table_sort`: current sort state, a list with `field` and `order`
 #'    (character vectors, several values if the table is sorted on multiple columns),
 #'    `NULL` when the table is not sorted.

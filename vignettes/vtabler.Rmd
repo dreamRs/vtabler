@@ -290,3 +290,20 @@ observeEvent(input$delete, {
   vtable_delete_rows(vtableProxy("table"), input$table_selection)
 })
 ```
+
+### Undo, context menu and export
+
+In editable tables, `Ctrl+Z` and `Ctrl+Y` undo and redo edits (`undo = TRUE`, default). A menu displayed with a right click can be added with `vtable_context_menu()`, with items to copy and paste, insert or delete rows, undo or redo, and export data displayed as a CSV or an Excel file:
+
+```{r context-menu}
+vtable(
+  penguins,
+  editable = TRUE,
+  context_menu = vtable_context_menu(
+    labels = c(copy = "Copier", paste = "Coller"),
+    filename = "penguins"
+  )
+)
+```
+
+In Shiny, rows inserted or deleted from the menu are sent to `input$<outputId>_rows` (apply them to your data with `vtable_rows_data()`), clicks on custom items to `input$<outputId>_context_menu`, and `vtable_export()`, `vtable_undo()` and `vtable_redo()` can be used with a proxy.

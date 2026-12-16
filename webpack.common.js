@@ -1,80 +1,43 @@
 const path = require('path');
-const fs = require('fs');
 
-// defaults
-var outputPath = [],
-    entryPoints = [],
-    externals = [],
-    misc = [],
-    loaders = [];
+const pluginsEs = path.resolve(__dirname, 'node_modules/@visactor/vtable-plugins/es');
 
-var outputPathFile = './srcjs/config/output_path.json',
-    entryPointsFile = './srcjs/config/entry_points.json',
-    externalsFile = './srcjs/config/externals.json',
-    miscFile = './srcjs/config/misc.json',
-    loadersFile = './srcjs/config/loaders.json';
-
-// Read config files
-if(fs.existsSync(outputPathFile)){
-  outputPath = fs.readFileSync(outputPathFile, 'utf8');
-}
-
-if(fs.existsSync(entryPointsFile)){
-  entryPoints = fs.readFileSync(entryPointsFile, 'utf8');
-}
-
-if(fs.existsSync(externalsFile)){
-  externals = fs.readFileSync(externalsFile, 'utf8');
-}
-
-if(fs.existsSync(miscFile)){
-  misc = fs.readFileSync(miscFile, 'utf8');
-}
-
-if(fs.existsSync(loadersFile)){
-  loaders = fs.readFileSync(loadersFile, 'utf8');
-}
-
-if(fs.existsSync(loadersFile)){
-  loaders = fs.readFileSync(loadersFile, 'utf8');
-}
-
-// parse
-loaders = JSON.parse(loaders);
-misc = JSON.parse(misc);
-externals = JSON.parse(externals);
-entryPoints = JSON.parse(entryPoints);
-
-// parse regex
-loaders.forEach((loader) => {
-  loader.test = RegExp(loader.test);
-  return(loader);
-})
-
-// placeholder for plugins
-var plugins = [
-];
-
-// define options
-var options = {
-  entry: entryPoints,
-  output: {
-    filename: '[name].js',
-    path: path.resolve(__dirname, JSON.parse(outputPath)),
-  },
-  externals: externals,
-  module: {
-    rules: loaders
-  },
-  resolve: {
-    extensions: ['.tsx', '.ts', '.js'],
-  },
-  plugins: plugins
+const resolve = {
+  extensions: ['.tsx', '.ts', '.js'],
+  alias: {
+    // vtable-plugins only exports its index (which also imports Gantt plugins):
+    // import plugins from their own files instead
+    'vtable-plugins-es': pluginsEs
+  }
 };
 
-// add misc
-if(misc.resolve)
-  options.resolve = misc.resolve;
+const rules = [
+  { test: /\.css$/, use: ['style-loader', 'css-loader'] }
+];
 
-// export
-module.exports = options;
+// htmlwidget binding (includes VTable)
+const main = {
+  entry: { vtable: './srcjs/widgets/vtable.js' },
+  output: {
+    filename: '[name].js',
+    path: path.resolve(__dirname, 'inst/htmlwidgets')
+  },
+  externals: { widgets: 'HTMLWidgets', shiny: 'Shiny' },
+  module: { rules: rules },
+  resolve: resolve
+};
+
+// Optional Excel export (exceljs), uses VTable from the main bundle
+const excel = {
+  entry: { 'vtabler-excel': './srcjs/excel.js' },
+  output: {
+    filename: '[name].js',
+    path: path.resolve(__dirname, 'inst/htmlwidgets/lib/vtabler-excel')
+  },
+  externalsType: 'window',
+  externals: { '@visactor/vtable': 'vtablerVTable' },
+  module: { rules: rules },
+  resolve: resolve
+};
+
+module.exports = { main, excel };

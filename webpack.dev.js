@@ -1,7 +1,7 @@
 const { merge } = require('webpack-merge');
 const common = require('./webpack.common.js');
 
-module.exports = merge(common, {
-  mode: 'development',
-  devtool: 'inline-source-map'
-});
+module.exports = [
+  merge(common.main, { mode: 'development', devtool: 'inline-source-map' }),
+  merge(common.excel, { mode: 'development', devtool: 'inline-source-map' })
+];

@@ -41,6 +41,8 @@ variable (\code{field}) and \code{value}. Only clicks on body cells are reported
 \code{field}, \code{value} (new values) and \code{old} (previous values). Several cells can be sent at once
 (paste, fill handle). Clicks on checkboxes of a \code{\link[=vcol_checkbox]{vcol_checkbox()}} column are sent as edits too.
 See \code{\link[=vtable_edit_data]{vtable_edit_data()}} to apply them to your data.
+\item \code{input$table_rows}: rows inserted or deleted from the context menu, see \code{\link[=vtable_rows_data]{vtable_rows_data()}}.
+\item \code{input$table_context_menu}: clicks on custom items of the context menu, see \code{\link[=vtable_context_menu]{vtable_context_menu()}}.
 \item \code{input$table_sort}: current sort state, a list with \code{field} and \code{order}
 (character vectors, several values if the table is sorted on multiple columns),
 \code{NULL} when the table is not sorted.

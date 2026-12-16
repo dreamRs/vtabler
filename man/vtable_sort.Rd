@@ -22,8 +22,10 @@ Sort a vtable
 \seealso{
 Other vtable proxy: 
 \code{\link{vtable_add_rows}()},
+\code{\link{vtable_export}()},
 \code{\link{vtable_filter}()},
 \code{\link{vtable_select}()},
+\code{\link{vtable_undo}()},
 \code{\link{vtable_update_cells}()},
 \code{\link{vtable_update_data}()},
 \code{\link{vtable_update_theme}()}
