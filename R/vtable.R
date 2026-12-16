@@ -52,6 +52,12 @@
 #'  Pasted values are converted and validated like values entered in editors.
 #' @param fill_handle Display a fill handle on selected cells, to copy values to adjacent editable cells
 #'  by dragging it, like in a spreadsheet.
+#' @param undo Allow to undo and redo edits with `Ctrl+Z` and `Ctrl+Y` (or `Ctrl+Shift+Z`), when the table
+#'  is editable. Edits restored are sent to `input$<outputId>_edit`. History is cleared when rows are added
+#'  or deleted, or when data is updated.
+#' @param context_menu A menu displayed with a right click, see [vtable_context_menu()].
+#' @param export_excel Load the library needed to export data as Excel files (about 1 MB),
+#'  with [vtable_export()]. Automatically loaded if the context menu has an `"export_excel"` item.
 #' @param ... Additional parameters.
 #'
 #' @inheritParams htmlwidgets::createWidget
@@ -88,6 +94,9 @@ vtable <- function(data,
                    edit_trigger = "doubleclick",
                    paste = TRUE,
                    fill_handle = FALSE,
+                   undo = TRUE,
+                   context_menu = NULL,
+                   export_excel = FALSE,
                    ...,
                    width = NULL,
                    height = NULL,
@@ -99,6 +108,9 @@ vtable <- function(data,
   editing <- has_editors(cols)
   edit_trigger <- match.arg(edit_trigger, c("doubleclick", "click", "keydown", "api"), several.ok = TRUE)
   args <- list(...)
+  if (!is.null(context_menu))
+    stopifnot("'context_menu' must be created with `vtable_context_menu()`." = inherits(context_menu, "vtabler_context_menu"))
+  export_excel <- isTRUE(export_excel) || menu_has(context_menu, "export_excel")
   x <- list(
     specs = list_(
       records = add_rowid(data),
@@ -132,7 +144,10 @@ vtable <- function(data,
     ),
     selectionField = if (!is.null(selection)) selection_field,
     rowidField = rowid_field,
-    fieldTypes = if (editing) get_field_types(data_orig)
+    fieldTypes = get_field_types(data_orig),
+    undo = editing && isTRUE(undo),
+    contextMenu = if (!is.null(context_menu)) list(items = context_menu$items),
+    export = if (!is.null(context_menu)) context_menu$export
   )
   # records are serialized as an array of objects (one per row)
   attr(x, "TOJSON_ARGS") <- list(dataframe = "rows")
@@ -143,6 +158,7 @@ vtable <- function(data,
     height = height,
     package = "vtabler",
     elementId = elementId,
+    dependencies = if (export_excel) list(excel_dependency()),
     sizingPolicy = sizingPolicy(
       defaultWidth = "100%",
       defaultHeight = "100%",

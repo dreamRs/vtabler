@@ -58,3 +58,41 @@ insert_rows <- function(data, rows, position = NULL) {
   rownames(res) <- NULL
   res
 }
+
+
+#' Apply rows added or deleted in a vtable
+#'
+#' Update a `data.frame` with rows inserted or deleted from the context menu of a table
+#' (`input$<outputId>_rows`, see [vtable_context_menu()]): new rows are filled with `NA`.
+#'
+#' @param data The `data.frame` displayed in the table.
+#' @param rows Value of `input$<outputId>_rows`: a list with `action` (`"add"` or `"delete"`),
+#'  and `position` and `n` (for `"add"`) or `rows` (for `"delete"`).
+#'
+#' @return `data` with rows added or deleted.
+#' @export
+#'
+#' @examples
+#' data <- data.frame(x = 1:3, y = c("a", "b", "c"))
+#' vtable_rows_data(data, list(action = "add", position = 2, n = 1))
+#' vtable_rows_data(data, list(action = "delete", rows = c(1, 3)))
+vtable_rows_data <- function(data, rows) {
+  if (is.null(rows) || is.null(rows$action))
+    return(data)
+  if (identical(rows$action, "add")) {
+    n <- as.integer(rows$n %||% 1)
+    new <- data[rep(NA_integer_, n), , drop = FALSE]
+    res <- insert_rows(data, new, position = rows$position)
+  } else if (identical(rows$action, "delete")) {
+    idx <- as.integer(unlist(rows$rows))
+    idx <- idx[!is.na(idx) & idx >= 1 & idx <= nrow(data)]
+    if (length(idx) < 1)
+      return(data)
+    res <- data[-idx, , drop = FALSE]
+  } else {
+    warning("vtable_rows_data: unknown action '", rows$action, "'.", call. = FALSE)
+    return(data)
+  }
+  rownames(res) <- NULL
+  res
+}

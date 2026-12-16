@@ -26,6 +26,9 @@ vtable(
   edit_trigger = "doubleclick",
   paste = TRUE,
   fill_handle = FALSE,
+  undo = TRUE,
+  context_menu = NULL,
+  export_excel = FALSE,
   ...,
   width = NULL,
   height = NULL,
@@ -105,6 +108,15 @@ Pasted values are converted and validated like values entered in editors.}
 
 \item{fill_handle}{Display a fill handle on selected cells, to copy values to adjacent editable cells
 by dragging it, like in a spreadsheet.}
+
+\item{undo}{Allow to undo and redo edits with \code{Ctrl+Z} and \code{Ctrl+Y} (or \code{Ctrl+Shift+Z}), when the table
+is editable. Edits restored are sent to \verb{input$<outputId>_edit}. History is cleared when rows are added
+or deleted, or when data is updated.}
+
+\item{context_menu}{A menu displayed with a right click, see \code{\link[=vtable_context_menu]{vtable_context_menu()}}.}
+
+\item{export_excel}{Load the library needed to export data as Excel files (about 1 MB),
+with \code{\link[=vtable_export]{vtable_export()}}. Automatically loaded if the context menu has an \code{"export_excel"} item.}
 
 \item{...}{Additional parameters.}
 
