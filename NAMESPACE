@@ -2,6 +2,7 @@
 
 S3method(print,vtabler_context_menu)
 S3method(print,vtabler_editor)
+S3method(print,vtabler_filter)
 S3method(print,vtabler_format)
 S3method(print,vtabler_theme)
 export(JS)
@@ -9,6 +10,10 @@ export(editor_date)
 export(editor_input)
 export(editor_list)
 export(editor_textarea)
+export(filter_date)
+export(filter_range)
+export(filter_text)
+export(filter_values)
 export(format_currency)
 export(format_date)
 export(format_number)
@@ -26,6 +31,7 @@ export(vtable)
 export(vtableOutput)
 export(vtableProxy)
 export(vtable_add_rows)
+export(vtable_clear_column_filters)
 export(vtable_clear_selection)
 export(vtable_context_menu)
 export(vtable_delete_rows)
@@ -41,19 +47,13 @@ export(vtable_undo)
 export(vtable_update_cells)
 export(vtable_update_data)
 export(vtable_update_theme)
-importFrom(htmlwidgets,
-  JS,
-  createWidget,
-  shinyRenderWidget,
-  shinyWidgetOutput,
-  sizingPolicy
-)
-importFrom(rlang,
-  "%||%",
-  is_named,
-  list2
-)
-importFrom(utils,
-  modifyList,
-  str
-)
+importFrom(htmlwidgets,JS)
+importFrom(htmlwidgets,createWidget)
+importFrom(htmlwidgets,shinyRenderWidget)
+importFrom(htmlwidgets,shinyWidgetOutput)
+importFrom(htmlwidgets,sizingPolicy)
+importFrom(rlang,"%||%")
+importFrom(rlang,is_named)
+importFrom(rlang,list2)
+importFrom(utils,modifyList)
+importFrom(utils,str)

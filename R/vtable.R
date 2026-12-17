@@ -58,6 +58,11 @@
 #' @param context_menu A menu displayed with a right click, see [vtable_context_menu()].
 #' @param export_excel Load the library needed to export data as Excel files (about 1 MB),
 #'  with [vtable_export()]. Automatically loaded if the context menu has an `"export_excel"` item.
+#' @param column_filters Display filters in the header of all columns, with a control depending on
+#'  the type of each column (slider for numbers, list of values, text search, range of dates),
+#'  see [column-filters].
+#' @param filter_labels Text of filters, a named list to replace default (English) labels:
+#'  `search`, `select_all`, `missing`, `contains`, `min`, `max`, `from`, `to`, `reset`, `no_values`.
 #' @param ... Additional parameters.
 #'
 #' @inheritParams htmlwidgets::createWidget
@@ -97,6 +102,8 @@ vtable <- function(data,
                    undo = TRUE,
                    context_menu = NULL,
                    export_excel = FALSE,
+                   column_filters = FALSE,
+                   filter_labels = NULL,
                    ...,
                    width = NULL,
                    height = NULL,
@@ -105,6 +112,10 @@ vtable <- function(data,
   data <- process_data(data)
   cols <- process_columns(data, columns, sort = sort, selection = selection)
   cols <- process_editors(cols, data_orig, editable = editable)
+  cols <- process_filters(cols, data_orig, column_filters = column_filters)
+  filtering <- has_filters(cols)
+  if (!is.null(filter_labels))
+    stopifnot("'filter_labels' must be a named list or character vector." = is_named(filter_labels))
   editing <- has_editors(cols)
   edit_trigger <- match.arg(edit_trigger, c("doubleclick", "click", "keydown", "api"), several.ok = TRUE)
   args <- list(...)
@@ -147,7 +158,9 @@ vtable <- function(data,
     fieldTypes = get_field_types(data_orig),
     undo = editing && isTRUE(undo),
     contextMenu = if (!is.null(context_menu)) list(items = context_menu$items),
-    export = if (!is.null(context_menu)) context_menu$export
+    export = if (!is.null(context_menu)) context_menu$export,
+    columnFilters = filtering,
+    filterLabels = if (filtering) modifyList(filter_labels_default, as.list(filter_labels %||% list()))
   )
   # records are serialized as an array of objects (one per row)
   attr(x, "TOJSON_ARGS") <- list(dataframe = "rows")

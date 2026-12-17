@@ -2,6 +2,7 @@ import "widgets";
 import * as VTable from "@visactor/vtable";
 import { InputEditor, DateInputEditor, ListEditor, TextAreaEditor } from "@visactor/vtable-editors";
 import { ContextMenuPlugin } from "vtable-plugins-es/context-menu";
+import { FilterPopup, filterSpecs, setHeaderIcons, makePredicate, activeFilters, isFilterIcon } from "./filters";
 
 // used by the optional Excel export bundle (vtabler-excel.js)
 window.vtablerVTable = VTable;
@@ -501,6 +502,22 @@ function prepareEditors(columns, fieldTypes) {
   return columns;
 }
 
+// Filters from vtable_filter() (x.filterRules) combined with column filters
+function hasFilters(x) {
+  return (x.filterRules && x.filterRules.length > 0) || makePredicate(x.columnFilterStates) !== null;
+}
+
+function applyFilters(table, x) {
+  const rules = (x.filterRules || []).slice();
+  const predicate = makePredicate(x.columnFilterStates);
+  if (predicate) rules.push({ filterFunc: predicate });
+  table.updateFilterRules(rules);
+  if (x.filterSpecs) {
+    const columns = table.options.columns;
+    if (setHeaderIcons(columns, x.filterSpecs, x.columnFilterStates || {})) table.updateColumns(columns);
+  }
+}
+
 function getSelectedIds(table, x) {
   if (typeof x.selectionField !== "string") return [];
   const sel = getSelection(table, x);
@@ -517,7 +534,7 @@ function rebuildRecords(table, x, selected) {
   if (x.shadow) x.shadow = buildShadow(x.records, x.rowidField);
   resetHistory(x);
   table.setRecords(x.records);
-  if (x.filterRules && x.filterRules.length > 0) table.updateFilterRules(x.filterRules);
+  if (hasFilters(x)) applyFilters(table, x);
   if (typeof x.selectionField === "string" && selected && selected.length > 0) {
     setSelection(table, x, selected);
   }
@@ -762,6 +779,7 @@ const proxyMethods = {
     x.shadow = buildShadow(records, x.rowidField);
     resetHistory(x);
     table.setRecords(records);
+    if (hasFilters(x)) applyFilters(table, x);
   },
   add_rows: function(table, x, args) {
     insertRecords(table, x, prepareRecords(toRecords(args.records), table.options.columns), args.position);
@@ -789,7 +807,11 @@ const proxyMethods = {
       return rule;
     });
     x.filterRules = rules;
-    table.updateFilterRules(rules);
+    applyFilters(table, x);
+  },
+  clear_column_filters: function(table, x) {
+    x.columnFilterStates = {};
+    applyFilters(table, x);
   },
   select: function(table, x, args) {
     if (typeof x.selectionField !== "string") {
@@ -842,6 +864,7 @@ HTMLWidgets.widget({
     let config = {};
     let themeSpec;
     let observer = null;
+    let filterPopup = null;
 
     // With a Bootstrap theme, update the table when page theme changes (e.g. dark mode)
     const observeBootstrap = (enable) => {
@@ -878,6 +901,7 @@ HTMLWidgets.widget({
       "keydown",
       (e) => {
         if (!vtable || !config.undo || isEditing(vtable)) return;
+        if (e.target && e.target.closest && e.target.closest(".vtabler-filter-popup")) return;
         if (!(e.ctrlKey || e.metaKey)) return;
         const key = (e.key || "").toLowerCase();
         let done = false;
@@ -901,6 +925,10 @@ HTMLWidgets.widget({
 
         // Release previous instance (e.g. when re-rendered by Shiny)
         observeBootstrap(false);
+        if (filterPopup) {
+          filterPopup.close();
+          filterPopup = null;
+        }
         if (vtable) {
           vtable.release();
           vtable = null;
@@ -957,6 +985,16 @@ HTMLWidgets.widget({
         if (typeof x.selectionField === "string") {
           const selCol = (options.columns || []).find((col) => col.field === x.selectionField);
           config.selectionType = selCol ? selCol.cellType : null;
+        }
+
+        // Column filters: icons in headers
+        config.filterSpecs = null;
+        config.columnFilterStates = {};
+        if (x.columnFilters) {
+          config.filterSpecs = filterSpecs(options.columns);
+          setHeaderIcons(options.columns, config.filterSpecs, {});
+          if (getComputedStyle(el).position === "static") el.style.position = "relative";
+          filterPopup = new FilterPopup(el, x.filterLabels);
         }
 
         config.records = options.records;
@@ -1175,6 +1213,36 @@ HTMLWidgets.widget({
           };
         });
 
+        // Column filters
+        if (filterPopup) {
+          const onFilterChange = (field, state) => {
+            if (state === null) delete config.columnFilterStates[field];
+            else config.columnFilterStates[field] = state;
+            applyFilters(table, config);
+            sendInput("filters", activeFilters(config.columnFilterStates));
+            sendSelection();
+          };
+          table.on(EVENT_TYPE.ICON_CLICK, (args) => {
+            if (!isFilterIcon(args.name)) return;
+            const field = table.getHeaderField(args.col, args.row);
+            const spec = config.filterSpecs[field];
+            if (!spec) return;
+            if (filterPopup.isOpen(field) || filterPopup.recentlyClosed(field)) {
+              filterPopup.close();
+              return;
+            }
+            filterPopup.open(
+              table,
+              config.records,
+              field,
+              spec,
+              config.columnFilterStates[field],
+              table.getCellRelativeRect(args.col, args.row),
+              onFilterChange
+            );
+          });
+        }
+
         // Sort
         table.on(EVENT_TYPE.AFTER_SORT, () => {
           sendInput("sort", getSortState(table));
@@ -1214,6 +1282,10 @@ HTMLWidgets.widget({
         }
         fun(vtable, config, args, this);
         if (method === "update_theme" || method === "export" || method === "undo" || method === "redo") return;
+        if (method === "clear_column_filters") {
+          if (filterPopup) filterPopup.close();
+          sendInput("filters", null);
+        }
         if (method === "sort") {
           sendInput("sort", getSortState(vtable));
         } else {

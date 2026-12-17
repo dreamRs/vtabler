@@ -29,6 +29,8 @@ vtable(
   undo = TRUE,
   context_menu = NULL,
   export_excel = FALSE,
+  column_filters = FALSE,
+  filter_labels = NULL,
   ...,
   width = NULL,
   height = NULL,
@@ -117,6 +119,13 @@ or deleted, or when data is updated.}
 
 \item{export_excel}{Load the library needed to export data as Excel files (about 1 MB),
 with \code{\link[=vtable_export]{vtable_export()}}. Automatically loaded if the context menu has an \code{"export_excel"} item.}
+
+\item{column_filters}{Display filters in the header of all columns, with a control depending on
+the type of each column (slider for numbers, list of values, text search, range of dates),
+see \link{column-filters}.}
+
+\item{filter_labels}{Text of filters, a named list to replace default (English) labels:
+\code{search}, \code{select_all}, \code{missing}, \code{contains}, \code{min}, \code{max}, \code{from}, \code{to}, \code{reset}, \code{no_values}.}
 
 \item{...}{Additional parameters.}
 

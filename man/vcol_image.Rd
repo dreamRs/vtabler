@@ -44,10 +44,10 @@ vtable(
 )
 }
 \seealso{
-Other columns types:
-\code{\link[=vcol_checkbox]{vcol_checkbox()}},
-\code{\link[=vcol_link]{vcol_link()}},
-\code{\link[=vcol_progressbar]{vcol_progressbar()}},
-\code{\link[=vcol_sparkline]{vcol_sparkline()}}
+Other columns types: 
+\code{\link{vcol_checkbox}()},
+\code{\link{vcol_link}()},
+\code{\link{vcol_progressbar}()},
+\code{\link{vcol_sparkline}()}
 }
 \concept{columns types}

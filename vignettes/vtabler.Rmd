@@ -118,6 +118,36 @@ vtable(
 
 
 
+## Column filters
+
+With `column_filters = TRUE`, an icon in the header of each column opens a filter adapted to the type of the column: a slider with minimum and maximum values for numbers, a list of values with a search box for factors, logicals and character columns with few distinct values, a text search for other character columns, and a range of dates for dates. Filters of several columns are combined, and missing values can be excluded:
+
+```{r column-filters}
+vtable(penguins, column_filters = TRUE)
+```
+
+Choose filters for some columns only with `filter` in `vcol_props()` (`filter_range()`, `filter_values()`, `filter_text()`, `filter_date()`), or disable the filter of a column with `filter = FALSE`. Labels can be translated:
+
+```{r column-filters-some}
+vtable(
+  penguins,
+  columns = vcolumns(
+    species = vcol_props(filter = filter_values()),
+    body_mass_g = vcol_props(filter = filter_range(step = 100)),
+    year = vcol_props(filter = filter_values(search = FALSE))
+  ),
+  filter_labels = list(
+    search = "Rechercher...",
+    select_all = "Tout s\u00e9lectionner",
+    missing = "(Manquant)",
+    reset = "R\u00e9initialiser"
+  )
+)
+```
+
+In Shiny, active filters are sent to `input$<outputId>_filters`, they are combined with filters set with `vtable_filter()`, and `vtable_clear_column_filters()` removes them.
+
+
 ## Formatting values
 
 Numbers and dates can be formatted with `format_number()`, `format_percent()`, `format_currency()` and `format_date()`, used in the `format` argument of `vcol_props()`. Only the display changes, sorting still uses the original values:

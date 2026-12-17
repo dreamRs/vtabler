@@ -16,6 +16,8 @@
 #'    See [vtable_edit_data()] to apply them to your data.
 #'  * `input$table_rows`: rows inserted or deleted from the context menu, see [vtable_rows_data()].
 #'  * `input$table_context_menu`: clicks on custom items of the context menu, see [vtable_context_menu()].
+#'  * `input$table_filters`: active column filters (see [column-filters]), a named list with, for each
+#'    filtered variable, its `type` and `min`/`max`, `values` or `text`, and whether missing values are kept (`na`).
 #'  * `input$table_sort`: current sort state, a list with `field` and `order`
 #'    (character vectors, several values if the table is sorted on multiple columns),
 #'    `NULL` when the table is not sorted.

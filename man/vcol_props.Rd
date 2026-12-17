@@ -12,6 +12,7 @@ vcol_props(
   minWidth = NULL,
   format = NULL,
   editor = NULL,
+  filter = NULL,
   ...
 )
 }
@@ -31,6 +32,9 @@ If a percentage is specified, the current column width will be adjusted accordin
 \item{format}{Format of values displayed, see \code{\link[=format_number]{format_number()}} and \code{\link[=format_date]{format_date()}}.}
 
 \item{editor}{Make the column editable, see \link{editors}.}
+
+\item{filter}{Filter displayed in the header of the column, see \link{column-filters}.
+Use \code{FALSE} to disable the filter of a column when \code{vtable(column_filters = TRUE)}.}
 
 \item{...}{Additional parameters, see \href{https://visactor.io/vtable/option/ListTable#columns-text}{online documentation}.}
 }
