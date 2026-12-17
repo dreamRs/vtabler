@@ -836,6 +836,14 @@ function menuItems(spec, header) {
   return items;
 }
 
+// Editable cells or checkbox columns (other than the selection column)
+function needsShadow(columns, selectionField) {
+  return flattenColumns(columns).some((col) => {
+    return (col.editor !== undefined && col.editor !== null) ||
+      (col.cellType === "checkbox" && col.field !== selectionField);
+  });
+}
+
 // Copy of values by row id, to report previous values of edited cells
 // (VTable's rawValue can be wrong when the table is filtered)
 function buildShadow(records, rowidField) {
@@ -853,7 +861,7 @@ const proxyMethods = {
     const records = prepareRecords(toRecords(args.records), table.options.columns);
     x.records = records;
     x.filterRules = null;
-    x.shadow = buildShadow(records, x.rowidField);
+    if (x.shadow) x.shadow = buildShadow(records, x.rowidField);
     resetHistory(x);
     table.setRecords(records);
     if (hasFilters(x)) applyFilters(table, x);
@@ -1093,7 +1101,9 @@ HTMLWidgets.widget({
         config.records = options.records;
         config.filterRules = null;
         config.fieldTypes = x.fieldTypes || null;
-        config.shadow = buildShadow(options.records, config.rowidField);
+        // copy of values only needed to report previous values of edited cells
+        config.shadow = needsShadow(options.columns, config.selectionField) ?
+          buildShadow(options.records, config.rowidField) : null;
         if (vtable) {
           vtable.updateOption(options);
         } else {
