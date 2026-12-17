@@ -149,6 +149,189 @@ vtable(
 ```
 
 
+## Conditional formatting
+
+Style properties of columns (`bgColor`, `color`, `fontWeight`, `fontStyle`, `lineThrough`, `borderColor`, ...) can be JavaScript functions, evaluated for each cell. They receive an object with:
+
+* `dataValue`: the value in data, and `value`: the value displayed (after formatting),
+* `row` and `col`: position of the cell,
+* `table`: the table, e.g. to get the whole row with `args.table.getCellOriginRecord(args.col, args.row)`.
+
+A function must return a value for every cell: for instance, a text color returning `undefined` makes the text invisible, so return a default color when the condition is not met. Also check missing values (`null`) explicitly: in JavaScript, `null < 190` is `true`.
+
+These examples use the first four rows of each species:
+
+```{r cf-data}
+peng <- penguins[c(1:4, 153:156, 277:280), ]
+```
+
+### Cells according to their value
+
+```{r cf-cells}
+vtable(
+  peng,
+  columns = vcolumns(
+    bill_length_mm = vcol_props(
+      style = list(
+        color = JS("args => args.dataValue > 45 ? '#C0392B' : '#000'"),
+        fontWeight = JS("args => args.dataValue > 45 ? 'bold' : 'normal'")
+      )
+    ),
+    flipper_length_mm = vcol_props(
+      style = list(
+        bgColor = JS("args => args.dataValue !== null && args.dataValue < 190 ? '#FFF3BF' : '#FFF'")
+      )
+    )
+  )
+)
+```
+
+Several thresholds, and missing values:
+
+```{r cf-thresholds}
+vtable(
+  peng,
+  columns = vcolumns(
+    body_mass_g = vcol_props(
+      style = list(
+        bgColor = JS(
+          "args => {
+            const v = args.dataValue;
+            if (v === null || v === undefined) return '#EEEEEE';
+            if (v < 3500) return '#D3F9D8';
+            if (v < 4500) return '#FFF3BF';
+            return '#FFC9C9';
+          }"
+        )
+      )
+    )
+  )
+)
+```
+
+### Color scale computed in R
+
+To use any palette from R, compute a color for each row in a new variable, hide it with `hide = TRUE`, and use it in the style function:
+
+```{r cf-scale}
+pal <- colorRampPalette(c("#FFF5EB", "#FD8D3C", "#7F2704"))(100)
+peng_colors <- peng
+peng_colors$mass_color <- pal[cut(peng$body_mass_g, breaks = 100, labels = FALSE)]
+
+vtable(
+  peng_colors,
+  columns = vcolumns(
+    mass_color = vcol_props(hide = TRUE),
+    body_mass_g = vcol_props(
+      style = list(
+        bgColor = JS(
+          "args => {
+            const row = args.table.getCellOriginRecord(args.col, args.row);
+            return row && row.mass_color ? row.mass_color : '#FFF';
+          }"
+        ),
+        color = JS(
+          "args => args.dataValue > 5000 ? '#FFF' : '#000'"
+        )
+      )
+    )
+  )
+)
+```
+
+Packages such as {scales} (`scales::col_numeric()`) can be used in the same way to build the colors.
+
+### Whole rows
+
+To format entire rows according to one variable, set the style for all columns with `.default_col_props`, and get the row with `getCellOriginRecord()`:
+
+```{r cf-rows}
+vtable(
+  peng,
+  columns = vcolumns(
+    .default_col_props = vcol_props(
+      style = list(
+        bgColor = JS(
+          "args => {
+            const row = args.table.getCellOriginRecord(args.col, args.row);
+            if (row && row.species === 'Gentoo') return '#E7F5FF';
+            if (row && row.species === 'Chinstrap') return '#FFF4E6';
+            return '#FFF';
+          }"
+        ),
+        fontStyle = JS(
+          "args => {
+            const row = args.table.getCellOriginRecord(args.col, args.row);
+            return row && row.sex === null ? 'italic' : 'normal';
+          }"
+        )
+      )
+    )
+  )
+)
+```
+
+The same function can also be set in the body style of a theme, which then applies to every cell of the body, including the selection column:
+
+```{r cf-rows-theme}
+vtable(
+  peng,
+  selection = "checkbox",
+  theme = vtable_theme(
+    bodyStyle = list(
+      bgColor = JS(
+        "args => {
+          const row = args.table.getCellOriginRecord(args.col, args.row);
+          return row && row.body_mass_g > 5000 ? '#FFE3E3' : '#FFF';
+        }"
+      )
+    )
+  )
+)
+```
+
+### Marking cells
+
+`marked` adds a small triangle in the corner of cells:
+
+```{r cf-marked}
+vtable(
+  peng,
+  columns = vcolumns(
+    bill_depth_mm = vcol_props(
+      style = list(
+        marked = JS("args => args.dataValue !== null && args.dataValue < 15")
+      )
+    )
+  )
+)
+```
+
+### With formatted values
+
+Conditions use values from data, so they can be combined with `format`, and they still apply after sorting, filtering or editing:
+
+```{r cf-format}
+balance <- data.frame(
+  account = c("Sales", "Marketing", "R&D", "Support"),
+  variation = c(0.125, -0.042, 0.31, -0.18)
+)
+vtable(
+  balance,
+  columns = vcolumns(
+    variation = vcol_props(
+      format = format_percent(digits = 1, options = list(signDisplay = "always")),
+      style = list(
+        color = JS("args => args.dataValue < 0 ? '#C92A2A' : '#2B8A3E'"),
+        textAlign = "right"
+      )
+    )
+  ),
+  editable = TRUE
+)
+```
+
+
 ## Cell types
 
 Besides text, columns can display progress bars, sparklines, links, images or checkboxes:
