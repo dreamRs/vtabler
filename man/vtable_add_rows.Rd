@@ -82,15 +82,14 @@ if (interactive())
   shinyApp(ui, server)
 }
 \seealso{
-Other vtable proxy: 
-\code{\link{vtable_clear_column_filters}()},
-\code{\link{vtable_export}()},
-\code{\link{vtable_filter}()},
-\code{\link{vtable_select}()},
-\code{\link{vtable_sort}()},
-\code{\link{vtable_undo}()},
-\code{\link{vtable_update_cells}()},
-\code{\link{vtable_update_data}()},
-\code{\link{vtable_update_theme}()}
+Other vtable proxy:
+\code{\link[=vtable_export]{vtable_export()}},
+\code{\link[=vtable_filter]{vtable_filter()}},
+\code{\link[=vtable_select]{vtable_select()}},
+\code{\link[=vtable_sort]{vtable_sort()}},
+\code{\link[=vtable_undo]{vtable_undo()}},
+\code{\link[=vtable_update_cells]{vtable_update_cells()}},
+\code{\link[=vtable_update_data]{vtable_update_data()}},
+\code{\link[=vtable_update_theme]{vtable_update_theme()}}
 }
 \concept{vtable proxy}
