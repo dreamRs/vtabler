@@ -24,14 +24,14 @@ Calling \code{vtable_filter()} replaces previous filters, call it without
 filters to display all rows. Selection is reset when filters are updated.
 }
 \seealso{
-Other vtable proxy: 
-\code{\link{vtable_add_rows}()},
-\code{\link{vtable_export}()},
-\code{\link{vtable_select}()},
-\code{\link{vtable_sort}()},
-\code{\link{vtable_undo}()},
-\code{\link{vtable_update_cells}()},
-\code{\link{vtable_update_data}()},
-\code{\link{vtable_update_theme}()}
+Other vtable proxy:
+\code{\link[=vtable_add_rows]{vtable_add_rows()}},
+\code{\link[=vtable_export]{vtable_export()}},
+\code{\link[=vtable_select]{vtable_select()}},
+\code{\link[=vtable_sort]{vtable_sort()}},
+\code{\link[=vtable_undo]{vtable_undo()}},
+\code{\link[=vtable_update_cells]{vtable_update_cells()}},
+\code{\link[=vtable_update_data]{vtable_update_data()}},
+\code{\link[=vtable_update_theme]{vtable_update_theme()}}
 }
 \concept{vtable proxy}
