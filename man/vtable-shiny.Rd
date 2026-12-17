@@ -43,6 +43,8 @@ variable (\code{field}) and \code{value}. Only clicks on body cells are reported
 See \code{\link[=vtable_edit_data]{vtable_edit_data()}} to apply them to your data.
 \item \code{input$table_rows}: rows inserted or deleted from the context menu, see \code{\link[=vtable_rows_data]{vtable_rows_data()}}.
 \item \code{input$table_context_menu}: clicks on custom items of the context menu, see \code{\link[=vtable_context_menu]{vtable_context_menu()}}.
+\item \code{input$table_filters}: active column filters (see \link{column-filters}), a named list with, for each
+filtered variable, its \code{type} and \code{min}/\code{max}, \code{values} or \code{text}, and whether missing values are kept (\code{na}).
 \item \code{input$table_sort}: current sort state, a list with \code{field} and \code{order}
 (character vectors, several values if the table is sorted on multiple columns),
 \code{NULL} when the table is not sorted.

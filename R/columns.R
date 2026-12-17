@@ -79,6 +79,8 @@ vcolumns <- function(...,
 #' @param minWidth Limit the minimum column width of this column.
 #' @param format Format of values displayed, see [format_number()] and [format_date()].
 #' @param editor Make the column editable, see [editors].
+#' @param filter Filter displayed in the header of the column, see [column-filters].
+#'  Use `FALSE` to disable the filter of a column when `vtable(column_filters = TRUE)`.
 #' @param ... Additional parameters, see [online documentation](https://visactor.io/vtable/option/ListTable#columns-text).
 #'
 #' @return A named list that can be used in [vcolumns()] to define columns properties.
@@ -101,7 +103,10 @@ vcol_props <- function(title = NULL,
                        minWidth = NULL,
                        format = NULL,
                        editor = NULL,
+                       filter = NULL,
                        ...) {
+  if (!is.null(filter) && !isFALSE(filter))
+    stopifnot("'filter' must be created with `filter_range()`, `filter_values()`, ... or be FALSE." = inherits(filter, "vtabler_filter"))
   if (!is.null(editor))
     stopifnot("'editor' must be created with `editor_input()`, `editor_list()`, ..." = inherits(editor, "vtabler_editor"))
   if (!is.null(format))
@@ -114,6 +119,7 @@ vcol_props <- function(title = NULL,
     minWidth = minWidth,
     fieldFormat = if (!is.null(format)) unclass(format),
     editor = editor,
+    vtablerFilter = filter,
     ...
   ))
 }

@@ -22,6 +22,7 @@ The \code{proxy} object, invisibly.
 Display only rows matching some values, or a JavaScript predicate.
 Calling \code{vtable_filter()} replaces previous filters, call it without
 filters to display all rows. Selection is reset when filters are updated.
+These filters are combined with column filters set by users (see \link{column-filters}).
 }
 \seealso{
 Other vtable proxy:

@@ -92,6 +92,7 @@ vtable_sort <- function(proxy, field = NULL, order = "asc") {
 #' Display only rows matching some values, or a JavaScript predicate.
 #' Calling `vtable_filter()` replaces previous filters, call it without
 #' filters to display all rows. Selection is reset when filters are updated.
+#' These filters are combined with column filters set by users (see [column-filters]).
 #'
 #' @param proxy A proxy created with [vtableProxy()].
 #' @param ... Named arguments, where names are variables and values are the values to keep,
