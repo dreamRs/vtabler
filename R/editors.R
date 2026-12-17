@@ -162,46 +162,61 @@ vtable_edit_data <- function(data, edit) {
   values <- edit$value
   if (is.null(values))
     values <- vector("list", length(rows))
+  values <- rep_len(as.list(values), length(rows))
+  keep <- rep_len(TRUE, length(rows))
   for (i in seq_along(rows)) {
-    field <- fields[i]
-    if (!field %in% names(data)) {
-      warning("vtable_edit_data: variable '", field, "' not found in data.", call. = FALSE)
-      next
-    }
-    if (is.na(rows[i]) || rows[i] < 1 || rows[i] > nrow(data)) {
+    if (!fields[i] %in% names(data)) {
+      warning("vtable_edit_data: variable '", fields[i], "' not found in data.", call. = FALSE)
+      keep[i] <- FALSE
+    } else if (is.na(rows[i]) || rows[i] < 1 || rows[i] > nrow(data)) {
       warning("vtable_edit_data: row ", rows[i], " not found in data.", call. = FALSE)
-      next
+      keep[i] <- FALSE
     }
-    data[[field]] <- set_value(data[[field]], rows[i], values[[i]])
+  }
+  # one assignment per variable (a copy of the column for each edit is slow on large data)
+  for (field in unique(fields[keep])) {
+    idx <- which(keep & fields == field)
+    # the last edit of a cell wins
+    idx <- idx[!duplicated(rows[idx], fromLast = TRUE)]
+    data[[field]] <- set_values(data[[field]], rows[idx], values[idx])
   }
   data
 }
 
-set_value <- function(x, i, value) {
-  if (is.null(value) || length(value) < 1 || (length(value) == 1 && is.na(value)) || identical(value, "")) {
-    x[i] <- NA
+is_empty_value <- function(value) {
+  is.null(value) || length(value) < 1 || (length(value) == 1 && is.na(value)) || identical(value, "")
+}
+
+# Set values (a list of values sent by the browser) at positions i of x, converted to the type of x
+set_values <- function(x, i, values) {
+  empty <- vapply(values, is_empty_value, logical(1))
+  if (any(empty))
+    x[i[empty]] <- NA
+  if (all(empty))
     return(x)
-  }
-  value <- value[[1]]
+  i <- i[!empty]
+  values <- lapply(values[!empty], `[[`, 1)
   if (is.factor(x)) {
-    value <- as.character(value)
-    if (!value %in% levels(x))
-      levels(x) <- c(levels(x), value)
-    x[i] <- value
+    values <- vapply(values, as.character, character(1))
+    new_levels <- setdiff(unique(values), levels(x))
+    if (length(new_levels) > 0)
+      levels(x) <- c(levels(x), new_levels)
+    x[i] <- values
   } else if (inherits(x, "Date")) {
-    x[i] <- as.Date(value)
+    x[i] <- do.call(c, lapply(values, as.Date))
   } else if (inherits(x, "POSIXt")) {
-    x[i] <- parse_datetime(value, tz = attr(x, "tzone"))
+    tz <- attr(x, "tzone")
+    x[i] <- do.call(c, lapply(values, parse_datetime, tz = tz))
   } else if (is.logical(x)) {
-    x[i] <- as.logical(value)
+    x[i] <- vapply(values, as.logical, logical(1))
   } else if (is.integer(x)) {
-    x[i] <- as.integer(value)
+    x[i] <- vapply(values, as.integer, integer(1))
   } else if (is.numeric(x)) {
-    x[i] <- as.numeric(gsub(",", ".", value, fixed = TRUE))
+    x[i] <- vapply(values, function(v) as.numeric(gsub(",", ".", v, fixed = TRUE)), numeric(1))
   } else if (is.character(x)) {
-    x[i] <- as.character(value)
+    x[i] <- vapply(values, as.character, character(1))
   } else {
-    x[i] <- value
+    for (k in seq_along(i)) x[i[k]] <- values[[k]]
   }
   x
 }
