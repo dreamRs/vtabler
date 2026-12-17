@@ -267,6 +267,62 @@ function getSelectionColumn(table, field) {
   return Math.max(index, 0);
 }
 
+// Checkbox selection without grouping ("fast" selection):
+// VTable computes the state of the "select all" header checkbox from all records
+// when it is created, at each setRecords() and filter (about 33 us per row), and again
+// for each row checked by API. Here the header checkbox starts unchecked (checked: false),
+// VTable's checkbox cascade is disabled, and vtabler updates rows and header itself.
+// Checkbox states are indexed on records of the data source (filtered records),
+// keys are the indices of these records as strings.
+function fastSelection(x) {
+  return x.selectionType === "checkbox" && x.fastSelection === true;
+}
+
+function filteredRecords(table) {
+  return table.getFilteredRecords ? table.getFilteredRecords() : table.records;
+}
+
+function checkedIndices(table, field) {
+  const indices = [];
+  table.stateManager.checkedState.forEach((state, key) => {
+    if (state && state[field] === true) indices.push(Number(key));
+  });
+  return indices;
+}
+
+function setHeaderSelectionState(table, x, state) {
+  const field = x.selectionField;
+  table.stateManager.headerCheckedState[field] = state;
+  const col = getSelectionColumn(table, field);
+  for (let row = 0; row < table.columnHeaderLevelCount; row++) {
+    table.scenegraph.updateHeaderCheckboxCellState(col, row, state);
+  }
+}
+
+function updateHeaderSelection(table, x) {
+  const n = filteredRecords(table).length;
+  const k = checkedIndices(table, x.selectionField).length;
+  setHeaderSelectionState(table, x, n > 0 && k === n ? true : k > 0 ? "indeterminate" : false);
+}
+
+// Check (or uncheck) records by index in data source, all records if indices is null
+function setCheckedRecords(table, x, checked, indices) {
+  const field = x.selectionField;
+  const state = table.stateManager.checkedState;
+  const set = (i) => {
+    const key = String(i);
+    const s = state.get(key);
+    if (s) s[field] = checked;
+    else state.set(key, { [field]: checked });
+  };
+  if (indices === null) {
+    const n = filteredRecords(table).length;
+    for (let i = 0; i < n; i++) set(i);
+  } else {
+    indices.forEach(set);
+  }
+}
+
 // Row ids (indices in original data) of selected rows
 function getSelection(table, x) {
   const field = x.selectionField;
@@ -278,6 +334,13 @@ function getSelection(table, x) {
       if (table.getCellRadioState(col, row) === true) selected.push(record[rowid]);
     });
     return selected.length > 0 ? selected[0] : null;
+  }
+  if (fastSelection(x)) {
+    const records = filteredRecords(table);
+    checkedIndices(table, field).forEach((i) => {
+      if (records[i] !== undefined) selected.push(records[i][rowid]);
+    });
+    return selected.length > 0 ? selected.sort((a, b) => a - b) : null;
   }
   // Checkbox states are indexed on records of the data source (filtered),
   // for grouped tables on the original records
@@ -309,6 +372,17 @@ function setSelection(table, x, rows) {
     }
     return;
   }
+  if (fastSelection(x)) {
+    setCheckedRecords(table, x, false, null);
+    const indices = [];
+    filteredRecords(table).forEach((record, i) => {
+      if (record && ids.has(record[rowid])) indices.push(i);
+    });
+    setCheckedRecords(table, x, true, indices);
+    updateHeaderSelection(table, x);
+    table.renderWithRecreateCells();
+    return;
+  }
   table.clearCheckboxState(field);
   forEachBodyRow(table, col, (row, record) => {
     if (ids.has(record[rowid])) {
@@ -322,6 +396,9 @@ function clearSelection(table, x) {
   const field = x.selectionField;
   if (x.selectionType === "radio") {
     delete table.stateManager.radioState[field];
+  } else if (fastSelection(x)) {
+    setCheckedRecords(table, x, false, null);
+    setHeaderSelectionState(table, x, false);
   } else {
     table.clearCheckboxState(field);
   }
@@ -985,6 +1062,13 @@ HTMLWidgets.widget({
         if (typeof x.selectionField === "string") {
           const selCol = (options.columns || []).find((col) => col.field === x.selectionField);
           config.selectionType = selCol ? selCol.cellType : null;
+          config.fastSelection = config.selectionType === "checkbox" && !options.groupBy &&
+            options.enableCheckboxCascade !== true && options.enableHeaderCheckboxCascade !== true;
+          if (config.fastSelection) {
+            if (selCol.headerType === "checkbox" && selCol.checked === undefined) selCol.checked = false;
+            options.enableCheckboxCascade = false;
+            options.enableHeaderCheckboxCascade = false;
+          }
         }
 
         // Column filters: icons in headers
@@ -1009,7 +1093,17 @@ HTMLWidgets.widget({
         // Selection
         if (typeof config.selectionField === "string") {
           table.on(EVENT_TYPE.CHECKBOX_STATE_CHANGE, (args) => {
-            if (args.field === config.selectionField) sendSelection();
+            if (args.field !== config.selectionField) return;
+            if (fastSelection(config)) {
+              if (args.row < table.columnHeaderLevelCount) {
+                // "select all": all records, including those not displayed
+                setCheckedRecords(table, config, args.checked === true, null);
+                table.scenegraph.updateCheckboxCellState(args.col, args.row, args.checked === true);
+              } else {
+                updateHeaderSelection(table, config);
+              }
+            }
+            sendSelection();
           });
           table.on(EVENT_TYPE.RADIO_STATE_CHANGE, (args) => {
             if (args.field === config.selectionField) sendSelection();
