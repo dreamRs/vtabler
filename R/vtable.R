@@ -162,8 +162,9 @@ vtable <- function(data,
     columnFilters = filtering,
     filterLabels = if (filtering) modifyList(filter_labels_default, as.list(filter_labels %||% list()))
   )
-  # records are serialized as an array of objects (one per row)
-  attr(x, "TOJSON_ARGS") <- list(dataframe = "rows")
+  # records are serialized column-wise (faster and smaller than one object per row),
+  # rows are rebuilt in the browser
+  attr(x, "TOJSON_ARGS") <- list(dataframe = "columns")
   createWidget(
     name = "vtable",
     x = x,

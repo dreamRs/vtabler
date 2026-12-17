@@ -17,15 +17,22 @@ test_that("vtable() returns an htmlwidget", {
   expect_s3_class(w, "htmlwidget")
 })
 
-test_that("records keep their types and are serialized row-wise", {
+test_that("records keep their types and are serialized column-wise", {
   records <- get_records_json(vtable(df))
-  expect_length(records, 3)
-  expect_identical(records[[1]]$a, 1.5)
-  expect_identical(records[[1]]$b, "x")
-  expect_identical(records[[1]]$c, TRUE)
-  expect_identical(records[[1]]$d, "2024-01-01")
-  expect_null(records[[3]]$a)
-  expect_identical(records[[3]]$.vtabler_rowid, 3L)
+  expect_named(records, c("a", "b", "c", "d", ".vtabler_rowid"))
+  expect_length(records$a, 3)
+  expect_identical(records$a[[1]], 1.5)
+  expect_identical(records$b[[1]], "x")
+  expect_identical(records$c[[1]], TRUE)
+  expect_identical(records$d[[1]], "2024-01-01")
+  expect_null(records$a[[3]])
+  expect_identical(records$.vtabler_rowid[[3]], 3L)
+})
+
+test_that("a single row is serialized as arrays of length one", {
+  records <- get_records_json(vtable(df[1, ]))
+  expect_type(records$a, "list")
+  expect_length(records$a, 1)
 })
 
 test_that("columns = NULL works", {

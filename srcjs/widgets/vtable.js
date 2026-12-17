@@ -168,10 +168,23 @@ function resolveTheme(spec, el) {
   return { theme: theme, bootstrap: isBootstrap };
 }
 
-// Records from Shiny messages come column-wise
+// Records come column-wise from R (an object of arrays, one per variable):
+// one object per row (faster than HTMLWidgets.dataframeToD3() for large data)
 function toRecords(data) {
   if (Array.isArray(data)) return data;
-  return HTMLWidgets.dataframeToD3(data);
+  if (!data || typeof data !== "object") return [];
+  const keys = Object.keys(data);
+  if (keys.length < 1) return [];
+  const columns = keys.map((key) => (Array.isArray(data[key]) ? data[key] : [data[key]]));
+  const n = columns[0].length;
+  const p = keys.length;
+  const records = new Array(n);
+  for (let i = 0; i < n; i++) {
+    const record = {};
+    for (let j = 0; j < p; j++) record[keys[j]] = columns[j][i];
+    records[i] = record;
+  }
+  return records;
 }
 
 // Columns at the lowest level (inside grouped headers)
@@ -1026,7 +1039,7 @@ HTMLWidgets.widget({
 
         const options = Object.assign({}, x.specs);
         options.columns = prepareEditors(prepareColumns(options.columns || []), x.fieldTypes);
-        options.records = prepareRecords(options.records || [], options.columns);
+        options.records = prepareRecords(toRecords(options.records), options.columns);
         themeSpec = options.theme;
         const resolved = resolveTheme(themeSpec, el);
         if (resolved.theme !== undefined) {
