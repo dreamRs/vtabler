@@ -942,6 +942,9 @@ HTMLWidgets.widget({
     let themeSpec;
     let observer = null;
     let filterPopup = null;
+    // ids of event listeners, removed before the table is rendered again
+    let listeners = [];
+    let renders = 0;
 
     // With a Bootstrap theme, update the table when page theme changes (e.g. dark mode)
     const observeBootstrap = (enable) => {
@@ -1000,16 +1003,18 @@ HTMLWidgets.widget({
 
       renderValue: function(x) {
 
-        // Release previous instance (e.g. when re-rendered by Shiny)
+        // When rendered again (e.g. by Shiny), the instance is kept and updated with
+        // updateOption(): VTable does not free memory of a released instance
         observeBootstrap(false);
         if (filterPopup) {
           filterPopup.close();
           filterPopup = null;
         }
         if (vtable) {
-          vtable.release();
-          vtable = null;
+          listeners.forEach((id) => vtable.off(id));
         }
+        listeners = [];
+        renders++;
 
         const options = Object.assign({}, x.specs);
         options.columns = prepareEditors(prepareColumns(options.columns || []), x.fieldTypes);
@@ -1018,6 +1023,8 @@ HTMLWidgets.widget({
         const resolved = resolveTheme(themeSpec, el);
         if (resolved.theme !== undefined) {
           options.theme = resolved.theme;
+        } else if (vtable) {
+          options.theme = VTable.themes.DEFAULT;
         } else {
           delete options.theme;
         }
@@ -1046,6 +1053,8 @@ HTMLWidgets.widget({
           });
           options.plugins = (options.plugins || []).concat([
             new ContextMenuPlugin({
+              // a new id at each render, so that updateOption() replaces the plugin
+              id: "vtabler-context-menu-" + renders,
               bodyCellMenuItems: menuItems(x.contextMenu, false),
               headerCellMenuItems: menuItems(x.contextMenu, true),
               cornerSeriesNumberMenuItems: [],
@@ -1085,14 +1094,21 @@ HTMLWidgets.widget({
         config.filterRules = null;
         config.fieldTypes = x.fieldTypes || null;
         config.shadow = buildShadow(options.records, config.rowidField);
-        vtable = new VTable.ListTable(el, options);
+        if (vtable) {
+          vtable.updateOption(options);
+        } else {
+          vtable = new VTable.ListTable(el, options);
+        }
         const table = vtable;
         const EVENT_TYPE = VTable.ListTable.EVENT_TYPE;
+        const listen = (type, callback) => {
+          listeners.push(table.on(type, callback));
+        };
 
 
         // Selection
         if (typeof config.selectionField === "string") {
-          table.on(EVENT_TYPE.CHECKBOX_STATE_CHANGE, (args) => {
+          listen(EVENT_TYPE.CHECKBOX_STATE_CHANGE, (args) => {
             if (args.field !== config.selectionField) return;
             if (fastSelection(config)) {
               if (args.row < table.columnHeaderLevelCount) {
@@ -1105,7 +1121,7 @@ HTMLWidgets.widget({
             }
             sendSelection();
           });
-          table.on(EVENT_TYPE.RADIO_STATE_CHANGE, (args) => {
+          listen(EVENT_TYPE.RADIO_STATE_CHANGE, (args) => {
             if (args.field === config.selectionField) sendSelection();
           });
         }
@@ -1133,7 +1149,7 @@ HTMLWidgets.widget({
         flattenColumns(table.options.columns).forEach((col) => {
           if (col.editor && typeof col.editor === "object") editorsByField[col.field] = col.editor;
         });
-        table.on(EVENT_TYPE.CHANGE_CELL_VALUE, (args) => {
+        listen(EVENT_TYPE.CHANGE_CELL_VALUE, (args) => {
           const record = table.getRecordByCell(args.col, args.row);
           if (!record || record[config.rowidField] === undefined) return;
           const field = args.field !== undefined ? args.field : table.getHeaderField(args.col, args.row);
@@ -1160,16 +1176,16 @@ HTMLWidgets.widget({
         });
         // fill handle
         let fillSource = null;
-        table.on(EVENT_TYPE.MOUSEDOWN_FILL_HANDLE, () => {
+        listen(EVENT_TYPE.MOUSEDOWN_FILL_HANDLE, () => {
           fillSource = lastRange(table);
         });
-        table.on(EVENT_TYPE.DRAG_FILL_HANDLE_END, () => {
+        listen(EVENT_TYPE.DRAG_FILL_HANDLE_END, () => {
           fillRange(table, fillSource, lastRange(table));
           fillSource = null;
         });
 
         // checkbox columns (vcol_checkbox()): clicks change values
-        table.on(EVENT_TYPE.CHECKBOX_STATE_CHANGE, (args) => {
+        listen(EVENT_TYPE.CHECKBOX_STATE_CHANGE, (args) => {
           if (args.field === config.selectionField) return;
           const record = table.getRecordByCell(args.col, args.row);
           if (!record || record[config.rowidField] === undefined) return;
@@ -1184,7 +1200,7 @@ HTMLWidgets.widget({
         });
 
         // Click on body cells
-        table.on(EVENT_TYPE.CLICK_CELL, (args) => {
+        listen(EVENT_TYPE.CLICK_CELL, (args) => {
           if (args.row < table.columnHeaderLevelCount) return;
           if (args.field === config.selectionField) return;
           const record = table.getRecordByCell(args.col, args.row);
@@ -1316,7 +1332,7 @@ HTMLWidgets.widget({
             sendInput("filters", activeFilters(config.columnFilterStates));
             sendSelection();
           };
-          table.on(EVENT_TYPE.ICON_CLICK, (args) => {
+          listen(EVENT_TYPE.ICON_CLICK, (args) => {
             if (!isFilterIcon(args.name)) return;
             const field = table.getHeaderField(args.col, args.row);
             const spec = config.filterSpecs[field];
@@ -1338,7 +1354,7 @@ HTMLWidgets.widget({
         }
 
         // Sort
-        table.on(EVENT_TYPE.AFTER_SORT, () => {
+        listen(EVENT_TYPE.AFTER_SORT, () => {
           sendInput("sort", getSortState(table));
         });
         sendInput("sort", getSortState(table));
