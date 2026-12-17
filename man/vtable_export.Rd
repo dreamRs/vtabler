@@ -33,6 +33,7 @@ from the browser. Also available in \code{\link[=vtable_context_menu]{vtable_con
 \seealso{
 Other vtable proxy:
 \code{\link[=vtable_add_rows]{vtable_add_rows()}},
+\code{\link[=vtable_clear_column_filters]{vtable_clear_column_filters()}},
 \code{\link[=vtable_filter]{vtable_filter()}},
 \code{\link[=vtable_select]{vtable_select()}},
 \code{\link[=vtable_sort]{vtable_sort()}},

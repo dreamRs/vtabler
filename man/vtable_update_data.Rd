@@ -22,6 +22,7 @@ filters and selection are reset.
 \seealso{
 Other vtable proxy:
 \code{\link[=vtable_add_rows]{vtable_add_rows()}},
+\code{\link[=vtable_clear_column_filters]{vtable_clear_column_filters()}},
 \code{\link[=vtable_export]{vtable_export()}},
 \code{\link[=vtable_filter]{vtable_filter()}},
 \code{\link[=vtable_select]{vtable_select()}},

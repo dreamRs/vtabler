@@ -47,13 +47,19 @@ export(vtable_undo)
 export(vtable_update_cells)
 export(vtable_update_data)
 export(vtable_update_theme)
-importFrom(htmlwidgets,JS)
-importFrom(htmlwidgets,createWidget)
-importFrom(htmlwidgets,shinyRenderWidget)
-importFrom(htmlwidgets,shinyWidgetOutput)
-importFrom(htmlwidgets,sizingPolicy)
-importFrom(rlang,"%||%")
-importFrom(rlang,is_named)
-importFrom(rlang,list2)
-importFrom(utils,modifyList)
-importFrom(utils,str)
+importFrom(htmlwidgets,
+  JS,
+  createWidget,
+  shinyRenderWidget,
+  shinyWidgetOutput,
+  sizingPolicy
+)
+importFrom(rlang,
+  "%||%",
+  is_named,
+  list2
+)
+importFrom(utils,
+  modifyList,
+  str
+)
