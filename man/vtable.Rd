@@ -31,6 +31,7 @@ vtable(
   export_excel = FALSE,
   column_filters = FALSE,
   filter_labels = NULL,
+  excel_keyboard = FALSE,
   ...,
   width = NULL,
   height = NULL,
@@ -126,6 +127,13 @@ see \link{column-filters}.}
 
 \item{filter_labels}{Text of filters, a named list to replace default (English) labels:
 \code{search}, \code{select_all}, \code{missing}, \code{contains}, \code{min}, \code{max}, \code{from}, \code{to}, \code{reset}, \code{no_values}.}
+
+\item{excel_keyboard}{Use the keyboard like in a spreadsheet, when the table is editable: typing on a
+selected cell starts editing it (\code{"keydown"} is added to \code{edit_trigger}), \code{Enter}, \code{Tab} and arrow keys
+validate the value and move to the next cell, and \code{Delete} or \code{Backspace} clear selected editable cells
+(cleared values are sent as missing values in \verb{input$<outputId>_edit}).
+\code{Shift+Enter} and \code{Shift+Tab} move backwards, and \code{Shift+Enter} adds a new line in text areas (\code{\link[=editor_textarea]{editor_textarea()}}).
+Arrow keys validate the value only when editing was started by typing (otherwise they move the cursor).}
 
 \item{...}{Additional options passed to VTable \code{ListTable}, see
 \url{https://www.visactor.io/vtable/option/ListTable}
