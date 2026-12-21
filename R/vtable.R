@@ -63,7 +63,9 @@
 #'  see [column-filters].
 #' @param filter_labels Text of filters, a named list to replace default (English) labels:
 #'  `search`, `select_all`, `missing`, `contains`, `min`, `max`, `from`, `to`, `reset`, `no_values`.
-#' @param ... Additional parameters.
+#' @param ... Additional options passed to VTable `ListTable`, see
+#'  [https://www.visactor.io/vtable/option/ListTable](https://www.visactor.io/vtable/option/ListTable)
+#'  (e.g. `maintainedColumnCount` for wide tables, see the vignette).
 #'
 #' @inheritParams htmlwidgets::createWidget
 #'
