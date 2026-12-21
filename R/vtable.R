@@ -63,7 +63,9 @@
 #'  see [column-filters].
 #' @param filter_labels Text of filters, a named list to replace default (English) labels:
 #'  `search`, `select_all`, `missing`, `contains`, `min`, `max`, `from`, `to`, `reset`, `no_values`.
-#' @param ... Additional parameters.
+#' @param ... Additional options passed to VTable `ListTable`, see
+#'  [https://www.visactor.io/vtable/option/ListTable](https://www.visactor.io/vtable/option/ListTable)
+#'  (e.g. `maintainedColumnCount` for wide tables, see the vignette).
 #'
 #' @inheritParams htmlwidgets::createWidget
 #'
@@ -162,8 +164,9 @@ vtable <- function(data,
     columnFilters = filtering,
     filterLabels = if (filtering) modifyList(filter_labels_default, as.list(filter_labels %||% list()))
   )
-  # records are serialized as an array of objects (one per row)
-  attr(x, "TOJSON_ARGS") <- list(dataframe = "rows")
+  # records are serialized column-wise (faster and smaller than one object per row),
+  # rows are rebuilt in the browser
+  attr(x, "TOJSON_ARGS") <- list(dataframe = "columns")
   createWidget(
     name = "vtable",
     x = x,

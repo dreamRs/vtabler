@@ -127,7 +127,9 @@ see \link{column-filters}.}
 \item{filter_labels}{Text of filters, a named list to replace default (English) labels:
 \code{search}, \code{select_all}, \code{missing}, \code{contains}, \code{min}, \code{max}, \code{from}, \code{to}, \code{reset}, \code{no_values}.}
 
-\item{...}{Additional parameters.}
+\item{...}{Additional options passed to VTable \code{ListTable}, see
+\url{https://www.visactor.io/vtable/option/ListTable}
+(e.g. \code{maintainedColumnCount} for wide tables, see the vignette).}
 
 \item{width}{Fixed width for widget (in css units). The default is
 \code{NULL}, which results in intelligent automatic sizing based on the

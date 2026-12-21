@@ -104,6 +104,30 @@ test_that("vtable_edit_data() converts values to column types", {
   expect_warning(vtable_edit_data(df, list(row = 5, field = "num", value = 1)), "row 5")
 })
 
+test_that("vtable_edit_data() applies edits in order, by variable", {
+  # several edits of the same cell: the last one wins
+  res <- vtable_edit_data(df, list(row = c(1, 1, 2), field = "num", value = list(5, NULL, 8)))
+  expect_identical(res$num, c(NA, 8))
+  res <- vtable_edit_data(df, list(row = c(1, 1), field = "num", value = list(NULL, 5)))
+  expect_identical(res$num, c(5, 2))
+  # new factor levels added in order of appearance
+  res <- vtable_edit_data(df, list(row = c(1, 2), field = "fct", value = c("b", "a")))
+  expect_identical(levels(res$fct), c("x", "y", "z", "b", "a"))
+  # invalid edits are skipped, others applied
+  expect_warning(
+    res <- vtable_edit_data(df, list(row = c(1, 9), field = c("int", "int"), value = c(4, 5))),
+    "row 9"
+  )
+  expect_identical(res$int, c(4L, 2L))
+  # many edits on a large data.frame
+  big <- data.frame(x = as.numeric(seq_len(1e5)), y = letters[1 + seq_len(1e5) %% 26])
+  rows <- sample(nrow(big), 1000)
+  res <- vtable_edit_data(big, list(row = rows, field = rep(c("x", "y"), 500), value = as.list(rep(c("0", "zz"), 500))))
+  expect_true(all(res$x[rows[c(TRUE, FALSE)]] == 0))
+  expect_true(all(res$y[rows[c(FALSE, TRUE)]] == "zz"))
+  expect_identical(sum(res$x == 0), 500L)
+})
+
 test_that("vtable_update_cells() sends values", {
   session <- fake_session()
   proxy <- vtableProxy("tab", session = session)
