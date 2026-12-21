@@ -267,6 +267,62 @@ function getSelectionColumn(table, field) {
   return Math.max(index, 0);
 }
 
+// Checkbox selection without grouping ("fast" selection):
+// VTable computes the state of the "select all" header checkbox from all records
+// when it is created, at each setRecords() and filter (about 33 us per row), and again
+// for each row checked by API. Here the header checkbox starts unchecked (checked: false),
+// VTable's checkbox cascade is disabled, and vtabler updates rows and header itself.
+// Checkbox states are indexed on records of the data source (filtered records),
+// keys are the indices of these records as strings.
+function fastSelection(x) {
+  return x.selectionType === "checkbox" && x.fastSelection === true;
+}
+
+function filteredRecords(table) {
+  return table.getFilteredRecords ? table.getFilteredRecords() : table.records;
+}
+
+function checkedIndices(table, field) {
+  const indices = [];
+  table.stateManager.checkedState.forEach((state, key) => {
+    if (state && state[field] === true) indices.push(Number(key));
+  });
+  return indices;
+}
+
+function setHeaderSelectionState(table, x, state) {
+  const field = x.selectionField;
+  table.stateManager.headerCheckedState[field] = state;
+  const col = getSelectionColumn(table, field);
+  for (let row = 0; row < table.columnHeaderLevelCount; row++) {
+    table.scenegraph.updateHeaderCheckboxCellState(col, row, state);
+  }
+}
+
+function updateHeaderSelection(table, x) {
+  const n = filteredRecords(table).length;
+  const k = checkedIndices(table, x.selectionField).length;
+  setHeaderSelectionState(table, x, n > 0 && k === n ? true : k > 0 ? "indeterminate" : false);
+}
+
+// Check (or uncheck) records by index in data source, all records if indices is null
+function setCheckedRecords(table, x, checked, indices) {
+  const field = x.selectionField;
+  const state = table.stateManager.checkedState;
+  const set = (i) => {
+    const key = String(i);
+    const s = state.get(key);
+    if (s) s[field] = checked;
+    else state.set(key, { [field]: checked });
+  };
+  if (indices === null) {
+    const n = filteredRecords(table).length;
+    for (let i = 0; i < n; i++) set(i);
+  } else {
+    indices.forEach(set);
+  }
+}
+
 // Row ids (indices in original data) of selected rows
 function getSelection(table, x) {
   const field = x.selectionField;
@@ -278,6 +334,13 @@ function getSelection(table, x) {
       if (table.getCellRadioState(col, row) === true) selected.push(record[rowid]);
     });
     return selected.length > 0 ? selected[0] : null;
+  }
+  if (fastSelection(x)) {
+    const records = filteredRecords(table);
+    checkedIndices(table, field).forEach((i) => {
+      if (records[i] !== undefined) selected.push(records[i][rowid]);
+    });
+    return selected.length > 0 ? selected.sort((a, b) => a - b) : null;
   }
   // Checkbox states are indexed on records of the data source (filtered),
   // for grouped tables on the original records
@@ -309,6 +372,17 @@ function setSelection(table, x, rows) {
     }
     return;
   }
+  if (fastSelection(x)) {
+    setCheckedRecords(table, x, false, null);
+    const indices = [];
+    filteredRecords(table).forEach((record, i) => {
+      if (record && ids.has(record[rowid])) indices.push(i);
+    });
+    setCheckedRecords(table, x, true, indices);
+    updateHeaderSelection(table, x);
+    table.renderWithRecreateCells();
+    return;
+  }
   table.clearCheckboxState(field);
   forEachBodyRow(table, col, (row, record) => {
     if (ids.has(record[rowid])) {
@@ -322,6 +396,9 @@ function clearSelection(table, x) {
   const field = x.selectionField;
   if (x.selectionType === "radio") {
     delete table.stateManager.radioState[field];
+  } else if (fastSelection(x)) {
+    setCheckedRecords(table, x, false, null);
+    setHeaderSelectionState(table, x, false);
   } else {
     table.clearCheckboxState(field);
   }
@@ -759,6 +836,14 @@ function menuItems(spec, header) {
   return items;
 }
 
+// Editable cells or checkbox columns (other than the selection column)
+function needsShadow(columns, selectionField) {
+  return flattenColumns(columns).some((col) => {
+    return (col.editor !== undefined && col.editor !== null) ||
+      (col.cellType === "checkbox" && col.field !== selectionField);
+  });
+}
+
 // Copy of values by row id, to report previous values of edited cells
 // (VTable's rawValue can be wrong when the table is filtered)
 function buildShadow(records, rowidField) {
@@ -776,7 +861,7 @@ const proxyMethods = {
     const records = prepareRecords(toRecords(args.records), table.options.columns);
     x.records = records;
     x.filterRules = null;
-    x.shadow = buildShadow(records, x.rowidField);
+    if (x.shadow) x.shadow = buildShadow(records, x.rowidField);
     resetHistory(x);
     table.setRecords(records);
     if (hasFilters(x)) applyFilters(table, x);
@@ -865,6 +950,9 @@ HTMLWidgets.widget({
     let themeSpec;
     let observer = null;
     let filterPopup = null;
+    // ids of event listeners, removed before the table is rendered again
+    let listeners = [];
+    let renders = 0;
 
     // With a Bootstrap theme, update the table when page theme changes (e.g. dark mode)
     const observeBootstrap = (enable) => {
@@ -923,16 +1011,18 @@ HTMLWidgets.widget({
 
       renderValue: function(x) {
 
-        // Release previous instance (e.g. when re-rendered by Shiny)
+        // When rendered again (e.g. by Shiny), the instance is kept and updated with
+        // updateOption(): VTable does not free memory of a released instance
         observeBootstrap(false);
         if (filterPopup) {
           filterPopup.close();
           filterPopup = null;
         }
         if (vtable) {
-          vtable.release();
-          vtable = null;
+          listeners.forEach((id) => vtable.off(id));
         }
+        listeners = [];
+        renders++;
 
         const options = Object.assign({}, x.specs);
         options.columns = prepareEditors(prepareColumns(options.columns || []), x.fieldTypes);
@@ -941,6 +1031,8 @@ HTMLWidgets.widget({
         const resolved = resolveTheme(themeSpec, el);
         if (resolved.theme !== undefined) {
           options.theme = resolved.theme;
+        } else if (vtable) {
+          options.theme = VTable.themes.DEFAULT;
         } else {
           delete options.theme;
         }
@@ -969,6 +1061,8 @@ HTMLWidgets.widget({
           });
           options.plugins = (options.plugins || []).concat([
             new ContextMenuPlugin({
+              // a new id at each render, so that updateOption() replaces the plugin
+              id: "vtabler-context-menu-" + renders,
               bodyCellMenuItems: menuItems(x.contextMenu, false),
               headerCellMenuItems: menuItems(x.contextMenu, true),
               cornerSeriesNumberMenuItems: [],
@@ -985,6 +1079,13 @@ HTMLWidgets.widget({
         if (typeof x.selectionField === "string") {
           const selCol = (options.columns || []).find((col) => col.field === x.selectionField);
           config.selectionType = selCol ? selCol.cellType : null;
+          config.fastSelection = config.selectionType === "checkbox" && !options.groupBy &&
+            options.enableCheckboxCascade !== true && options.enableHeaderCheckboxCascade !== true;
+          if (config.fastSelection) {
+            if (selCol.headerType === "checkbox" && selCol.checked === undefined) selCol.checked = false;
+            options.enableCheckboxCascade = false;
+            options.enableHeaderCheckboxCascade = false;
+          }
         }
 
         // Column filters: icons in headers
@@ -1000,18 +1101,37 @@ HTMLWidgets.widget({
         config.records = options.records;
         config.filterRules = null;
         config.fieldTypes = x.fieldTypes || null;
-        config.shadow = buildShadow(options.records, config.rowidField);
-        vtable = new VTable.ListTable(el, options);
+        // copy of values only needed to report previous values of edited cells
+        config.shadow = needsShadow(options.columns, config.selectionField) ?
+          buildShadow(options.records, config.rowidField) : null;
+        if (vtable) {
+          vtable.updateOption(options);
+        } else {
+          vtable = new VTable.ListTable(el, options);
+        }
         const table = vtable;
         const EVENT_TYPE = VTable.ListTable.EVENT_TYPE;
+        const listen = (type, callback) => {
+          listeners.push(table.on(type, callback));
+        };
 
 
         // Selection
         if (typeof config.selectionField === "string") {
-          table.on(EVENT_TYPE.CHECKBOX_STATE_CHANGE, (args) => {
-            if (args.field === config.selectionField) sendSelection();
+          listen(EVENT_TYPE.CHECKBOX_STATE_CHANGE, (args) => {
+            if (args.field !== config.selectionField) return;
+            if (fastSelection(config)) {
+              if (args.row < table.columnHeaderLevelCount) {
+                // "select all": all records, including those not displayed
+                setCheckedRecords(table, config, args.checked === true, null);
+                table.scenegraph.updateCheckboxCellState(args.col, args.row, args.checked === true);
+              } else {
+                updateHeaderSelection(table, config);
+              }
+            }
+            sendSelection();
           });
-          table.on(EVENT_TYPE.RADIO_STATE_CHANGE, (args) => {
+          listen(EVENT_TYPE.RADIO_STATE_CHANGE, (args) => {
             if (args.field === config.selectionField) sendSelection();
           });
         }
@@ -1039,7 +1159,7 @@ HTMLWidgets.widget({
         flattenColumns(table.options.columns).forEach((col) => {
           if (col.editor && typeof col.editor === "object") editorsByField[col.field] = col.editor;
         });
-        table.on(EVENT_TYPE.CHANGE_CELL_VALUE, (args) => {
+        listen(EVENT_TYPE.CHANGE_CELL_VALUE, (args) => {
           const record = table.getRecordByCell(args.col, args.row);
           if (!record || record[config.rowidField] === undefined) return;
           const field = args.field !== undefined ? args.field : table.getHeaderField(args.col, args.row);
@@ -1066,16 +1186,16 @@ HTMLWidgets.widget({
         });
         // fill handle
         let fillSource = null;
-        table.on(EVENT_TYPE.MOUSEDOWN_FILL_HANDLE, () => {
+        listen(EVENT_TYPE.MOUSEDOWN_FILL_HANDLE, () => {
           fillSource = lastRange(table);
         });
-        table.on(EVENT_TYPE.DRAG_FILL_HANDLE_END, () => {
+        listen(EVENT_TYPE.DRAG_FILL_HANDLE_END, () => {
           fillRange(table, fillSource, lastRange(table));
           fillSource = null;
         });
 
         // checkbox columns (vcol_checkbox()): clicks change values
-        table.on(EVENT_TYPE.CHECKBOX_STATE_CHANGE, (args) => {
+        listen(EVENT_TYPE.CHECKBOX_STATE_CHANGE, (args) => {
           if (args.field === config.selectionField) return;
           const record = table.getRecordByCell(args.col, args.row);
           if (!record || record[config.rowidField] === undefined) return;
@@ -1090,7 +1210,7 @@ HTMLWidgets.widget({
         });
 
         // Click on body cells
-        table.on(EVENT_TYPE.CLICK_CELL, (args) => {
+        listen(EVENT_TYPE.CLICK_CELL, (args) => {
           if (args.row < table.columnHeaderLevelCount) return;
           if (args.field === config.selectionField) return;
           const record = table.getRecordByCell(args.col, args.row);
@@ -1222,7 +1342,7 @@ HTMLWidgets.widget({
             sendInput("filters", activeFilters(config.columnFilterStates));
             sendSelection();
           };
-          table.on(EVENT_TYPE.ICON_CLICK, (args) => {
+          listen(EVENT_TYPE.ICON_CLICK, (args) => {
             if (!isFilterIcon(args.name)) return;
             const field = table.getHeaderField(args.col, args.row);
             const spec = config.filterSpecs[field];
@@ -1244,7 +1364,7 @@ HTMLWidgets.widget({
         }
 
         // Sort
-        table.on(EVENT_TYPE.AFTER_SORT, () => {
+        listen(EVENT_TYPE.AFTER_SORT, () => {
           sendInput("sort", getSortState(table));
         });
         sendInput("sort", getSortState(table));
