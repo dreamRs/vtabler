@@ -228,9 +228,9 @@ const SAFE_PROTOCOLS = ["http:", "https:", "mailto:", "tel:", "ftp:"];
 // Resolve relative URLs and refuse protocols that can run code (javascript:, data:, ...)
 function isSafeUrl(url) {
   try {
-    return SAFE_PROTOCOLS.indexOf(new URL(url, document.baseURI).protocol) >= 0 ||
-      // relative link in a page opened from disk
-      (window.location.protocol === "file:" && !/^\s*[a-z][a-z0-9+.-]*:/i.test(url));
+    const protocol = new URL(url, document.baseURI).protocol;
+    // "file:" for relative links in a page opened from disk
+    return SAFE_PROTOCOLS.indexOf(protocol) >= 0 || (protocol === "file:" && window.location.protocol === "file:");
   } catch (e) {
     return false;
   }
