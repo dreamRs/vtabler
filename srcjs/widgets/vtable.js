@@ -778,8 +778,13 @@ function deleteRecords(table, x, rows) {
   rows = rows.filter((id) => id >= 1 && id <= x.records.length);
   if (rows.length < 1) return [];
   const removed = new Set(rows);
-  const shift = (id) => id - rows.filter((r) => r < id).length;
-  const selected = getSelectedIds(table, x).filter((id) => !removed.has(id)).map(shift);
+  // new row ids: rows are shifted by the number of rows deleted before them
+  const newIds = new Map();
+  x.records.forEach((record) => {
+    const id = record[x.rowidField];
+    if (!removed.has(id)) newIds.set(id, newIds.size + 1);
+  });
+  const selected = getSelectedIds(table, x).filter((id) => newIds.has(id)).map((id) => newIds.get(id));
   x.records = x.records.filter((record) => !removed.has(record[x.rowidField]));
   rebuildRecords(table, x, selected);
   return Array.from(removed).sort((a, b) => a - b);
@@ -1147,9 +1152,8 @@ HTMLWidgets.widget({
         if (e.target && e.target.closest && e.target.closest(".vtabler-filter-popup")) return;
         if (!(e.ctrlKey || e.metaKey)) return;
         const key = (e.key || "").toLowerCase();
-        let done = false;
-        if (key === "z" && !e.shiftKey) done = applyHistory("undo");
-        else if (key === "y" || (key === "z" && e.shiftKey)) done = applyHistory("redo");
+        if (key === "z" && !e.shiftKey) applyHistory("undo");
+        else if (key === "y" || (key === "z" && e.shiftKey)) applyHistory("redo");
         else return;
         e.preventDefault();
         e.stopPropagation();

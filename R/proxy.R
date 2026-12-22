@@ -45,8 +45,8 @@ call_proxy <- function(proxy, method, ...) {
 #' Update data in a vtable
 #'
 #' Replace records displayed in a table. Columns configuration is kept,
-#' so new data should have the same variables. Current sort state is kept,
-#' filters and selection are reset.
+#' so new data should have the same variables. Current sort state and column
+#' filters (see [column-filters]) are kept, selection and filters set with [vtable_filter()] are reset.
 #'
 #' @param proxy A proxy created with [vtableProxy()].
 #' @param data A `data.frame`.
