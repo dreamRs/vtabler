@@ -1103,6 +1103,10 @@ HTMLWidgets.widget({
       }
     };
 
+    const resetInput = (name) => {
+      if (HTMLWidgets.shinyMode) Shiny.setInputValue(el.id + "_" + name, null);
+    };
+
     // Undo / redo with keyboard (Ctrl+Z, Ctrl+Y or Ctrl+Shift+Z), when not editing a cell
     let applyHistory = () => false;
     el.addEventListener(
@@ -1499,6 +1503,12 @@ HTMLWidgets.widget({
           sendInput("sort", getSortState(table));
         });
         sendInput("sort", getSortState(table));
+
+        // A table rendered again has no selection nor column filters: reset inputs.
+        // Without "event" priority, so that Shiny ignores values that did not change
+        // (otherwise a table rendered from its own inputs would be rendered in a loop)
+        if (typeof config.selectionField === "string" || renders > 1) resetInput("selection");
+        if (x.columnFilters || renders > 1) resetInput("filters");
       },
 
       resize: function(width, height) {
