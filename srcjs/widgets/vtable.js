@@ -480,7 +480,12 @@ function typed(EditorClass) {
     }
     onStart(context) {
       // show values as text in editors (e.g. TRUE/FALSE in list editor)
-      const value = context.value;
+      let value = context.value;
+      // editing started by typing: VTable gives an empty value, right for text inputs (the text
+      // is replaced), but lists and dates must start from the current value or it would be lost
+      if (value === "" && this.keepsValue && context.table) {
+        value = context.table.getCellOriginValue(context.col, context.row);
+      }
       const text = value === null || value === undefined ? "" : (typeof value === "boolean" ? String(value).toUpperCase() : value);
       super.onStart(Object.assign({}, context, { value: text }));
     }
@@ -488,7 +493,9 @@ function typed(EditorClass) {
       return convertValue(super.getValue(), this.vtablerType);
     }
     validateValue(newValue, oldValue, position, table) {
-      let valid = !isInvalid(newValue);
+      // incomplete date: the input has no value but is not empty
+      const incomplete = !!(this.element && this.element.validity && this.element.validity.badInput);
+      let valid = !incomplete && !isInvalid(newValue);
       if (valid && typeof this.vtablerValidate === "function") {
         const record = table ? table.getRecordByCell(position.col, position.row) : undefined;
         try {
@@ -504,7 +511,6 @@ function typed(EditorClass) {
   };
 }
 
-// Convert and validate a value changed without editor (paste, fill handle)
 // Spreadsheet-like keyboard, based on VTable's ExcelEditCellKeyboardPlugin (plugin lifecycle),
 // with its own key handling because the original one:
 // - never matches arrow keys (lower-cased key compared to "arrowLeft", ...),
@@ -578,6 +584,7 @@ class ExcelKeyboardPlugin extends ExcelEditCellKeyboardPlugin {
   }
 }
 
+// Convert and validate a value changed without editor (paste, fill handle)
 function checkValue(value, old, record, type, editor) {
   const converted = convertValue(value, type || "character");
   if (isInvalid(converted)) return { valid: false };
@@ -640,11 +647,37 @@ function fillRange(table, src, dst) {
   });
 }
 
+class DateEditor extends typed(DateInputEditor) {
+  get keepsValue() {
+    return true;
+  }
+}
+
+class SelectEditor extends typed(ListEditor) {
+  get keepsValue() {
+    return true;
+  }
+  // A missing value, or a value not in the list, gets its own option:
+  // otherwise the browser selects the first one, and it would replace the value
+  createElement(value) {
+    super.createElement(value);
+    const text = value === null || value === undefined ? "" : String(value);
+    const options = Array.from(this.element.options);
+    if (!options.some((option) => option.value === text)) {
+      const option = document.createElement("option");
+      option.value = text;
+      option.textContent = text;
+      this.element.insertBefore(option, this.element.firstChild);
+    }
+    this.element.value = text;
+  }
+}
+
 const EDITOR_CLASSES = {
   input: typed(InputEditor),
   textarea: typed(TextAreaEditor),
-  date: typed(DateInputEditor),
-  list: typed(ListEditor)
+  date: DateEditor,
+  list: SelectEditor
 };
 
 function createEditor(spec, type) {
