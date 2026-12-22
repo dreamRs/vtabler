@@ -3,7 +3,7 @@ import * as VTable from "@visactor/vtable";
 import { InputEditor, DateInputEditor, ListEditor, TextAreaEditor } from "@visactor/vtable-editors";
 import { ContextMenuPlugin } from "vtable-plugins-es/context-menu";
 import { ExcelEditCellKeyboardPlugin } from "vtable-plugins-es/excel-edit-cell-keyboard";
-import { FilterPopup, filterSpecs, setHeaderIcons, makePredicate, activeFilters, isFilterIcon } from "./filters";
+import { flattenColumns, FilterPopup, filterSpecs, setHeaderIcons, makePredicate, activeFilters, isFilterIcon } from "./filters";
 
 // used by the optional Excel export bundle (vtabler-excel.js)
 window.vtablerVTable = VTable;
@@ -186,19 +186,6 @@ function toRecords(data) {
     records[i] = record;
   }
   return records;
-}
-
-// Columns at the lowest level (inside grouped headers)
-function flattenColumns(columns) {
-  const res = [];
-  (columns || []).forEach((col) => {
-    if (Array.isArray(col.columns)) {
-      res.push(...flattenColumns(col.columns));
-    } else {
-      res.push(col);
-    }
-  });
-  return res;
 }
 
 // Formatters created in R with format_number(), format_date(), ...
@@ -1271,7 +1258,6 @@ HTMLWidgets.widget({
         if (x.columnFilters) {
           config.filterSpecs = filterSpecs(options.columns);
           setHeaderIcons(options.columns, config.filterSpecs, {});
-          if (getComputedStyle(el).position === "static") el.style.position = "relative";
           filterPopup = new FilterPopup(el, x.filterLabels);
         }
 
@@ -1531,12 +1517,11 @@ HTMLWidgets.widget({
               return;
             }
             filterPopup.open(
-              table,
               config.records,
               field,
               spec,
               config.columnFilterStates[field],
-              table.getCellRelativeRect(args.col, args.row),
+              () => table.getCellRelativeRect(args.col, args.row),
               onFilterChange
             );
           });
