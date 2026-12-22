@@ -110,6 +110,22 @@ format_date <- function(dateStyle = "medium",
   new_format("date", locale = locale, options = opts, na = na)
 }
 
+# Format of date-times without `format`, as printed by R: "2024-01-31 23:30:00"
+# (it is the way date-times are written in the Swedish locale)
+format_datetime_default <- function(x) {
+  format_date(dateStyle = "short", timeStyle = "medium", locale = "sv-SE", timeZone = get_timezone(x))
+}
+
+# Time zone of date-times, NULL if unknown (the browser time zone is used)
+get_timezone <- function(x) {
+  tz <- attr(x, "tzone")[1]
+  if (is.null(tz) || is.na(tz) || !nzchar(tz))
+    tz <- Sys.timezone()
+  if (is.na(tz) || !tz %in% OlsonNames())
+    return(NULL)
+  tz
+}
+
 new_format <- function(type, locale = NULL, options = list(), prefix = NULL, suffix = NULL, na = "") {
   structure(
     dropNulls(list(

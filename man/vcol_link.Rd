@@ -11,6 +11,8 @@ vcol_link(title = NULL, template = NULL, target = "_blank", ...)
 
 \item{template}{A template to build URLs from values of the record, with variables
 between braces, e.g. \code{"https://en.wikipedia.org/wiki/{species}_penguin"}.
+Values are encoded (e.g. spaces and \code{&}), except for a variable at the beginning of the template,
+which can be a complete URL. Links are opened only for \code{http}, \code{https}, \code{mailto}, \code{tel} and \code{ftp} URLs.
 If \code{NULL} (default), values of the column are used as URLs.}
 
 \item{target}{Where to open the link, passed to \code{window.open()}, default \code{"_blank"}

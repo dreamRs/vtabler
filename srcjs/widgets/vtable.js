@@ -3,7 +3,7 @@ import * as VTable from "@visactor/vtable";
 import { InputEditor, DateInputEditor, ListEditor, TextAreaEditor } from "@visactor/vtable-editors";
 import { ContextMenuPlugin } from "vtable-plugins-es/context-menu";
 import { ExcelEditCellKeyboardPlugin } from "vtable-plugins-es/excel-edit-cell-keyboard";
-import { FilterPopup, filterSpecs, setHeaderIcons, makePredicate, activeFilters, isFilterIcon } from "./filters";
+import { flattenColumns, FilterPopup, filterSpecs, setHeaderIcons, makePredicate, activeFilters, isFilterIcon } from "./filters";
 
 // used by the optional Excel export bundle (vtabler-excel.js)
 window.vtablerVTable = VTable;
@@ -188,19 +188,6 @@ function toRecords(data) {
   return records;
 }
 
-// Columns at the lowest level (inside grouped headers)
-function flattenColumns(columns) {
-  const res = [];
-  (columns || []).forEach((col) => {
-    if (Array.isArray(col.columns)) {
-      res.push(...flattenColumns(col.columns));
-    } else {
-      res.push(col);
-    }
-  });
-  return res;
-}
-
 // Formatters created in R with format_number(), format_date(), ...
 function createFormatter(field, spec) {
   const na = spec.na !== undefined ? spec.na : "";
@@ -236,8 +223,44 @@ function createFormatter(field, spec) {
   };
 }
 
+const SAFE_PROTOCOLS = ["http:", "https:", "mailto:", "tel:", "ftp:"];
+
+// Resolve relative URLs and refuse protocols that can run code (javascript:, data:, ...)
+function isSafeUrl(url) {
+  try {
+    const protocol = new URL(url, document.baseURI).protocol;
+    // "file:" for relative links in a page opened from disk
+    return SAFE_PROTOCOLS.indexOf(protocol) >= 0 || (protocol === "file:" && window.location.protocol === "file:");
+  } catch (e) {
+    return false;
+  }
+}
+
+// URLs from the template of vcol_link(): values are encoded, except a variable at the
+// beginning of the template (the URL itself, or its first part) and "/" in the path
+function createLink(template) {
+  const queryStart = template.search(/[?#]/);
+  return (record) => {
+    const url = template.replace(/\{\s*(\S+?)\s*\}/g, (match, key, offset) => {
+      const value = record[key];
+      if (value === null || value === undefined) return "";
+      if (offset === 0) return String(value);
+      const encoded = encodeURIComponent(String(value));
+      return queryStart >= 0 && offset > queryStart ? encoded : encoded.replace(/%2F/g, "/");
+    });
+    if (!isSafeUrl(url)) {
+      console.warn("vtabler: link not opened, protocol not allowed: " + url);
+      return "";
+    }
+    return url;
+  };
+}
+
 function prepareColumns(columns) {
   flattenColumns(columns).forEach((col) => {
+    if (col.cellType === "link" && typeof col.templateLink === "string") {
+      col.templateLink = createLink(col.templateLink);
+    }
     const spec = col.fieldFormat;
     if (spec && typeof spec === "object" && spec.vtabler_format !== undefined) {
       col.fieldFormat = createFormatter(col.field, spec);
@@ -480,7 +503,12 @@ function typed(EditorClass) {
     }
     onStart(context) {
       // show values as text in editors (e.g. TRUE/FALSE in list editor)
-      const value = context.value;
+      let value = context.value;
+      // editing started by typing: VTable gives an empty value, right for text inputs (the text
+      // is replaced), but lists and dates must start from the current value or it would be lost
+      if (value === "" && this.keepsValue && context.table) {
+        value = context.table.getCellOriginValue(context.col, context.row);
+      }
       const text = value === null || value === undefined ? "" : (typeof value === "boolean" ? String(value).toUpperCase() : value);
       super.onStart(Object.assign({}, context, { value: text }));
     }
@@ -488,7 +516,9 @@ function typed(EditorClass) {
       return convertValue(super.getValue(), this.vtablerType);
     }
     validateValue(newValue, oldValue, position, table) {
-      let valid = !isInvalid(newValue);
+      // incomplete date: the input has no value but is not empty
+      const incomplete = !!(this.element && this.element.validity && this.element.validity.badInput);
+      let valid = !incomplete && !isInvalid(newValue);
       if (valid && typeof this.vtablerValidate === "function") {
         const record = table ? table.getRecordByCell(position.col, position.row) : undefined;
         try {
@@ -504,7 +534,6 @@ function typed(EditorClass) {
   };
 }
 
-// Convert and validate a value changed without editor (paste, fill handle)
 // Spreadsheet-like keyboard, based on VTable's ExcelEditCellKeyboardPlugin (plugin lifecycle),
 // with its own key handling because the original one:
 // - never matches arrow keys (lower-cased key compared to "arrowLeft", ...),
@@ -578,6 +607,7 @@ class ExcelKeyboardPlugin extends ExcelEditCellKeyboardPlugin {
   }
 }
 
+// Convert and validate a value changed without editor (paste, fill handle)
 function checkValue(value, old, record, type, editor) {
   const converted = convertValue(value, type || "character");
   if (isInvalid(converted)) return { valid: false };
@@ -640,11 +670,37 @@ function fillRange(table, src, dst) {
   });
 }
 
+class DateEditor extends typed(DateInputEditor) {
+  get keepsValue() {
+    return true;
+  }
+}
+
+class SelectEditor extends typed(ListEditor) {
+  get keepsValue() {
+    return true;
+  }
+  // A missing value, or a value not in the list, gets its own option:
+  // otherwise the browser selects the first one, and it would replace the value
+  createElement(value) {
+    super.createElement(value);
+    const text = value === null || value === undefined ? "" : String(value);
+    const options = Array.from(this.element.options);
+    if (!options.some((option) => option.value === text)) {
+      const option = document.createElement("option");
+      option.value = text;
+      option.textContent = text;
+      this.element.insertBefore(option, this.element.firstChild);
+    }
+    this.element.value = text;
+  }
+}
+
 const EDITOR_CLASSES = {
   input: typed(InputEditor),
   textarea: typed(TextAreaEditor),
-  date: typed(DateInputEditor),
-  list: typed(ListEditor)
+  date: DateEditor,
+  list: SelectEditor
 };
 
 function createEditor(spec, type) {
@@ -722,8 +778,13 @@ function deleteRecords(table, x, rows) {
   rows = rows.filter((id) => id >= 1 && id <= x.records.length);
   if (rows.length < 1) return [];
   const removed = new Set(rows);
-  const shift = (id) => id - rows.filter((r) => r < id).length;
-  const selected = getSelectedIds(table, x).filter((id) => !removed.has(id)).map(shift);
+  // new row ids: rows are shifted by the number of rows deleted before them
+  const newIds = new Map();
+  x.records.forEach((record) => {
+    const id = record[x.rowidField];
+    if (!removed.has(id)) newIds.set(id, newIds.size + 1);
+  });
+  const selected = getSelectedIds(table, x).filter((id) => newIds.has(id)).map((id) => newIds.get(id));
   x.records = x.records.filter((record) => !removed.has(record[x.rowidField]));
   rebuildRecords(table, x, selected);
   return Array.from(removed).sort((a, b) => a - b);
@@ -753,6 +814,13 @@ function isEditing(table) {
 }
 
 // ---- Export ----
+
+// Texts starting with these characters are run as formulas by spreadsheets, unless
+// they are numbers: with a quote before, they are displayed as text
+function escapeFormula(value) {
+  if (typeof value !== "string" || !/^[=+\-@\t\r]/.test(value)) return value;
+  return value.trim() !== "" && !isNaN(Number(value)) ? value : "'" + value;
+}
 
 function csvEscape(value, sep) {
   if (value === null || value === undefined) return "";
@@ -812,8 +880,9 @@ function tableData(table, x, formatted) {
 function tableToCsv(table, x, options) {
   const sep = options.sep || ",";
   const data = tableData(table, x, options.formatted);
-  const lines = [data.titles.map((t) => csvEscape(t, sep)).join(sep)];
-  data.rows.forEach((row) => lines.push(row.map((v) => csvEscape(v, sep)).join(sep)));
+  const cell = (v) => csvEscape(options.escapeFormulas ? escapeFormula(v) : v, sep);
+  const lines = [data.titles.map(cell).join(sep)];
+  data.rows.forEach((row) => lines.push(row.map(cell).join(sep)));
   return lines.join("\r\n");
 }
 
@@ -1070,6 +1139,10 @@ HTMLWidgets.widget({
       }
     };
 
+    const resetInput = (name) => {
+      if (HTMLWidgets.shinyMode) Shiny.setInputValue(el.id + "_" + name, null);
+    };
+
     // Undo / redo with keyboard (Ctrl+Z, Ctrl+Y or Ctrl+Shift+Z), when not editing a cell
     let applyHistory = () => false;
     el.addEventListener(
@@ -1079,9 +1152,8 @@ HTMLWidgets.widget({
         if (e.target && e.target.closest && e.target.closest(".vtabler-filter-popup")) return;
         if (!(e.ctrlKey || e.metaKey)) return;
         const key = (e.key || "").toLowerCase();
-        let done = false;
-        if (key === "z" && !e.shiftKey) done = applyHistory("undo");
-        else if (key === "y" || (key === "z" && e.shiftKey)) done = applyHistory("redo");
+        if (key === "z" && !e.shiftKey) applyHistory("undo");
+        else if (key === "y" || (key === "z" && e.shiftKey)) applyHistory("redo");
         else return;
         e.preventDefault();
         e.stopPropagation();
@@ -1190,7 +1262,6 @@ HTMLWidgets.widget({
         if (x.columnFilters) {
           config.filterSpecs = filterSpecs(options.columns);
           setHeaderIcons(options.columns, config.filterSpecs, {});
-          if (getComputedStyle(el).position === "static") el.style.position = "relative";
           filterPopup = new FilterPopup(el, x.filterLabels);
         }
 
@@ -1450,12 +1521,11 @@ HTMLWidgets.widget({
               return;
             }
             filterPopup.open(
-              table,
               config.records,
               field,
               spec,
               config.columnFilterStates[field],
-              table.getCellRelativeRect(args.col, args.row),
+              () => table.getCellRelativeRect(args.col, args.row),
               onFilterChange
             );
           });
@@ -1466,6 +1536,12 @@ HTMLWidgets.widget({
           sendInput("sort", getSortState(table));
         });
         sendInput("sort", getSortState(table));
+
+        // A table rendered again has no selection nor column filters: reset inputs.
+        // Without "event" priority, so that Shiny ignores values that did not change
+        // (otherwise a table rendered from its own inputs would be rendered in a loop)
+        if (typeof config.selectionField === "string" || renders > 1) resetInput("selection");
+        if (x.columnFilters || renders > 1) resetInput("filters");
       },
 
       resize: function(width, height) {

@@ -59,7 +59,7 @@ editor_date <- function(validate = NULL) {
 #' @export
 #' @rdname editors
 editor_list <- function(values = NULL, validate = NULL) {
-  new_editor("list", values = if (!is.null(values)) I(as.character(values)), validate = validate)
+  new_editor("list", values = if (!is.null(values)) I(list_values(values)), validate = validate)
 }
 
 new_editor <- function(type, ..., validate = NULL) {
@@ -118,9 +118,7 @@ process_editors <- function(cols, data, editable = FALSE) {
     }
     if (inherits(col$editor, "vtabler_editor")) {
       if (identical(col$editor$vtabler_editor, "list") && is.null(col$editor$values)) {
-        x <- data[[col$field]]
-        values <- if (is.factor(x)) levels(x) else if (is.logical(x)) c("TRUE", "FALSE") else sort(unique(as.character(x)))
-        col$editor$values <- I(values)
+        col$editor$values <- I(distinct_values(data[[col$field]]))
       }
       col$editor <- unclass(col$editor)
     }
@@ -137,7 +135,8 @@ has_editors <- function(cols) {
 #' Apply edits to data
 #'
 #' Update a `data.frame` with edits made in a table (`input$<outputId>_edit`),
-#' converting values to the type of each column.
+#' converting values to the type of each column. Values that can not be converted
+#' (e.g. an invalid date) are ignored with a warning.
 #'
 #' @param data The `data.frame` displayed in the table.
 #' @param edit Value of `input$<outputId>_edit`: a list with `row` (index of rows in `data`),
@@ -178,7 +177,7 @@ vtable_edit_data <- function(data, edit) {
     idx <- which(keep & fields == field)
     # the last edit of a cell wins
     idx <- idx[!duplicated(rows[idx], fromLast = TRUE)]
-    data[[field]] <- set_values(data[[field]], rows[idx], values[idx])
+    data[[field]] <- set_values(data[[field]], rows[idx], values[idx], field = field)
   }
   data
 }
@@ -188,7 +187,7 @@ is_empty_value <- function(value) {
 }
 
 # Set values (a list of values sent by the browser) at positions i of x, converted to the type of x
-set_values <- function(x, i, values) {
+set_values <- function(x, i, values, field = "") {
   empty <- vapply(values, is_empty_value, logical(1))
   if (any(empty))
     x[i[empty]] <- NA
@@ -196,29 +195,46 @@ set_values <- function(x, i, values) {
     return(x)
   i <- i[!empty]
   values <- lapply(values[!empty], `[[`, 1)
+  convert <- value_converter(x)
+  if (is.null(convert)) {
+    for (k in seq_along(i)) x[i[k]] <- values[[k]]
+    return(x)
+  }
+  values <- lapply(values, function(value) tryCatch(suppressWarnings(convert(value)), error = function(e) NA))
+  invalid <- vapply(values, is.na, logical(1))
+  if (any(invalid)) {
+    warning(
+      "vtable_edit_data: invalid value(s) ignored for variable '", field, "', row(s) ",
+      paste(i[invalid], collapse = ", "), ".", call. = FALSE
+    )
+    i <- i[!invalid]
+    values <- values[!invalid]
+    if (length(i) < 1)
+      return(x)
+  }
+  values <- do.call(c, values)
   if (is.factor(x)) {
-    values <- vapply(values, as.character, character(1))
     new_levels <- setdiff(unique(values), levels(x))
     if (length(new_levels) > 0)
       levels(x) <- c(levels(x), new_levels)
-    x[i] <- values
-  } else if (inherits(x, "Date")) {
-    x[i] <- do.call(c, lapply(values, as.Date))
-  } else if (inherits(x, "POSIXt")) {
-    tz <- attr(x, "tzone")
-    x[i] <- do.call(c, lapply(values, parse_datetime, tz = tz))
-  } else if (is.logical(x)) {
-    x[i] <- vapply(values, as.logical, logical(1))
-  } else if (is.integer(x)) {
-    x[i] <- vapply(values, as.integer, integer(1))
-  } else if (is.numeric(x)) {
-    x[i] <- vapply(values, function(v) as.numeric(gsub(",", ".", v, fixed = TRUE)), numeric(1))
-  } else if (is.character(x)) {
-    x[i] <- vapply(values, as.character, character(1))
-  } else {
-    for (k in seq_along(i)) x[i[k]] <- values[[k]]
   }
+  x[i] <- values
   x
+}
+
+# Function converting a value sent by the browser to the type of x, NULL for other types
+value_converter <- function(x) {
+  if (is.factor(x)) return(as.character)
+  if (inherits(x, "Date")) return(as.Date)
+  if (inherits(x, "POSIXt")) {
+    tz <- attr(x, "tzone")
+    return(function(value) parse_datetime(value, tz = tz))
+  }
+  if (is.logical(x)) return(as.logical)
+  if (is.integer(x)) return(as.integer)
+  if (is.numeric(x)) return(function(value) as.numeric(gsub(",", ".", value, fixed = TRUE)))
+  if (is.character(x)) return(as.character)
+  NULL
 }
 
 

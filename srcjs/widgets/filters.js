@@ -36,7 +36,7 @@ function injectStyle() {
   styleInjected = true;
   const css = `
 .vtabler-filter-popup {
-  position: absolute; z-index: 1000; width: 260px; box-sizing: border-box;
+  position: fixed; z-index: 1090; width: 260px; max-width: 100vw; max-height: 100vh; overflow-y: auto; box-sizing: border-box;
   padding: 10px; border-radius: 6px; font-size: 13px; line-height: 1.3;
   background: var(--bs-body-bg, #fff); color: var(--bs-body-color, #212529);
   border: 1px solid var(--bs-border-color, #dee2e6); box-shadow: 0 4px 14px rgba(0,0,0,.15);
@@ -44,11 +44,11 @@ function injectStyle() {
 }
 .vtabler-filter-popup * { box-sizing: border-box; }
 .vtabler-filter-popup input[type=text], .vtabler-filter-popup input[type=number], .vtabler-filter-popup input[type=date] {
-  width: 100%; padding: 4px 6px; font-size: 13px; border-radius: 4px;
+  width: 100%; min-width: 0; padding: 4px; font-size: 13px; border-radius: 4px;
   border: 1px solid var(--bs-border-color, #ced4da); background: var(--bs-body-bg, #fff); color: inherit;
 }
 .vtabler-filter-row { display: flex; gap: 6px; align-items: center; margin-top: 6px; }
-.vtabler-filter-row > label { flex: 1; font-size: 11px; opacity: .75; }
+.vtabler-filter-row > label { flex: 1; min-width: 0; margin: 0; font-weight: normal; font-size: 11px; opacity: .75; }
 .vtabler-filter-list { max-height: 200px; overflow-y: auto; margin-top: 6px; border-top: 1px solid var(--bs-border-color, #eee); padding-top: 4px; }
 .vtabler-filter-list label, .vtabler-filter-check { display: flex; gap: 6px; align-items: center; padding: 2px 0; cursor: pointer; }
 .vtabler-filter-list label span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -82,10 +82,11 @@ function injectStyle() {
   document.head.appendChild(style);
 }
 
-function flatten(columns) {
+// Columns at the lowest level (inside grouped headers)
+export function flattenColumns(columns) {
   const res = [];
   (columns || []).forEach((col) => {
-    if (Array.isArray(col.columns)) res.push(...flatten(col.columns));
+    if (Array.isArray(col.columns)) res.push(...flattenColumns(col.columns));
     else res.push(col);
   });
   return res;
@@ -101,11 +102,17 @@ function valueKey(v) {
   return String(v);
 }
 
-function dateKey(v, type) {
+const dayFormatters = {};
+// Dates are sent as "YYYY-MM-DD", date-times in UTC (ISO 8601): use their day in timeZone
+function dateKey(v, timeZone) {
   if (isMissing(v)) return null;
   const s = String(v);
-  // dates as "YYYY-MM-DD"; date-times (ISO, UTC) compared on their date part
-  return s.slice(0, 10);
+  if (!timeZone || s.length <= 10) return s.slice(0, 10);
+  const date = new Date(s);
+  if (isNaN(date.getTime())) return s.slice(0, 10);
+  // Swedish locale: "YYYY-MM-DD"
+  if (!dayFormatters[timeZone]) dayFormatters[timeZone] = new Intl.DateTimeFormat("sv-SE", { timeZone: timeZone });
+  return dayFormatters[timeZone].format(date);
 }
 
 function niceStep(range) {
@@ -141,7 +148,7 @@ function columnStats(records, field, spec) {
       if (n > max) max = n;
       if (!Number.isInteger(n)) integers = false;
     } else if (spec.vtabler_filter === "date") {
-      const d = dateKey(v);
+      const d = dateKey(v, spec.timeZone);
       if (min === Infinity || d < min) min = d;
       if (max === -Infinity || d > max) max = d;
     } else if (spec.vtabler_filter === "values") {
@@ -179,7 +186,7 @@ function matches(state, v) {
     }
     case "date": {
       if (isMissing(v)) return state.na !== false;
-      const d = dateKey(v);
+      const d = dateKey(v, state.timeZone);
       if (state.min !== null && d < state.min) return false;
       if (state.max !== null && d > state.max) return false;
       return true;
@@ -225,7 +232,7 @@ export function activeFilters(states) {
 
 export function filterSpecs(columns) {
   const specs = {};
-  flatten(columns).forEach((col) => {
+  flattenColumns(columns).forEach((col) => {
     if (col.vtablerFilter && typeof col.vtablerFilter === "object") specs[col.field] = col.vtablerFilter;
   });
   return specs;
@@ -235,7 +242,7 @@ export function filterSpecs(columns) {
 export function setHeaderIcons(columns, specs, states) {
   registerIcons();
   let changed = false;
-  flatten(columns).forEach((col) => {
+  flattenColumns(columns).forEach((col) => {
     if (!specs[col.field]) return;
     const icon = isActive(states[col.field]) ? ICON_ACTIVE : ICON;
     if (col.headerIcon !== icon) {
@@ -288,6 +295,11 @@ export class FilterPopup {
     this.onKey = (e) => {
       if (e.key === "Escape") this.close();
     };
+    // the popup follows its header when the page is scrolled or resized
+    this.onMove = (e) => {
+      if (this.node && e.target instanceof Node && this.node.contains(e.target)) return;
+      this.place();
+    };
   }
 
   isOpen(field) {
@@ -308,16 +320,44 @@ export class FilterPopup {
       this.field = null;
       document.removeEventListener("mousedown", this.onDocDown, true);
       document.removeEventListener("keydown", this.onKey, true);
+      window.removeEventListener("scroll", this.onMove, true);
+      window.removeEventListener("resize", this.onMove);
     }
+  }
+
+  // The popup is outside of the table, which hides what overflows. Dialogs and full screen
+  // cards keep the focus inside them: the popup goes in the one containing the table.
+  host() {
+    return this.container.closest("dialog, .modal, .offcanvas, [data-full-screen=true]") || document.body;
+  }
+
+  // Under the header cell, or higher if there is not enough space below
+  place() {
+    if (!this.node) return;
+    if (!this.container.isConnected) {
+      this.close();
+      return;
+    }
+    const rect = this.getRect();
+    const box = this.container.getBoundingClientRect();
+    const width = this.node.offsetWidth;
+    const height = this.node.offsetHeight;
+    const maxLeft = document.documentElement.clientWidth - width;
+    const maxTop = window.innerHeight - height;
+    const left = box.left + rect.left + rect.width - width;
+    const top = box.top + rect.top + rect.height + 2;
+    this.node.style.left = Math.max(0, Math.min(left, maxLeft)) + "px";
+    this.node.style.top = Math.max(0, Math.min(top, maxTop)) + "px";
   }
 
   contains(target) {
     return this.node !== null && this.node.contains(target);
   }
 
-  open(table, records, field, spec, state, rect, onChange) {
+  open(records, field, spec, state, getRect, onChange) {
     this.close();
     this.field = field;
+    this.getRect = getRect;
     const L = this.labels;
     const node = el("div", { className: "vtabler-filter-popup" });
     // keyboard and mouse events in the popup should not reach the table
@@ -332,7 +372,7 @@ export class FilterPopup {
     if (spec.vtabler_filter === "range") {
       this.buildRange(node, stats, spec, current, applyDebounced, L);
     } else if (spec.vtabler_filter === "date") {
-      this.buildDate(node, stats, current, applyDebounced, L);
+      this.buildDate(node, stats, spec, current, applyDebounced, L);
     } else if (spec.vtabler_filter === "values") {
       this.buildValues(node, stats, spec, current, apply, L);
     } else {
@@ -353,17 +393,16 @@ export class FilterPopup {
     });
     node.appendChild(el("div", { className: "vtabler-filter-footer" }, [reset]));
 
-    // position under the header cell, inside the container
-    const width = 260;
-    const containerWidth = this.container.clientWidth || width;
-    let left = rect.left + rect.width - width;
-    left = Math.max(0, Math.min(left, containerWidth - width));
-    node.style.left = left + "px";
-    node.style.top = rect.top + rect.height + 2 + "px";
-    this.container.appendChild(node);
+    // same Bootstrap color mode as the table
+    const mode = this.container.closest("[data-bs-theme]");
+    if (mode) node.setAttribute("data-bs-theme", mode.getAttribute("data-bs-theme"));
+    this.host().appendChild(node);
     this.node = node;
+    this.place();
     document.addEventListener("mousedown", this.onDocDown, true);
     document.addEventListener("keydown", this.onKey, true);
+    window.addEventListener("scroll", this.onMove, true);
+    window.addEventListener("resize", this.onMove);
   }
 
   buildRange(node, stats, spec, current, apply, L) {
@@ -449,7 +488,7 @@ export class FilterPopup {
     }
   }
 
-  buildDate(node, stats, current, apply, L) {
+  buildDate(node, stats, spec, current, apply, L) {
     const d1 = el("input", { type: "date" });
     const d2 = el("input", { type: "date" });
     if (stats.min !== Infinity) {
@@ -471,6 +510,7 @@ export class FilterPopup {
       if (a && b && a > b) [a, b] = [b, a];
       apply({
         type: "date",
+        timeZone: spec.timeZone,
         min: a && stats.min !== Infinity && a <= stats.min ? null : a,
         max: b && stats.max !== -Infinity && b >= stats.max ? null : b,
         na: na

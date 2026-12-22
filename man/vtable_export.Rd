@@ -9,7 +9,8 @@ vtable_export(
   format = c("csv", "xlsx"),
   filename = "table",
   formatted = FALSE,
-  sep = ","
+  sep = ",",
+  escape_formulas = FALSE
 )
 }
 \arguments{
@@ -22,6 +23,10 @@ vtable_export(
 \item{formatted}{Export values as formatted in the table instead of values from data.}
 
 \item{sep}{Field separator for CSV files.}
+
+\item{escape_formulas}{In CSV files, add a quote before texts starting with \code{=}, \code{+}, \code{-} or \code{@}
+(except numbers), so that spreadsheets do not run them as formulas. Recommended if data
+come from people you do not trust. Values are changed in the file, so default is \code{FALSE}.}
 }
 \value{
 The \code{proxy} object, invisibly.

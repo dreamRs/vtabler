@@ -134,6 +134,7 @@ process_columns <- function(data,
   if (is.null(columns))
     columns <- vcolumns()
   stopifnot("columns must be an object created with `vcolumns()`." = inherits(columns, "vcolumns"))
+  check_columns(columns, data)
   default_props <- attr(columns, ".default_col_props") %||% list()
   cols <- lapply(
     X = names(columns),
@@ -164,6 +165,34 @@ process_columns <- function(data,
   cols <- lapply(cols, finalize_column, data = data)
   cols <- group_columns(cols, attr(columns, ".groups"))
   add_column_selection(cols, selection = selection)
+}
+
+# Warn about variables not in data (e.g. a typo), which give empty columns.
+# Columns with their own content (cell type, format or custom rendering) are allowed.
+check_columns <- function(columns, data) {
+  content <- c("cellType", "fieldFormat", "customLayout", "customRender", "icon")
+  unknown <- Filter(
+    function(field) !any(content %in% names(columns[[field]])),
+    setdiff(names(columns), names(data))
+  )
+  if (length(unknown) > 0) {
+    warning(
+      "vcolumns: variable(s) not found in data: ", paste(unknown, collapse = ", "), ".",
+      call. = FALSE
+    )
+  }
+}
+
+check_group_by <- function(groupBy, data) {
+  fields <- if (is.character(groupBy)) {
+    groupBy
+  } else if (is.list(groupBy)) {
+    # e.g. list("var1", list(key = "var2", sort = "asc"))
+    unlist(lapply(groupBy, function(x) if (is.list(x)) x$key else if (is.character(x)) x))
+  }
+  unknown <- setdiff(fields, names(data))
+  if (length(unknown) > 0)
+    stop("'groupBy': variable(s) not found in data: ", paste(unknown, collapse = ", "), ".", call. = FALSE)
 }
 
 new_column <- function(field, props, sort = TRUE, default_props = list()) {

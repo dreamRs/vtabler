@@ -121,6 +121,8 @@ vcol_sparkline <- function(title = NULL,
 #' @inheritParams vcol_props
 #' @param template A template to build URLs from values of the record, with variables
 #'  between braces, e.g. `"https://en.wikipedia.org/wiki/{species}_penguin"`.
+#'  Values are encoded (e.g. spaces and `&`), except for a variable at the beginning of the template,
+#'  which can be a complete URL. Links are opened only for `http`, `https`, `mailto`, `tel` and `ftp` URLs.
 #'  If `NULL` (default), values of the column are used as URLs.
 #' @param target Where to open the link, passed to `window.open()`, default `"_blank"`
 #'  (a new tab).
@@ -243,6 +245,9 @@ col_type_props <- function(type_props, ...) {
 
 # Resolve properties depending on data
 finalize_column <- function(col, data) {
+  # date-times are sent in UTC (ISO 8601): display them in their own time zone, like R does
+  if (inherits(data[[col$field]], "POSIXt") && is.null(col$fieldFormat) && isTRUE((col$cellType %||% "text") == "text"))
+    col$fieldFormat <- unclass(format_datetime_default(data[[col$field]]))
   if (identical(col$cellType, "progressbar") && is.null(col$max)) {
     values <- data[[col$field]]
     col$max <- if (is.numeric(values) && any(!is.na(values))) max(values, na.rm = TRUE) else 100

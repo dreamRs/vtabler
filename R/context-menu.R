@@ -24,6 +24,7 @@
 #' @param filename Name of exported files, without extension.
 #' @param formatted Export values as formatted in the table (e.g. with [format_number()]),
 #'  instead of values from data.
+#' @param escape_formulas Prevent texts from being run as formulas in CSV files, see [vtable_export()].
 #'
 #' @return An object of class `"vtabler_context_menu"`.
 #' @export
@@ -55,7 +56,8 @@ vtable_context_menu <- function(items = c("copy", "cut", "paste", "---",
                                 labels = NULL,
                                 custom = NULL,
                                 filename = "table",
-                                formatted = FALSE) {
+                                formatted = FALSE,
+                                escape_formulas = FALSE) {
   items <- match.arg(items, names(menu_labels), several.ok = TRUE)
   labels <- modifyList(as.list(menu_labels), as.list(labels %||% list()))
   menu <- lapply(items, function(key) {
@@ -72,7 +74,11 @@ vtable_context_menu <- function(items = c("copy", "cut", "paste", "---",
     menu <- c(menu, lapply(names(custom), function(key) list(key = key, label = unname(custom[[key]]), custom = TRUE)))
   }
   structure(
-    list(items = menu, export = list(filename = filename, formatted = isTRUE(formatted))),
+    list(items = menu, export = list(
+      filename = filename,
+      formatted = isTRUE(formatted),
+      escapeFormulas = isTRUE(escape_formulas)
+    )),
     class = "vtabler_context_menu"
   )
 }

@@ -39,7 +39,9 @@ vtable(
 )
 }
 \arguments{
-\item{data}{A \code{data.frame} to be represented in the table.}
+\item{data}{A \code{data.frame} to be represented in the table. Row names are not displayed, to keep them add
+a column, e.g. \code{cbind(model = rownames(mtcars), mtcars)}. Date-times (\code{POSIXct}) are displayed in their
+own time zone, use \code{\link[=format_date]{format_date()}} to change it.}
 
 \item{columns}{Default columns configuration list, see \code{\link[=vcolumns]{vcolumns()}} or examples.}
 

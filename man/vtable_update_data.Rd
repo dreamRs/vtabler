@@ -16,8 +16,8 @@ The \code{proxy} object, invisibly.
 }
 \description{
 Replace records displayed in a table. Columns configuration is kept,
-so new data should have the same variables. Current sort state is kept,
-filters and selection are reset.
+so new data should have the same variables. Current sort state and column
+filters (see \link{column-filters}) are kept, selection and filters set with \code{\link[=vtable_filter]{vtable_filter()}} are reset.
 }
 \seealso{
 Other vtable proxy:

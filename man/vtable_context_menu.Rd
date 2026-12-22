@@ -10,7 +10,8 @@ vtable_context_menu(
   labels = NULL,
   custom = NULL,
   filename = "table",
-  formatted = FALSE
+  formatted = FALSE,
+  escape_formulas = FALSE
 )
 }
 \arguments{
@@ -41,6 +42,8 @@ e.g. \code{c(details = "Show details")}. In Shiny, a click on a custom item is s
 
 \item{formatted}{Export values as formatted in the table (e.g. with \code{\link[=format_number]{format_number()}}),
 instead of values from data.}
+
+\item{escape_formulas}{Prevent texts from being run as formulas in CSV files, see \code{\link[=vtable_export]{vtable_export()}}.}
 }
 \value{
 An object of class \code{"vtabler_context_menu"}.
