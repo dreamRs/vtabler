@@ -823,6 +823,13 @@ function isEditing(table) {
 
 // ---- Export ----
 
+// Texts starting with these characters are run as formulas by spreadsheets, unless
+// they are numbers: with a quote before, they are displayed as text
+function escapeFormula(value) {
+  if (typeof value !== "string" || !/^[=+\-@\t\r]/.test(value)) return value;
+  return value.trim() !== "" && !isNaN(Number(value)) ? value : "'" + value;
+}
+
 function csvEscape(value, sep) {
   if (value === null || value === undefined) return "";
   if (Array.isArray(value)) value = value.map((v) => (v && typeof v === "object" ? v.y : v)).join(" ");
@@ -881,8 +888,9 @@ function tableData(table, x, formatted) {
 function tableToCsv(table, x, options) {
   const sep = options.sep || ",";
   const data = tableData(table, x, options.formatted);
-  const lines = [data.titles.map((t) => csvEscape(t, sep)).join(sep)];
-  data.rows.forEach((row) => lines.push(row.map((v) => csvEscape(v, sep)).join(sep)));
+  const cell = (v) => csvEscape(options.escapeFormulas ? escapeFormula(v) : v, sep);
+  const lines = [data.titles.map(cell).join(sep)];
+  data.rows.forEach((row) => lines.push(row.map(cell).join(sep)));
   return lines.join("\r\n");
 }
 
