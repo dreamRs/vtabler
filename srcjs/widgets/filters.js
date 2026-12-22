@@ -44,11 +44,11 @@ function injectStyle() {
 }
 .vtabler-filter-popup * { box-sizing: border-box; }
 .vtabler-filter-popup input[type=text], .vtabler-filter-popup input[type=number], .vtabler-filter-popup input[type=date] {
-  width: 100%; padding: 4px 6px; font-size: 13px; border-radius: 4px;
+  width: 100%; min-width: 0; padding: 4px; font-size: 13px; border-radius: 4px;
   border: 1px solid var(--bs-border-color, #ced4da); background: var(--bs-body-bg, #fff); color: inherit;
 }
 .vtabler-filter-row { display: flex; gap: 6px; align-items: center; margin-top: 6px; }
-.vtabler-filter-row > label { flex: 1; font-size: 11px; opacity: .75; }
+.vtabler-filter-row > label { flex: 1; min-width: 0; margin: 0; font-weight: normal; font-size: 11px; opacity: .75; }
 .vtabler-filter-list { max-height: 200px; overflow-y: auto; margin-top: 6px; border-top: 1px solid var(--bs-border-color, #eee); padding-top: 4px; }
 .vtabler-filter-list label, .vtabler-filter-check { display: flex; gap: 6px; align-items: center; padding: 2px 0; cursor: pointer; }
 .vtabler-filter-list label span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
