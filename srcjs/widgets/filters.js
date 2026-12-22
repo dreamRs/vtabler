@@ -102,11 +102,17 @@ function valueKey(v) {
   return String(v);
 }
 
-function dateKey(v) {
+const dayFormatters = {};
+// Dates are sent as "YYYY-MM-DD", date-times in UTC (ISO 8601): use their day in timeZone
+function dateKey(v, timeZone) {
   if (isMissing(v)) return null;
   const s = String(v);
-  // dates as "YYYY-MM-DD"; date-times (ISO, UTC) compared on their date part
-  return s.slice(0, 10);
+  if (!timeZone || s.length <= 10) return s.slice(0, 10);
+  const date = new Date(s);
+  if (isNaN(date.getTime())) return s.slice(0, 10);
+  // Swedish locale: "YYYY-MM-DD"
+  if (!dayFormatters[timeZone]) dayFormatters[timeZone] = new Intl.DateTimeFormat("sv-SE", { timeZone: timeZone });
+  return dayFormatters[timeZone].format(date);
 }
 
 function niceStep(range) {
@@ -142,7 +148,7 @@ function columnStats(records, field, spec) {
       if (n > max) max = n;
       if (!Number.isInteger(n)) integers = false;
     } else if (spec.vtabler_filter === "date") {
-      const d = dateKey(v);
+      const d = dateKey(v, spec.timeZone);
       if (min === Infinity || d < min) min = d;
       if (max === -Infinity || d > max) max = d;
     } else if (spec.vtabler_filter === "values") {
@@ -180,7 +186,7 @@ function matches(state, v) {
     }
     case "date": {
       if (isMissing(v)) return state.na !== false;
-      const d = dateKey(v);
+      const d = dateKey(v, state.timeZone);
       if (state.min !== null && d < state.min) return false;
       if (state.max !== null && d > state.max) return false;
       return true;
@@ -366,7 +372,7 @@ export class FilterPopup {
     if (spec.vtabler_filter === "range") {
       this.buildRange(node, stats, spec, current, applyDebounced, L);
     } else if (spec.vtabler_filter === "date") {
-      this.buildDate(node, stats, current, applyDebounced, L);
+      this.buildDate(node, stats, spec, current, applyDebounced, L);
     } else if (spec.vtabler_filter === "values") {
       this.buildValues(node, stats, spec, current, apply, L);
     } else {
@@ -482,7 +488,7 @@ export class FilterPopup {
     }
   }
 
-  buildDate(node, stats, current, apply, L) {
+  buildDate(node, stats, spec, current, apply, L) {
     const d1 = el("input", { type: "date" });
     const d2 = el("input", { type: "date" });
     if (stats.min !== Infinity) {
@@ -504,6 +510,7 @@ export class FilterPopup {
       if (a && b && a > b) [a, b] = [b, a];
       apply({
         type: "date",
+        timeZone: spec.timeZone,
         min: a && stats.min !== Infinity && a <= stats.min ? null : a,
         max: b && stats.max !== -Infinity && b >= stats.max ? null : b,
         na: na

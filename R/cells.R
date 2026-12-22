@@ -245,6 +245,9 @@ col_type_props <- function(type_props, ...) {
 
 # Resolve properties depending on data
 finalize_column <- function(col, data) {
+  # date-times are sent in UTC (ISO 8601): display them in their own time zone, like R does
+  if (inherits(data[[col$field]], "POSIXt") && is.null(col$fieldFormat) && isTRUE((col$cellType %||% "text") == "text"))
+    col$fieldFormat <- unclass(format_datetime_default(data[[col$field]]))
   if (identical(col$cellType, "progressbar") && is.null(col$max)) {
     values <- data[[col$field]]
     col$max <- if (is.numeric(values) && any(!is.na(values))) max(values, na.rm = TRUE) else 100

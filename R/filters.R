@@ -60,7 +60,7 @@ filter_range <- function(step = NULL) {
 #' @export
 #' @rdname column-filters
 filter_values <- function(values = NULL, search = TRUE) {
-  new_filter("values", values = if (!is.null(values)) I(as.character(values)), search = isTRUE(search))
+  new_filter("values", values = if (!is.null(values)) I(list_values(values)), search = isTRUE(search))
 }
 
 #' @export
@@ -130,9 +130,12 @@ process_filters <- function(cols, data, column_filters = FALSE) {
     if (inherits(spec, "vtabler_filter")) {
       x <- data[[col$field]]
       if (identical(spec$vtabler_filter, "values") && is.null(spec$values)) {
-        values <- if (is.factor(x)) levels(x) else if (is.logical(x)) c("TRUE", "FALSE") else sort(unique(as.character(x[!is.na(x)])))
-        spec$values <- I(values)
+        # date-times: values are listed in the browser, where they are written differently
+        spec$values <- if (!inherits(x, "POSIXt")) I(distinct_values(x))
       }
+      # date-times are filtered on their date in the time zone used to display them
+      if (identical(spec$vtabler_filter, "date") && inherits(x, "POSIXt"))
+        spec$timeZone <- col$fieldFormat$options$timeZone %||% get_timezone(x)
       col$vtablerFilter <- unclass(spec)
     }
     col

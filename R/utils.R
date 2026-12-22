@@ -18,6 +18,20 @@ process_data <- function(data) {
 }
 
 
+# Values listed in filters and editors: numbers are kept as numbers, as.character() can use
+# the scientific notation ("1e+05"), which does not match values in the browser
+list_values <- function(x) {
+  if (is.numeric(x) && !is.object(x)) x else as.character(x)
+}
+
+# Distinct values of a variable
+distinct_values <- function(x) {
+  if (is.factor(x)) return(levels(x))
+  if (is.logical(x)) return(c("TRUE", "FALSE"))
+  sort(unique(list_values(x[!is.na(x)])))
+}
+
+
 rowid_field <- ".vtabler_rowid"
 
 # Add an internal identifier to records (index of the row in the original data),

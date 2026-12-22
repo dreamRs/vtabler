@@ -50,6 +50,13 @@ vtable_delete_rows <- function(proxy, rows) {
 #' insert_rows(data.frame(x = 1:3), data.frame(x = 10), position = 2)
 insert_rows <- function(data, rows, position = NULL) {
   n <- nrow(data)
+  if (!is.null(position)) {
+    position <- as.integer(position)
+    stopifnot("'position' must be a positive integer." = length(position) == 1 && !is.na(position) && position > 0)
+  }
+  missing_vars <- setdiff(names(data), names(rows))
+  if (length(missing_vars) > 0)
+    stop("insert_rows: variable(s) not found in 'rows': ", paste(missing_vars, collapse = ", "), ".", call. = FALSE)
   if (is.null(position) || position > n)
     position <- n + 1
   before <- data[seq_len(position - 1), , drop = FALSE]

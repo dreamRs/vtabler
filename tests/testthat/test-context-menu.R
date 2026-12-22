@@ -17,7 +17,7 @@ test_that("vtable_context_menu() builds items with labels", {
   expect_identical(menu$items[[2]]$label, "Export to CSV")
   expect_identical(menu$items[[3]], "---")
   expect_identical(menu$items[[4]], list(key = "details", label = "Show details", custom = TRUE))
-  expect_identical(menu$export, list(filename = "x", formatted = TRUE))
+  expect_identical(menu$export, list(filename = "x", formatted = TRUE, escapeFormulas = FALSE))
 
   expect_error(vtable_context_menu(items = "print"))
   expect_error(vtable_context_menu(custom = c(copy = "Copy again")))

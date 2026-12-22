@@ -4,7 +4,9 @@
 #' @description
 #' VTable is a table component library, see more about it here : [https://www.visactor.io/vtable](https://www.visactor.io/vtable).
 #'
-#' @param data A `data.frame` to be represented in the table.
+#' @param data A `data.frame` to be represented in the table. Row names are not displayed, to keep them add
+#'  a column, e.g. `cbind(model = rownames(mtcars), mtcars)`. Date-times (`POSIXct`) are displayed in their
+#'  own time zone, use [format_date()] to change it.
 #' @param columns Default columns configuration list, see [vcolumns()] or examples.
 #' @param sort Enable columns sorting.
 #' @param groupBy Enable the group display function to display the hierarchical structure of the group fields in the data.
@@ -119,6 +121,7 @@ vtable <- function(data,
                    elementId = NULL) {
   data_orig <- as.data.frame(data)
   data <- process_data(data)
+  check_group_by(groupBy, data)
   cols <- process_columns(data, columns, sort = sort, selection = selection)
   cols <- process_editors(cols, data_orig, editable = editable)
   cols <- process_filters(cols, data_orig, column_filters = column_filters)

@@ -17,7 +17,8 @@ vtable_edit_data(data, edit)
 }
 \description{
 Update a \code{data.frame} with edits made in a table (\verb{input$<outputId>_edit}),
-converting values to the type of each column.
+converting values to the type of each column. Values that can not be converted
+(e.g. an invalid date) are ignored with a warning.
 }
 \examples{
 data <- data.frame(x = c(1, 2, 3), y = factor(c("a", "b", "a")))

@@ -17,7 +17,7 @@ get_filter <- function(cols, field) {
 
 test_that("filter helpers", {
   expect_identical(filter_range(step = 5)$step, 5)
-  expect_identical(filter_values(c(1, 2))$values, I(c("1", "2")))
+  expect_identical(filter_values(c(1, 2))$values, I(c(1, 2)))
   expect_false(filter_values(search = FALSE)$search)
   expect_identical(filter_text()$vtabler_filter, "text")
   expect_identical(filter_date()$vtabler_filter, "date")
