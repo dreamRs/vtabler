@@ -121,6 +121,8 @@ vcol_sparkline <- function(title = NULL,
 #' @inheritParams vcol_props
 #' @param template A template to build URLs from values of the record, with variables
 #'  between braces, e.g. `"https://en.wikipedia.org/wiki/{species}_penguin"`.
+#'  Values are encoded (e.g. spaces and `&`), except for a variable at the beginning of the template,
+#'  which can be a complete URL. Links are opened only for `http`, `https`, `mailto`, `tel` and `ftp` URLs.
 #'  If `NULL` (default), values of the column are used as URLs.
 #' @param target Where to open the link, passed to `window.open()`, default `"_blank"`
 #'  (a new tab).

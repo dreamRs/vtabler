@@ -236,8 +236,44 @@ function createFormatter(field, spec) {
   };
 }
 
+const SAFE_PROTOCOLS = ["http:", "https:", "mailto:", "tel:", "ftp:"];
+
+// Resolve relative URLs and refuse protocols that can run code (javascript:, data:, ...)
+function isSafeUrl(url) {
+  try {
+    return SAFE_PROTOCOLS.indexOf(new URL(url, document.baseURI).protocol) >= 0 ||
+      // relative link in a page opened from disk
+      (window.location.protocol === "file:" && !/^\s*[a-z][a-z0-9+.-]*:/i.test(url));
+  } catch (e) {
+    return false;
+  }
+}
+
+// URLs from the template of vcol_link(): values are encoded, except a variable at the
+// beginning of the template (the URL itself, or its first part) and "/" in the path
+function createLink(template) {
+  const queryStart = template.search(/[?#]/);
+  return (record) => {
+    const url = template.replace(/\{\s*(\S+?)\s*\}/g, (match, key, offset) => {
+      const value = record[key];
+      if (value === null || value === undefined) return "";
+      if (offset === 0) return String(value);
+      const encoded = encodeURIComponent(String(value));
+      return queryStart >= 0 && offset > queryStart ? encoded : encoded.replace(/%2F/g, "/");
+    });
+    if (!isSafeUrl(url)) {
+      console.warn("vtabler: link not opened, protocol not allowed: " + url);
+      return "";
+    }
+    return url;
+  };
+}
+
 function prepareColumns(columns) {
   flattenColumns(columns).forEach((col) => {
+    if (col.cellType === "link" && typeof col.templateLink === "string") {
+      col.templateLink = createLink(col.templateLink);
+    }
     const spec = col.fieldFormat;
     if (spec && typeof spec === "object" && spec.vtabler_format !== undefined) {
       col.fieldFormat = createFormatter(col.field, spec);
