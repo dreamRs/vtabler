@@ -63,6 +63,12 @@
 #'  see [column-filters].
 #' @param filter_labels Text of filters, a named list to replace default (English) labels:
 #'  `search`, `select_all`, `missing`, `contains`, `min`, `max`, `from`, `to`, `reset`, `no_values`.
+#' @param excel_keyboard Use the keyboard like in a spreadsheet, when the table is editable: typing on a
+#'  selected cell starts editing it (`"keydown"` is added to `edit_trigger`), `Enter`, `Tab` and arrow keys
+#'  validate the value and move to the next cell, and `Delete` or `Backspace` clear selected editable cells
+#'  (cleared values are sent as missing values in `input$<outputId>_edit`).
+#'  `Shift+Enter` and `Shift+Tab` move backwards, and `Shift+Enter` adds a new line in text areas ([editor_textarea()]).
+#'  Arrow keys validate the value only when editing was started by typing (otherwise they move the cursor).
 #' @param ... Additional options passed to VTable `ListTable`, see
 #'  [https://www.visactor.io/vtable/option/ListTable](https://www.visactor.io/vtable/option/ListTable)
 #'  (e.g. `maintainedColumnCount` for wide tables, see the vignette).
@@ -106,6 +112,7 @@ vtable <- function(data,
                    export_excel = FALSE,
                    column_filters = FALSE,
                    filter_labels = NULL,
+                   excel_keyboard = FALSE,
                    ...,
                    width = NULL,
                    height = NULL,
@@ -120,6 +127,9 @@ vtable <- function(data,
     stopifnot("'filter_labels' must be a named list or character vector." = is_named(filter_labels))
   editing <- has_editors(cols)
   edit_trigger <- match.arg(edit_trigger, c("doubleclick", "click", "keydown", "api"), several.ok = TRUE)
+  excel_keyboard <- editing && isTRUE(excel_keyboard)
+  if (excel_keyboard)
+    edit_trigger <- union(edit_trigger, "keydown")
   args <- list(...)
   if (!is.null(context_menu))
     stopifnot("'context_menu' must be created with `vtable_context_menu()`." = inherits(context_menu, "vtabler_context_menu"))
@@ -159,6 +169,7 @@ vtable <- function(data,
     rowidField = rowid_field,
     fieldTypes = get_field_types(data_orig),
     undo = editing && isTRUE(undo),
+    excelKeyboard = excel_keyboard,
     contextMenu = if (!is.null(context_menu)) list(items = context_menu$items),
     export = if (!is.null(context_menu)) context_menu$export,
     columnFilters = filtering,

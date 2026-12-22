@@ -488,6 +488,12 @@ To change values from the server (for example to revert an edit rejected by a ch
 
 Values can also be pasted with `Ctrl+V` (for example from a spreadsheet), and with `fill_handle = TRUE` a handle on the selection copies values to adjacent cells. Pasted and filled values are converted and validated like typed values.
 
+With `excel_keyboard = TRUE`, the keyboard works like in a spreadsheet: start typing on a selected cell to edit it, press `Enter`, `Tab` or an arrow key to validate and move to the next cell (`Shift+Enter` and `Shift+Tab` move backwards), and `Delete` or `Backspace` to clear the selected cells (only editable cells are cleared, and the change can be undone with `Ctrl+Z`):
+
+```{r edit-excel-keyboard, eval=FALSE}
+vtable(penguins, editable = TRUE, excel_keyboard = TRUE)
+```
+
 ### Adding and deleting rows
 
 In Shiny, add or delete rows with `vtable_add_rows()` and `vtable_delete_rows()`, and make the same change to your data with `insert_rows()` or by subsetting: row indices used by the table (selection, edits, clicks) then stay aligned with your data.

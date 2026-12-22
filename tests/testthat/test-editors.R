@@ -73,6 +73,18 @@ test_that("no editing options without editors", {
   expect_error(vtable(df, editable = TRUE, edit_trigger = "hover"))
 })
 
+test_that("excel_keyboard adds keydown to edit_trigger, only for editable tables", {
+  w <- vtable(df, editable = TRUE, excel_keyboard = TRUE)
+  expect_true(w$x$excelKeyboard)
+  expect_identical(w$x$specs$editCellTrigger, c("doubleclick", "keydown"))
+  w <- vtable(df, editable = TRUE, edit_trigger = "keydown", excel_keyboard = TRUE)
+  expect_identical(w$x$specs$editCellTrigger, "keydown")
+  w <- vtable(df, excel_keyboard = TRUE)
+  expect_false(w$x$excelKeyboard)
+  expect_null(w$x$specs$editCellTrigger)
+  expect_false(vtable(df, editable = TRUE)$x$excelKeyboard)
+})
+
 test_that("vtable_edit_data() converts values to column types", {
   edit <- list(
     row = c(1, 2, 1, 2, 2, 1, 2, 1),
