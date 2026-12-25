@@ -126,6 +126,15 @@ process_editors <- function(cols, data, editable = FALSE) {
   })
 }
 
+# Checkbox columns, other than the selection column: a click changes the value
+has_checkboxes <- function(cols) {
+  any(vapply(
+    flatten_columns(cols),
+    function(col) identical(col$cellType, "checkbox") && !identical(col$field, selection_field),
+    logical(1)
+  ))
+}
+
 has_editors <- function(cols) {
   any(vapply(flatten_columns(cols), function(col) !is.null(col$editor), logical(1)))
 }
