@@ -1,0 +1,41 @@
+on:
+  push:
+    branches: main
+  pull_request:
+
+name: browser-tests
+
+permissions: read-all
+
+jobs:
+  browser-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          # bslib, jsonlite and shiny are in Suggests
+          dependencies: '"all"'
+      - run: npm ci
+      - name: Check that the bundles are up to date with srcjs/
+        run: |
+          npm run production
+          git diff --exit-code --stat -- inst/htmlwidgets
+      - run: npx playwright install --with-deps chromium
+      - run: npm test
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: |
+            tests/browser/report
+            tests/browser/results
+          retention-days: 7
