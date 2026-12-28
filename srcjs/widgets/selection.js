@@ -1,5 +1,6 @@
 // Selected rows (checkboxes and radio buttons), and state of checkbox columns
 
+import * as VTable from "@visactor/vtable";
 import { flattenColumns } from "./columns";
 
 // Body rows of the table, with the record and its row id
@@ -24,7 +25,7 @@ function getSelectionColumn(table, field) {
 // VTable's checkbox cascade is disabled, and vtabler updates rows and header itself.
 // Checkbox states are indexed on records of the data source (filtered records),
 // keys are the indices of these records as strings.
-export function fastSelection(x) {
+function fastSelection(x) {
   return x.selectionType === "checkbox" && x.fastSelection === true;
 }
 
@@ -49,14 +50,14 @@ function setHeaderSelectionState(table, x, state) {
   }
 }
 
-export function updateHeaderSelection(table, x) {
+function updateHeaderSelection(table, x) {
   const n = filteredRecords(table).length;
   const k = checkedIndices(table, x.selectionField).length;
   setHeaderSelectionState(table, x, n > 0 && k === n ? true : k > 0 ? "indeterminate" : false);
 }
 
 // Check (or uncheck) records by index in data source, all records if indices is null
-export function setCheckedRecords(table, x, checked, indices) {
+function setCheckedRecords(table, x, checked, indices) {
   const field = x.selectionField;
   const state = table.stateManager.checkedState;
   const set = (i) => {
@@ -180,4 +181,43 @@ export function syncCheckboxes(table, x, changes) {
     table.setCellCheckboxStateByRecordIndex(index, change.field, change.value === true);
   });
   table.renderWithRecreateCells();
+}
+
+// Before creating the table: type of selection
+export function prepareSelection(ctx, x, options) {
+  const config = ctx.config;
+  config.selectionField = x.selectionField;
+  config.selectionType = null;
+  if (typeof x.selectionField !== "string") return;
+  const selCol = (options.columns || []).find((col) => col.field === x.selectionField);
+  config.selectionType = selCol ? selCol.cellType : null;
+  config.fastSelection = config.selectionType === "checkbox" && !options.groupBy &&
+    options.enableCheckboxCascade !== true && options.enableHeaderCheckboxCascade !== true;
+  if (config.fastSelection) {
+    if (selCol.headerType === "checkbox" && selCol.checked === undefined) selCol.checked = false;
+    options.enableCheckboxCascade = false;
+    options.enableHeaderCheckboxCascade = false;
+  }
+}
+
+export function attachSelection(ctx) {
+  const { table, config, listen, sendSelection } = ctx;
+  if (typeof config.selectionField !== "string") return;
+  const EVENT_TYPE = VTable.ListTable.EVENT_TYPE;
+  listen(EVENT_TYPE.CHECKBOX_STATE_CHANGE, (args) => {
+    if (args.field !== config.selectionField) return;
+    if (fastSelection(config)) {
+      if (args.row < table.columnHeaderLevelCount) {
+        // "select all": all records, including those not displayed
+        setCheckedRecords(table, config, args.checked === true, null);
+        table.scenegraph.updateCheckboxCellState(args.col, args.row, args.checked === true);
+      } else {
+        updateHeaderSelection(table, config);
+      }
+    }
+    sendSelection();
+  });
+  listen(EVENT_TYPE.RADIO_STATE_CHANGE, (args) => {
+    if (args.field === config.selectionField) sendSelection();
+  });
 }
