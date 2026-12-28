@@ -1,6 +1,7 @@
 // Column filters: an icon in headers opens a popup with a control
 // depending on the type of the column (range slider, list of values, text, dates)
 import * as VTable from "@visactor/vtable";
+import { flattenColumns } from "./columns";
 
 const ICON = "vtabler_filter";
 const ICON_ACTIVE = "vtabler_filter_active";
@@ -80,16 +81,6 @@ function injectStyle() {
   style.id = "vtabler-filter-style";
   style.textContent = css;
   document.head.appendChild(style);
-}
-
-// Columns at the lowest level (inside grouped headers)
-export function flattenColumns(columns) {
-  const res = [];
-  (columns || []).forEach((col) => {
-    if (Array.isArray(col.columns)) res.push(...flattenColumns(col.columns));
-    else res.push(col);
-  });
-  return res;
 }
 
 function isMissing(v) {
