@@ -10,3 +10,6 @@
 ^LICENSE\.md$
 ^examples$
 ^README\.Rmd$
+^tests/browser$
+^playwright\.config\.js$
+^\.github$

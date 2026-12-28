@@ -1012,6 +1012,27 @@ function buildShadow(records, rowidField) {
   return shadow;
 }
 
+// Checkboxes keep a state of their own once displayed: update it when values are changed
+// without a click. changes: array of {row (row id), field, value}
+function syncCheckboxes(table, x, changes) {
+  const fields = new Set(
+    flattenColumns(table.options.columns)
+      .filter((col) => col.cellType === "checkbox" && col.field !== x.selectionField)
+      .map((col) => col.field)
+  );
+  changes = changes.filter((change) => fields.has(change.field));
+  if (changes.length < 1) return;
+  const rows = new Map();
+  forEachBodyRow(table, 0, (row, record) => rows.set(record[x.rowidField], row));
+  changes.forEach((change) => {
+    // rows removed by a filter are not displayed
+    if (!rows.has(change.row)) return;
+    const index = table.getRecordIndexByCell(0, rows.get(change.row));
+    table.setCellCheckboxStateByRecordIndex(index, change.field, change.value === true);
+  });
+  table.renderWithRecreateCells();
+}
+
 const proxyMethods = {
   update_data: function(table, x, args) {
     const records = prepareRecords(toRecords(args.records), table.options.columns);
@@ -1078,6 +1099,7 @@ const proxyMethods = {
       table.changeCellValueBySource(rowid - 1, fields[i], value, false);
       if (x.shadow && x.shadow.has(rowid)) x.shadow.get(rowid)[fields[i]] = value;
     });
+    syncCheckboxes(table, x, rows.map((rowid, i) => ({ row: rowid, field: fields[i], value: values[i] })));
   }
 };
 
@@ -1408,16 +1430,8 @@ HTMLWidgets.widget({
             table.changeCellValueBySource(c.row - 1, c.field, c.value, false);
             const prev = config.shadow && config.shadow.get(c.row);
             if (prev) prev[c.field] = c.value;
-            // checkbox columns keep a state of their own: update it too
-            const col = flattenColumns(table.options.columns).find((cl) => cl.field === c.field);
-            if (col && col.cellType === "checkbox" && c.field !== config.selectionField) {
-              forEachBodyRow(table, 0, (row, record) => {
-                if (record[config.rowidField] === c.row) {
-                  table.setCellCheckboxStateByRecordIndex(table.getRecordIndexByCell(0, row), c.field, c.value === true);
-                }
-              });
-            }
           });
+          syncCheckboxes(table, config, changes);
           table.renderWithRecreateCells();
           to.push(batch);
           sendInput("edit", {

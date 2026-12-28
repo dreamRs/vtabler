@@ -53,3 +53,10 @@ test_that("escape_formulas is sent to the table", {
   expect_true(vtable_context_menu(escape_formulas = TRUE)$export$escapeFormulas)
   expect_true("escape_formulas" %in% names(formals(vtable_export)))
 })
+
+test_that("undo is available with checkbox columns only", {
+  df <- data.frame(ok = c(TRUE, FALSE))
+  expect_true(vtable(df, columns = vcolumns(ok = vcol_checkbox()))$x$undo)
+  expect_false(vtable(df, columns = vcolumns(ok = vcol_checkbox()), undo = FALSE)$x$undo)
+  expect_false(vtable(df, selection = "checkbox")$x$undo)
+})
