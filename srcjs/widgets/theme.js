@@ -138,7 +138,7 @@ function paramsToTheme(p, base) {
 
 // Resolve theme from R: name of a theme, object from vtable_theme() or list of properties.
 // Returns {theme, bootstrap} where bootstrap indicates the theme depends on page CSS.
-export function resolveTheme(spec, el) {
+function resolveTheme(spec, el) {
   if (spec === null || spec === undefined) return { theme: undefined, bootstrap: false };
   if (typeof spec === "string") {
     const name = spec.toLowerCase();
@@ -163,4 +163,43 @@ export function resolveTheme(spec, el) {
     theme = theme.extends(spec.theme);
   }
   return { theme: theme, bootstrap: isBootstrap };
+}
+
+// Theme of a table. With a Bootstrap theme, the table is updated when the theme
+// of the page changes (e.g. dark mode)
+export function createThemeManager(ctx) {
+  let spec;
+  let observer = null;
+
+  const observe = (enable) => {
+    if (observer) {
+      observer.disconnect();
+      observer = null;
+    }
+    if (!enable || typeof MutationObserver === "undefined") return;
+    let pending = false;
+    observer = new MutationObserver(() => {
+      if (pending) return;
+      pending = true;
+      requestAnimationFrame(() => {
+        pending = false;
+        if (!ctx.table) return;
+        const resolved = resolveTheme(spec, ctx.el);
+        if (resolved.theme !== undefined) ctx.table.updateTheme(resolved.theme);
+      });
+    });
+    const opts = { attributes: true, attributeFilter: ["data-bs-theme", "class", "style"] };
+    observer.observe(document.documentElement, opts);
+    if (document.body) observer.observe(document.body, opts);
+  };
+
+  return {
+    // Set the theme sent by R and return the VTable one, undefined for the default theme
+    set: (newSpec) => {
+      spec = newSpec;
+      const resolved = resolveTheme(spec, ctx.el);
+      observe(resolved.bootstrap);
+      return resolved.theme;
+    }
+  };
 }

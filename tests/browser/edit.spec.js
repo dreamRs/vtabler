@@ -205,3 +205,43 @@ test("rendering again keeps the instance and does not duplicate events", async (
   expect(await table.selected()).toEqual(["text", 2]);
   expect((await state(page)).edits).toBe(1);
 });
+
+test("an edit made just before rendering again is sent, and not undone in the new table", async ({ page }) => {
+  const table = await open(page, "edit");
+  const col = await table.col("text");
+  await table.eval((t, c) => {
+    const widget = HTMLWidgets.find("#tab");
+    const render = widget.renderValue;
+    widget.renderValue = function (x) {
+      widget.renderValue = render;
+      t.changeCellValue(c, 1, "pending");
+      return render.call(widget, x);
+    };
+  }, col);
+  await rerender(page);
+  const { data, edits } = await state(page);
+  expect(edits).toBe(1);
+  expect(data.text[0]).toBe("pending");
+  // history is empty in the new table
+  expect(await table.eval(() => HTMLWidgets.find("#tab").applyHistory("undo"))).toBe(false);
+  expect((await state(page)).data.text[0]).toBe("pending");
+});
+
+test("undo and redo with the keyboard, a new edit empties redo", async ({ page }) => {
+  const table = await open(page, "keyboard");
+  const text = async () => (await state(page)).data.text[0];
+  await table.click("text", 1);
+  await type(page, "one");
+  await enter(page);
+  expect(await text()).toBe("one");
+  await press(page, "Control+z");
+  expect(await text()).toBe("a");
+  await press(page, "Control+y");
+  expect(await text()).toBe("one");
+  await press(page, "Control+z");
+  await table.click("text", 1);
+  await type(page, "two");
+  await enter(page);
+  await press(page, "Control+y");
+  expect(await text()).toBe("two");
+});

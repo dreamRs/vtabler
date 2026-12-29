@@ -140,6 +140,19 @@ cases <- list(
     server = function(output) output$inmodal <- renderVtable(vtable(df, column_filters = TRUE))
   ),
 
+  # theme used by the first render only, then the default one
+  theme = list(
+    data = df,
+    table = function(data) {
+      first <- is.null(isolate(getDefaultReactiveDomain()$input$rerender))
+      vtable(data, theme = if (first) "dark")
+    },
+    actions = list(
+      bootstrap = function(p) vtable_update_theme(p, "bootstrap"),
+      default = function(p) vtable_update_theme(p, "default")
+    )
+  ),
+
   menu = list(
     data = df,
     table = function(data) {

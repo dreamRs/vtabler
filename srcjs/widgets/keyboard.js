@@ -13,7 +13,7 @@ const KEY_MOVES = {
   arrowleft: [-1, 0], arrowright: [1, 0], arrowup: [0, -1], arrowdown: [0, 1]
 };
 
-export class ExcelKeyboardPlugin extends ExcelEditCellKeyboardPlugin {
+class ExcelKeyboardPlugin extends ExcelEditCellKeyboardPlugin {
   bindEvent() {
     this.onKeyDown = (event) => this.handleKeyDown(event);
     document.addEventListener("keydown", this.onKeyDown, true);
@@ -74,4 +74,21 @@ export class ExcelKeyboardPlugin extends ExcelEditCellKeyboardPlugin {
       event.preventDefault();
     }
   }
+}
+
+// Before creating the table: add the plugin
+export function prepareKeyboard(ctx, x, options) {
+  ctx.excelKeyboard = null;
+  if (!x.excelKeyboard) return;
+  ctx.excelKeyboard = new ExcelKeyboardPlugin({
+    // a new id at each render, so that updateOption() replaces (and releases) the plugin
+    id: "vtabler-excel-keyboard-" + ctx.renders,
+    deleteWorkOnEditableCell: true
+  });
+  options.plugins = (options.plugins || []).concat([ctx.excelKeyboard]);
+}
+
+// The plugin gets the table on INITIALIZED, not emitted again by updateOption()
+export function attachKeyboard(ctx) {
+  if (ctx.excelKeyboard) ctx.excelKeyboard.table = ctx.table;
 }
