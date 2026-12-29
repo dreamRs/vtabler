@@ -248,6 +248,8 @@ finalize_column <- function(col, data) {
   # date-times are sent in UTC (ISO 8601): display them in their own time zone, like R does
   if (inherits(data[[col$field]], "POSIXt") && is.null(col$fieldFormat) && isTRUE((col$cellType %||% "text") == "text"))
     col$fieldFormat <- unclass(format_datetime_default(data[[col$field]]))
+  col$icon <- process_icons(col$icon, data = data)
+  col$headerIcon <- process_icons(col$headerIcon, data = data, header = TRUE)
   if (identical(col$cellType, "progressbar") && is.null(col$max)) {
     values <- data[[col$field]]
     col$max <- if (is.numeric(values) && any(!is.na(values))) max(values, na.rm = TRUE) else 100

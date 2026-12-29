@@ -74,6 +74,42 @@ class Table {
     await this.page.waitForTimeout(100);
   }
 
+  // Icons displayed in a cell, with their position in the page
+  async icons(field, row) {
+    const col = await this.col(field);
+    return this.eval(
+      (t, a) => {
+        const box = t.canvas.getBoundingClientRect();
+        const icons = [];
+        const search = (node) => {
+          if (node.role && node.role.startsWith("icon-")) {
+            const b = node.globalAABBBounds;
+            icons.push({ name: node.name, x: box.left + (b.x1 + b.x2) / 2, y: box.top + (b.y1 + b.y2) / 2 });
+          }
+          (node.children || []).forEach(search);
+        };
+        search(t.scenegraph.getCell(a.col, a.row));
+        return icons
+          .filter((icon) => !icon.name.startsWith("sort_") && icon.name !== "expand")
+          .map((icon) => Object.assign(icon, { name: icon.name.replace("vtabler:", "") }));
+      },
+      { col, row }
+    );
+  }
+
+  async iconNames(field, row) {
+    return (await this.icons(field, row)).map((icon) => icon.name);
+  }
+
+  async clickIcon(field, row, name) {
+    const icon = (await this.icons(field, row)).find((i) => i.name === name);
+    expect(icon, "icon " + name).toBeDefined();
+    await this.page.mouse.move(icon.x, icon.y);
+    await this.page.waitForTimeout(100);
+    await this.page.mouse.click(icon.x, icon.y, { delay: 20 });
+    await this.page.waitForTimeout(100);
+  }
+
   dblclick(field, row) {
     return this.click(field, row, { double: true });
   }

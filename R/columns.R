@@ -81,6 +81,8 @@ vcolumns <- function(...,
 #' @param editor Make the column editable, see [editors].
 #' @param filter Filter displayed in the header of the column, see [column-filters].
 #'  Use `FALSE` to disable the filter of a column when `vtable(column_filters = TRUE)`.
+#' @param icon,headerIcon Icon(s) displayed in cells or in the header of the column: an icon or a (named) list of icons,
+#'  see [icon_svg()].
 #' @param ... Additional parameters, see [online documentation](https://visactor.io/vtable/option/ListTable#columns-text).
 #'
 #' @return A named list that can be used in [vcolumns()] to define columns properties.
@@ -104,6 +106,8 @@ vcol_props <- function(title = NULL,
                        format = NULL,
                        editor = NULL,
                        filter = NULL,
+                       icon = NULL,
+                       headerIcon = NULL,
                        ...) {
   if (!is.null(filter) && !isFALSE(filter))
     stopifnot("'filter' must be created with `filter_range()`, `filter_values()`, ... or be FALSE." = inherits(filter, "vtabler_filter"))
@@ -120,6 +124,8 @@ vcol_props <- function(title = NULL,
     fieldFormat = if (!is.null(format)) unclass(format),
     editor = editor,
     vtablerFilter = filter,
+    icon = icon,
+    headerIcon = headerIcon,
     ...
   ))
 }
@@ -200,6 +206,8 @@ new_column <- function(field, props, sort = TRUE, default_props = list()) {
     x = list(field = field, title = field, sort = sort),
     val = default_props %||% list()
   )
+  # icons replace the default ones: do not merge them
+  col[intersect(c("icon", "headerIcon"), names(props))] <- NULL
   col <- modifyList(col, props %||% list())
   col$field <- field
   return(col)

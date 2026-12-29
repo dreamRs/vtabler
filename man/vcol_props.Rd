@@ -13,6 +13,8 @@ vcol_props(
   format = NULL,
   editor = NULL,
   filter = NULL,
+  icon = NULL,
+  headerIcon = NULL,
   ...
 )
 }
@@ -35,6 +37,9 @@ If a percentage is specified, the current column width will be adjusted accordin
 
 \item{filter}{Filter displayed in the header of the column, see \link{column-filters}.
 Use \code{FALSE} to disable the filter of a column when \code{vtable(column_filters = TRUE)}.}
+
+\item{icon, headerIcon}{Icon(s) displayed in cells or in the header of the column: an icon or a (named) list of icons,
+see \code{\link[=icon_svg]{icon_svg()}}.}
 
 \item{...}{Additional parameters, see \href{https://visactor.io/vtable/option/ListTable#columns-text}{online documentation}.}
 }

@@ -10,6 +10,8 @@
 #'    if `selection` is used in [vtable()] (`NULL` when no row is selected).
 #'  * `input$table_click`: a list with the clicked row (`row`, index in the original data),
 #'    variable (`field`) and `value`. Only clicks on body cells are reported.
+#'  * `input$table_icon_click`: a list with the `name` of the clicked icon, its `row` and variable (`field`),
+#'    for clickable icons, see [icon_svg()] and [vcol_actions()].
 #'  * `input$table_edit`: edits made in the table, a list with `row` (index of rows in the original data),
 #'    `field`, `value` (new values) and `old` (previous values). Several cells can be sent at once
 #'    (paste, fill handle). Clicks on checkboxes of a [vcol_checkbox()] column are sent as edits too.

@@ -37,6 +37,8 @@ A table with output ID \code{table} sends the following inputs to the server:
 if \code{selection} is used in \code{\link[=vtable]{vtable()}} (\code{NULL} when no row is selected).
 \item \code{input$table_click}: a list with the clicked row (\code{row}, index in the original data),
 variable (\code{field}) and \code{value}. Only clicks on body cells are reported.
+\item \code{input$table_icon_click}: a list with the \code{name} of the clicked icon, its \code{row} and variable (\code{field}),
+for clickable icons, see \code{\link[=icon_svg]{icon_svg()}} and \code{\link[=vcol_actions]{vcol_actions()}}.
 \item \code{input$table_edit}: edits made in the table, a list with \code{row} (index of rows in the original data),
 \code{field}, \code{value} (new values) and \code{old} (previous values). Several cells can be sent at once
 (paste, fill handle). Clicks on checkboxes of a \code{\link[=vcol_checkbox]{vcol_checkbox()}} column are sent as edits too.

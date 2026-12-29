@@ -32,6 +32,11 @@ edit_columns <- vcolumns(
   note = vcol_props(editor = editor_textarea())
 )
 
+square_svg <- function(color) {
+  sprintf('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10" fill="%s"/></svg>', color)
+}
+square <- function(color) paste0("data:image/svg+xml;utf8,", URLencode(square_svg(color), reserved = TRUE))
+
 cases <- list(
 
   proxy = list(
@@ -166,6 +171,40 @@ cases <- list(
         )
       )
     }
+  ),
+
+  icons = list(
+    data = data.frame(
+      id = 1:4,
+      group = c("a", "b", "a", "b"),
+      user = c("Ann", "Bob", "Carl", "Dan"),
+      avatar = c(square("red"), NA, square("green"), square("blue"))
+    ),
+    table = function(data) {
+      grouped <- isTRUE(getDefaultReactiveDomain()$input$rerender > 0)
+      vtable(
+        data[c("id", "group", "user", "avatar")],
+        groupBy = if (grouped) "group",
+        editable = TRUE,
+        column_filters = TRUE,
+        export_excel = FALSE,
+        columns = vcolumns(
+          id = vcol_props(headerIcon = icon_text("?", name = "help", tooltip = "Identifier", clickable = TRUE)),
+          user = vcol_props(icon = icon_image("avatar", shape = "circle", name = "avatar"), width = 200),
+          actions = vcol_actions(
+            edit = icon_text("Edit", color = "blue"),
+            group = icon_text("user"),
+            delete = icon_svg(square_svg("red"), tooltip = "Delete this row")
+          ),
+          avatar = vcol_props(width = 100)
+        )
+      )
+    },
+    actions = list(
+      sort = function(p) vtable_sort(p, "id", "desc"),
+      delete_rows = function(p) vtable_delete_rows(p, 1),
+      csv = function(p) vtable_export(p, "csv", filename = "icons")
+    )
   ),
 
   cells = list(

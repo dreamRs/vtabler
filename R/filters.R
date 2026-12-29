@@ -125,7 +125,7 @@ process_filters <- function(cols, data, column_filters = FALSE) {
     col$vtablerFilter <- NULL
     if (identical(col$field, selection_field) || isFALSE(spec))
       return(col)
-    if (is.null(spec) && isTRUE(column_filters) && !isTRUE(col$cellType %in% not_filterable_types))
+    if (is.null(spec) && isTRUE(column_filters) && col$field %in% names(data) && !isTRUE(col$cellType %in% not_filterable_types))
       spec <- default_filter(data[[col$field]])
     if (inherits(spec, "vtabler_filter")) {
       x <- data[[col$field]]

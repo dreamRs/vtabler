@@ -6,6 +6,7 @@ import { createContext } from "./context";
 import { attachEditing, listenHistoryKeys } from "./editing";
 import { prepareEditors } from "./editors";
 import { resetHistory } from "./history";
+import { attachIcons, prepareIcons } from "./icons";
 import { attachKeyboard, prepareKeyboard } from "./keyboard";
 import { attachMenu, prepareMenu } from "./menu";
 import { getSortState, proxyMethods } from "./proxy";
@@ -86,6 +87,7 @@ HTMLWidgets.widget({
         prepareMenu(ctx, x, options);
         prepareKeyboard(ctx, x, options);
         prepareSelection(ctx, x, options);
+        prepareIcons(ctx, options);
         prepareColumnFilters(ctx, x, options);
 
         // copy of values only needed to report previous values of edited cells
@@ -105,6 +107,7 @@ HTMLWidgets.widget({
         attachSelection(ctx);
         attachEditing(ctx);
         attachClick(ctx);
+        attachIcons(ctx);
         attachMenu(ctx, x);
         attachColumnFilters(ctx);
         attachSort(ctx);
