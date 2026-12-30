@@ -401,6 +401,59 @@ vtable(
 ```
 
 
+## Icons
+
+Icons can be added next to the content of cells or headers, with the arguments `icon` and `headerIcon` of `vcol_props()` and other columns types. An icon is an SVG (`icon_svg()`), an image (`icon_image()`) or a text (`icon_text()`). `icon_image()` accepts the name of a variable containing URLs, to have an image by row, and `icon_svg()` accepts icons from {bsicons} or {fontawesome}.
+
+`vcol_actions()` creates a column of clickable icons, which does not have to be in the data:
+
+```{r icons}
+avatar <- function(letter, color) {
+  svg <- sprintf(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28"><rect width="28" height="28" fill="%s"/><text x="14" y="19" font-size="14" font-family="Arial" text-anchor="middle" fill="white">%s</text></svg>',
+    color, letter
+  )
+  paste0("data:image/svg+xml;utf8,", utils::URLencode(svg, reserved = TRUE))
+}
+trash <- '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+  <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>
+</svg>'
+
+team <- data.frame(
+  name = c("Ann", "Bob", "Carl"),
+  score = c(82, 67, 91),
+  photo = avatar(c("A", "B", "C"), c("#5470c6", "#91cc75", "#ee6666"))
+)
+
+vtable(
+  team,
+  columns = vcolumns(
+    name = vcol_props(title = "Name", icon = icon_image("photo", shape = "circle"), width = 160),
+    score = vcol_props(title = "Score", headerIcon = icon_text("?", tooltip = "Out of 100"), width = 140),
+    actions = vcol_actions(
+      title = "Actions",
+      edit = icon_text("Edit"),
+      delete = icon_svg(trash, color = "#e03131", tooltip = "Delete")
+    ),
+    .include_all_columns = FALSE
+  )
+)
+```
+
+In Shiny, clicks are available in `input$<outputId>_icon_click`, with the row in the original data (even if the table is sorted or filtered), the variable and the name of the icon:
+
+```{r icons-shiny, eval=FALSE}
+observeEvent(input$table_icon_click, {
+  click <- input$table_icon_click
+  if (click$name == "delete") {
+    vtable_delete_rows(vtableProxy("table"), click$row)
+  }
+})
+```
+
+Other icons are clickable with `clickable = TRUE`.
+
+
 ## Grouped headers
 
 Group several columns under a common header with `.groups`:

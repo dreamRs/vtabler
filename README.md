@@ -17,9 +17,9 @@ MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://opensource.org/
 VTable draws tables on a canvas and only renders visible cells, so
 tables with hundreds of thousands of rows stay fluid. {vtabler} brings
 it to R Markdown, Quarto and Shiny: formatting, cell types (progress
-bars, sparklines, images, links, checkboxes), grouped headers, themes,
-column filters, selection and editing, with a Shiny proxy to update
-tables from the server.
+bars, sparklines, images, links, checkboxes), icons, grouped headers,
+themes, column filters, selection and editing, with a Shiny proxy to
+update tables from the server.
 
 ## Installation
 
@@ -67,6 +67,9 @@ of a column</figcaption>
   and `format_*()` functions; grouped headers; conditional styles.
 - **Cell types**: `vcol_progressbar()`, `vcol_sparkline()`,
   `vcol_image()`, `vcol_link()` and `vcol_checkbox()`.
+- **Icons**: icons, avatars and texts in cells and headers
+  (`icon_svg()`, `icon_image()`, `icon_text()`), and columns of action
+  buttons with `vcol_actions()`.
 - **Themes**: VTable’s built-in themes, or your own with
   `vtable_theme()`, including a `"bootstrap"` theme that follows {bslib}
   themes and dark mode.

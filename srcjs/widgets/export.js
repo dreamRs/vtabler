@@ -49,7 +49,7 @@ function tableData(table, x, formatted) {
       groups.push(null);
     }
   });
-  const keep = columns.map((col) => col.field !== x.selectionField);
+  const keep = columns.map((col) => col.field !== x.selectionField && !col.vtablerActions);
   const allFields = columns.map((col) => col.field);
   const cols = columns.filter((col, i) => keep[i]);
   const rows = [];

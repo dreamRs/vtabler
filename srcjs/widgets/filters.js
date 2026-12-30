@@ -229,6 +229,12 @@ export function filterSpecs(columns) {
   return specs;
 }
 
+// icons can be missing, a single one, an array or a function
+function addIcon(icons, icon) {
+  if (typeof icons === "function") return (args) => addIcon(icons(args), icon);
+  return (Array.isArray(icons) ? icons : icons ? [icons] : []).concat([icon]);
+}
+
 // Set icons in headers of filterable columns, returns true if something changed
 export function setHeaderIcons(columns, specs, states) {
   registerIcons();
@@ -236,10 +242,12 @@ export function setHeaderIcons(columns, specs, states) {
   flattenColumns(columns).forEach((col) => {
     if (!specs[col.field]) return;
     const icon = isActive(states[col.field]) ? ICON_ACTIVE : ICON;
-    if (col.headerIcon !== icon) {
-      col.headerIcon = icon;
-      changed = true;
-    }
+    if (col.vtablerFilterIcon === icon) return;
+    // keep icons set by the user
+    if (col.vtablerFilterIcon === undefined) col.vtablerHeaderIcon = col.headerIcon;
+    col.vtablerFilterIcon = icon;
+    col.headerIcon = addIcon(col.vtablerHeaderIcon, icon);
+    changed = true;
   });
   return changed;
 }

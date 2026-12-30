@@ -113,7 +113,7 @@ process_editors <- function(cols, data, editable = FALSE) {
     }
     if (identical(col$field, selection_field))
       return(col)
-    if (is.null(col$editor) && isTRUE(editable) && !isTRUE(col$cellType %in% not_editable_types)) {
+    if (is.null(col$editor) && isTRUE(editable) && col$field %in% names(data) && !isTRUE(col$cellType %in% not_editable_types)) {
       col$editor <- default_editor(data[[col$field]])
     }
     if (inherits(col$editor, "vtabler_editor")) {
