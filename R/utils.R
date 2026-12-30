@@ -7,6 +7,25 @@ list_ <- function(...) {
   dropNulls(list(...))
 }
 
+# Arguments used to have the JavaScript names of VTable (e.g. `frozenColCount`): in the arguments
+# passed to `...`, find those of the calling function, set their value and return the others.
+old_names <- function(args, fun = sys.function(sys.parent()), env = parent.frame()) {
+  if (is.null(names(args)))
+    return(args)
+  new <- gsub("([A-Z])", "_\\L\\1", names(args), perl = TRUE)
+  old <- new != names(args) & new %in% names(formals(fun))
+  if (any(old)) {
+    warning(
+      "Arguments have been renamed: use ",
+      paste0("`", new[old], "` instead of `", names(args)[old], "`", collapse = ", "), ".",
+      call. = FALSE
+    )
+    for (i in which(old))
+      assign(new[i], args[[i]], envir = env)
+  }
+  args[!old]
+}
+
 process_data <- function(data) {
   data <- as.data.frame(data)
   # Factors are sent as character, other types (numeric, logical, dates)

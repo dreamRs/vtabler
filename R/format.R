@@ -40,7 +40,7 @@
 #' vtable(
 #'   data,
 #'   columns = vcolumns(
-#'     date = vcol_props(format = format_date(dateStyle = "long", locale = "fr-FR")),
+#'     date = vcol_props(format = format_date(date_style = "long", locale = "fr-FR")),
 #'     share = vcol_props(format = format_percent(digits = 1)),
 #'     price = vcol_props(format = format_currency("EUR", locale = "fr-FR"))
 #'   )
@@ -83,22 +83,22 @@ format_currency <- function(currency,
   format_number(digits = digits, locale = locale, na = na, options = options)
 }
 
-#' @param dateStyle,timeStyle Style for date and time parts: `"full"`, `"long"`, `"medium"`
-#'  or `"short"`. Use `timeStyle = NULL` to display only the date (default).
-#' @param timeZone Time zone used to display date-times, e.g. `"Europe/Paris"`.
+#' @param date_style,time_style Style for date and time parts: `"full"`, `"long"`, `"medium"`
+#'  or `"short"`. Use `time_style = NULL` to display only the date (default).
+#' @param time_zone Time zone used to display date-times, e.g. `"Europe/Paris"`.
 #'  If `NULL`, dates (`Date`) are displayed in UTC (so that the day does not change)
 #'  and date-times (`POSIXct`) in the browser time zone.
 #'
 #' @export
 #' @rdname format-values
-format_date <- function(dateStyle = "medium",
-                        timeStyle = NULL,
+format_date <- function(date_style = "medium",
+                        time_style = NULL,
                         locale = NULL,
-                        timeZone = NULL,
+                        time_zone = NULL,
                         na = "",
                         options = list()) {
   opts <- c(
-    dropNulls(list(dateStyle = dateStyle, timeStyle = timeStyle, timeZone = timeZone)),
+    dropNulls(list(dateStyle = date_style, timeStyle = time_style, timeZone = time_zone)),
     options
   )
   # Intl.DateTimeFormat does not allow dateStyle/timeStyle with individual components
@@ -113,7 +113,7 @@ format_date <- function(dateStyle = "medium",
 # Format of date-times without `format`, as printed by R: "2024-01-31 23:30:00"
 # (it is the way date-times are written in the Swedish locale)
 format_datetime_default <- function(x) {
-  format_date(dateStyle = "short", timeStyle = "medium", locale = "sv-SE", timeZone = get_timezone(x))
+  format_date(date_style = "short", time_style = "medium", locale = "sv-SE", time_zone = get_timezone(x))
 }
 
 # Time zone of date-times, NULL if unknown (the browser time zone is used)

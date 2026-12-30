@@ -6,22 +6,22 @@
 \usage{
 vcol_image(
   title = NULL,
-  keepAspectRatio = TRUE,
-  imageAutoSizing = FALSE,
-  clickToPreview = TRUE,
+  keep_aspect_ratio = TRUE,
+  image_auto_sizing = FALSE,
+  click_to_preview = TRUE,
   ...
 )
 }
 \arguments{
 \item{title}{Header name.}
 
-\item{keepAspectRatio}{Keep the aspect ratio of images.}
+\item{keep_aspect_ratio}{Keep the aspect ratio of images.}
 
-\item{imageAutoSizing}{Adjust cell size to the size of images.}
+\item{image_auto_sizing}{Adjust cell size to the size of images.}
 
-\item{clickToPreview}{Display a larger version of the image when clicked.}
+\item{click_to_preview}{Display a larger version of the image when clicked.}
 
-\item{...}{Additional parameters, see \href{https://visactor.io/vtable/option/ListTable#columns-text}{online documentation}.}
+\item{...}{Additional parameters, with their JavaScript names, see \href{https://visactor.io/vtable/option/ListTable#columns-text}{online documentation}.}
 }
 \value{
 A named \code{list} that can be used in \code{\link[=vcolumns]{vcolumns()}}.
@@ -40,14 +40,15 @@ data <- data.frame(
 vtable(
   data,
   columns = vcolumns(logo = vcol_image(title = "Logo")),
-  defaultRowHeight = 80
+  default_row_height = 80
 )
 }
 \seealso{
-Other columns types:
-\code{\link[=vcol_checkbox]{vcol_checkbox()}},
-\code{\link[=vcol_link]{vcol_link()}},
-\code{\link[=vcol_progressbar]{vcol_progressbar()}},
-\code{\link[=vcol_sparkline]{vcol_sparkline()}}
+Other columns types: 
+\code{\link{vcol_actions}()},
+\code{\link{vcol_checkbox}()},
+\code{\link{vcol_link}()},
+\code{\link{vcol_progressbar}()},
+\code{\link{vcol_sparkline}()}
 }
 \concept{columns types}

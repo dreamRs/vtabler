@@ -75,15 +75,18 @@ vcolumns <- function(...,
 #' @param width Specifies the column width, which can be a specific value, 'auto', or a percentage like '20%'.
 #'  If 'auto' is specified, the column width will be automatically adjusted according to the length of the entire column text.
 #'  If a percentage is specified, the current column width will be adjusted according to the total table width.
-#' @param maxWidth Limit the maximum column width of this column.
-#' @param minWidth Limit the minimum column width of this column.
+#' @param max_width Limit the maximum column width of this column.
+#' @param min_width Limit the minimum column width of this column.
 #' @param format Format of values displayed, see [format_number()] and [format_date()].
 #' @param editor Make the column editable, see [editors].
 #' @param filter Filter displayed in the header of the column, see [column-filters].
 #'  Use `FALSE` to disable the filter of a column when `vtable(column_filters = TRUE)`.
-#' @param icon,headerIcon Icon(s) displayed in cells or in the header of the column: an icon or a (named) list of icons,
+#' @param icon,header_icon Icon(s) displayed in cells or in the header of the column: an icon or a (named) list of icons,
 #'  see [icon_svg()].
-#' @param ... Additional parameters, see [online documentation](https://visactor.io/vtable/option/ListTable#columns-text).
+#' @param style,header_style Style of cells and of the header: a `list` of properties with their JavaScript names
+#'  (`color`, `bgColor`, `fontWeight`, `textAlign`, ...), which can be functions written with [JS()],
+#'  see [online documentation](https://visactor.io/vtable/option/ListTable-columns-text#style).
+#' @param ... Additional parameters, with their JavaScript names, see [online documentation](https://visactor.io/vtable/option/ListTable#columns-text).
 #'
 #' @return A named list that can be used in [vcolumns()] to define columns properties.
 #' @export
@@ -101,33 +104,37 @@ vcolumns <- function(...,
 vcol_props <- function(title = NULL,
                        sort = NULL,
                        width = NULL,
-                       maxWidth = NULL,
-                       minWidth = NULL,
+                       max_width = NULL,
+                       min_width = NULL,
                        format = NULL,
                        editor = NULL,
                        filter = NULL,
                        icon = NULL,
-                       headerIcon = NULL,
+                       header_icon = NULL,
+                       style = NULL,
+                       header_style = NULL,
                        ...) {
+  args <- old_names(list2(...))
   if (!is.null(filter) && !isFALSE(filter))
     stopifnot("'filter' must be created with `filter_range()`, `filter_values()`, ... or be FALSE." = inherits(filter, "vtabler_filter"))
   if (!is.null(editor))
     stopifnot("'editor' must be created with `editor_input()`, `editor_list()`, ..." = inherits(editor, "vtabler_editor"))
   if (!is.null(format))
     stopifnot("'format' must be created with `format_number()`, `format_date()`, ..." = inherits(format, "vtabler_format"))
-  dropNulls(list2(
+  dropNulls(c(list(
     title = title,
     sort = sort,
     width = width,
-    maxWidth = maxWidth,
-    minWidth = minWidth,
+    maxWidth = max_width,
+    minWidth = min_width,
     fieldFormat = if (!is.null(format)) unclass(format),
     editor = editor,
     vtablerFilter = filter,
     icon = icon,
-    headerIcon = headerIcon,
-    ...
-  ))
+    headerIcon = header_icon,
+    style = style,
+    headerStyle = header_style
+  ), args))
 }
 
 
@@ -189,16 +196,16 @@ check_columns <- function(columns, data) {
   }
 }
 
-check_group_by <- function(groupBy, data) {
-  fields <- if (is.character(groupBy)) {
-    groupBy
-  } else if (is.list(groupBy)) {
+check_group_by <- function(group_by, data) {
+  fields <- if (is.character(group_by)) {
+    group_by
+  } else if (is.list(group_by)) {
     # e.g. list("var1", list(key = "var2", sort = "asc"))
-    unlist(lapply(groupBy, function(x) if (is.list(x)) x$key else if (is.character(x)) x))
+    unlist(lapply(group_by, function(x) if (is.list(x)) x$key else if (is.character(x)) x))
   }
   unknown <- setdiff(fields, names(data))
   if (length(unknown) > 0)
-    stop("'groupBy': variable(s) not found in data: ", paste(unknown, collapse = ", "), ".", call. = FALSE)
+    stop("'group_by': variable(s) not found in data: ", paste(unknown, collapse = ", "), ".", call. = FALSE)
 }
 
 new_column <- function(field, props, sort = TRUE, default_props = list()) {

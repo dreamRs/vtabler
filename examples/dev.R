@@ -4,9 +4,9 @@ pkgload::load_all()
 vtable(penguins)
 
 
-vtable(penguins, sortState = list(list(field = "bill_length_mm", order = "desc")))
+vtable(penguins, sort_state = list(list(field = "bill_length_mm", order = "desc")))
 
-vtable(penguins, widthMode = "autoWidth", theme = list(scrollStyle = list(visible = "always")))
+vtable(penguins, width_mode = "autoWidth", theme = list(scrollStyle = list(visible = "always")))
 
 vtable(
   penguins, 

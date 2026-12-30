@@ -11,7 +11,7 @@ vcol_checkbox(title = NULL, disable = FALSE, ...)
 
 \item{disable}{Disable checkboxes (values cannot be changed by clicking).}
 
-\item{...}{Additional parameters, see \href{https://visactor.io/vtable/option/ListTable#columns-text}{online documentation}.}
+\item{...}{Additional parameters, with their JavaScript names, see \href{https://visactor.io/vtable/option/ListTable#columns-text}{online documentation}.}
 }
 \value{
 A named \code{list} that can be used in \code{\link[=vcolumns]{vcolumns()}}.
@@ -30,10 +30,11 @@ vtable(
 )
 }
 \seealso{
-Other columns types:
-\code{\link[=vcol_image]{vcol_image()}},
-\code{\link[=vcol_link]{vcol_link()}},
-\code{\link[=vcol_progressbar]{vcol_progressbar()}},
-\code{\link[=vcol_sparkline]{vcol_sparkline()}}
+Other columns types: 
+\code{\link{vcol_actions}()},
+\code{\link{vcol_image}()},
+\code{\link{vcol_link}()},
+\code{\link{vcol_progressbar}()},
+\code{\link{vcol_sparkline}()}
 }
 \concept{columns types}

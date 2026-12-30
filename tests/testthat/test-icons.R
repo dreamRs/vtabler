@@ -20,7 +20,7 @@ test_that("icon_svg() prepares SVG code to be used as an image", {
 test_that("icons are added to columns", {
   df <- data.frame(a = 1:2, img = c("x.png", "y.png"))
   icon <- icon_svg(svg)
-  col <- get_col(vtable(df, columns = vcolumns(a = vcol_props(icon = icon, headerIcon = icon))))
+  col <- get_col(vtable(df, columns = vcolumns(a = vcol_props(icon = icon, header_icon = icon))))
   expect_length(col$icon, 1)
   expect_identical(col$icon[[1]]$name, "icon")
   expect_identical(col$icon[[1]]$positionType, "contentLeft")
@@ -63,7 +63,7 @@ test_that("icon_image() uses a variable or an URL", {
 test_that("vcol_actions()", {
   df <- data.frame(a = 1:2)
   w <- vtable(df, editable = TRUE, column_filters = TRUE, columns = vcolumns(
-    actions = vcol_actions(edit = icon_svg(svg), delete = icon_text("Delete"), title = "Do", headerStyle = list(color = "red"))
+    actions = vcol_actions(edit = icon_svg(svg), delete = icon_text("Delete"), title = "Do", header_style = list(color = "red"))
   ))
   col <- get_col(w, 2)
   expect_identical(vapply(col$icon, `[[`, "", "name"), c("edit", "delete"))

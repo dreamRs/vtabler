@@ -18,7 +18,7 @@ If \code{NULL} (default), values of the column are used as URLs.}
 \item{target}{Where to open the link, passed to \code{window.open()}, default \code{"_blank"}
 (a new tab).}
 
-\item{...}{Additional parameters, see \href{https://visactor.io/vtable/option/ListTable#columns-text}{online documentation}.}
+\item{...}{Additional parameters, with their JavaScript names, see \href{https://visactor.io/vtable/option/ListTable#columns-text}{online documentation}.}
 }
 \value{
 A named \code{list} that can be used in \code{\link[=vcolumns]{vcolumns()}}.
@@ -37,10 +37,11 @@ vtable(
 )
 }
 \seealso{
-Other columns types:
-\code{\link[=vcol_checkbox]{vcol_checkbox()}},
-\code{\link[=vcol_image]{vcol_image()}},
-\code{\link[=vcol_progressbar]{vcol_progressbar()}},
-\code{\link[=vcol_sparkline]{vcol_sparkline()}}
+Other columns types: 
+\code{\link{vcol_actions}()},
+\code{\link{vcol_checkbox}()},
+\code{\link{vcol_image}()},
+\code{\link{vcol_progressbar}()},
+\code{\link{vcol_sparkline}()}
 }
 \concept{columns types}

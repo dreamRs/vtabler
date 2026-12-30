@@ -10,6 +10,15 @@ VTable javascript chart library}
 This package allow you to use VTable.js (\url{https://visactor.io/vtable}),
 to create interactive charts.
 }
+\seealso{
+Useful links:
+\itemize{
+  \item \url{https://dreamrs.github.io/vtabler/}
+  \item \url{https://github.com/dreamRs/vtabler}
+  \item Report bugs at \url{https://github.com/dreamRs/vtabler/issues}
+}
+
+}
 \author{
 Victor Perrier (@dreamRs_fr)
 }

@@ -76,7 +76,7 @@ by row, or a single URL. No image is displayed for missing values.}
 An object that can be used in \code{\link[=vcol_props]{vcol_props()}} and \code{\link[=vcol_actions]{vcol_actions()}}.
 }
 \description{
-Icons to use in the \code{icon} (cells) and \code{headerIcon} (header) arguments of \code{\link[=vcol_props]{vcol_props()}} and other
+Icons to use in the \code{icon} (cells) and \code{header_icon} (header) arguments of \code{\link[=vcol_props]{vcol_props()}} and other
 columns types, or in \code{\link[=vcol_actions]{vcol_actions()}}.
 }
 \examples{
@@ -88,7 +88,7 @@ vtable(
   data.frame(name = c("A", "B"), value = 1:2),
   columns = vcolumns(
     name = vcol_props(icon = icon_svg(circle, color = "#5470c6", size = 12)),
-    value = vcol_props(headerIcon = icon_text("?", tooltip = "Number of items"))
+    value = vcol_props(header_icon = icon_text("?", tooltip = "Number of items"))
   )
 )
 

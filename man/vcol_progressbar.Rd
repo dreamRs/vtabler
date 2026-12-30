@@ -8,11 +8,11 @@ vcol_progressbar(
   title = NULL,
   min = 0,
   max = NULL,
-  barType = c("default", "negative", "negative_no_axis"),
-  barColor = NULL,
-  barBgColor = NULL,
-  barHeight = NULL,
-  showBar = TRUE,
+  bar_type = c("default", "negative", "negative_no_axis"),
+  bar_color = NULL,
+  bar_bg_color = NULL,
+  bar_height = NULL,
+  show_bar = TRUE,
   style = list(),
   ...
 )
@@ -23,20 +23,20 @@ vcol_progressbar(
 \item{min, max}{Minimum and maximum values of the bar. If \code{max} is \code{NULL} (default),
 the maximum of the column is used.}
 
-\item{barType}{Type of bar: \code{"default"}, \code{"negative"} (bars start from an axis at zero)
+\item{bar_type}{Type of bar: \code{"default"}, \code{"negative"} (bars start from an axis at zero)
 or \code{"negative_no_axis"}.}
 
-\item{barColor}{Color of the bar.}
+\item{bar_color}{Color of the bar.}
 
-\item{barBgColor}{Background color of the bar.}
+\item{bar_bg_color}{Background color of the bar.}
 
-\item{barHeight}{Height of the bar (in pixels or as a percentage of cell height, e.g. \code{"50\%"}).}
+\item{bar_height}{Height of the bar (in pixels or as a percentage of cell height, e.g. \code{"50\%"}).}
 
-\item{showBar}{Display the bar, if \code{FALSE} only the value is displayed.}
+\item{show_bar}{Display the bar, if \code{FALSE} only the value is displayed.}
 
 \item{style}{Other style properties, see \href{https://visactor.io/vtable/option/ListTable-columns-progressbar#style}{online documentation}.}
 
-\item{...}{Additional parameters, see \href{https://visactor.io/vtable/option/ListTable#columns-text}{online documentation}.}
+\item{...}{Additional parameters, with their JavaScript names, see \href{https://visactor.io/vtable/option/ListTable#columns-text}{online documentation}.}
 }
 \value{
 A named \code{list} that can be used in \code{\link[=vcolumns]{vcolumns()}}.
@@ -50,15 +50,16 @@ library(palmerpenguins)
 vtable(
   penguins,
   columns = vcolumns(
-    body_mass_g = vcol_progressbar(title = "Body mass", barColor = "#5470c6")
+    body_mass_g = vcol_progressbar(title = "Body mass", bar_color = "#5470c6")
   )
 )
 }
 \seealso{
-Other columns types:
-\code{\link[=vcol_checkbox]{vcol_checkbox()}},
-\code{\link[=vcol_image]{vcol_image()}},
-\code{\link[=vcol_link]{vcol_link()}},
-\code{\link[=vcol_sparkline]{vcol_sparkline()}}
+Other columns types: 
+\code{\link{vcol_actions}()},
+\code{\link{vcol_checkbox}()},
+\code{\link{vcol_image}()},
+\code{\link{vcol_link}()},
+\code{\link{vcol_sparkline}()}
 }
 \concept{columns types}

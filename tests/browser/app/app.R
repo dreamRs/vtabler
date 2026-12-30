@@ -113,7 +113,7 @@ cases <- list(
 
   edit_group = list(
     data = df,
-    table = function(data) vtable(data, groupBy = "group", editable = TRUE)
+    table = function(data) vtable(data, group_by = "group", editable = TRUE)
   ),
 
   filters = list(
@@ -184,12 +184,12 @@ cases <- list(
       grouped <- isTRUE(getDefaultReactiveDomain()$input$rerender > 0)
       vtable(
         data[c("id", "group", "user", "avatar")],
-        groupBy = if (grouped) "group",
+        group_by = if (grouped) "group",
         editable = TRUE,
         column_filters = TRUE,
         export_excel = FALSE,
         columns = vcolumns(
-          id = vcol_props(headerIcon = icon_text("?", name = "help", tooltip = "Identifier", clickable = TRUE)),
+          id = vcol_props(header_icon = icon_text("?", name = "help", tooltip = "Identifier", clickable = TRUE)),
           user = vcol_props(icon = icon_image("avatar", shape = "circle", name = "avatar"), width = 200),
           actions = vcol_actions(
             edit = icon_text("Edit", color = "blue"),

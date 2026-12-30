@@ -35,10 +35,10 @@ format_currency(
 )
 
 format_date(
-  dateStyle = "medium",
-  timeStyle = NULL,
+  date_style = "medium",
+  time_style = NULL,
   locale = NULL,
-  timeZone = NULL,
+  time_zone = NULL,
   na = "",
   options = list()
 )
@@ -58,10 +58,10 @@ e.g. \code{list(notation = "compact")} or \code{list(weekday = "long")}.}
 
 \item{currency}{Currency code, e.g. \code{"EUR"} or \code{"USD"} (for \code{format_currency()}).}
 
-\item{dateStyle, timeStyle}{Style for date and time parts: \code{"full"}, \code{"long"}, \code{"medium"}
-or \code{"short"}. Use \code{timeStyle = NULL} to display only the date (default).}
+\item{date_style, time_style}{Style for date and time parts: \code{"full"}, \code{"long"}, \code{"medium"}
+or \code{"short"}. Use \code{time_style = NULL} to display only the date (default).}
 
-\item{timeZone}{Time zone used to display date-times, e.g. \code{"Europe/Paris"}.
+\item{time_zone}{Time zone used to display date-times, e.g. \code{"Europe/Paris"}.
 If \code{NULL}, dates (\code{Date}) are displayed in UTC (so that the day does not change)
 and date-times (\code{POSIXct}) in the browser time zone.}
 }
@@ -94,7 +94,7 @@ data <- data.frame(
 vtable(
   data,
   columns = vcolumns(
-    date = vcol_props(format = format_date(dateStyle = "long", locale = "fr-FR")),
+    date = vcol_props(format = format_date(date_style = "long", locale = "fr-FR")),
     share = vcol_props(format = format_percent(digits = 1)),
     price = vcol_props(format = format_currency("EUR", locale = "fr-FR"))
   )
