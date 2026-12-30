@@ -6,12 +6,12 @@
 #' @inheritParams vcol_props
 #' @param min,max Minimum and maximum values of the bar. If `max` is `NULL` (default),
 #'  the maximum of the column is used.
-#' @param barType Type of bar: `"default"`, `"negative"` (bars start from an axis at zero)
+#' @param bar_type Type of bar: `"default"`, `"negative"` (bars start from an axis at zero)
 #'  or `"negative_no_axis"`.
-#' @param barColor Color of the bar.
-#' @param barBgColor Background color of the bar.
-#' @param barHeight Height of the bar (in pixels or as a percentage of cell height, e.g. `"50%"`).
-#' @param showBar Display the bar, if `FALSE` only the value is displayed.
+#' @param bar_color Color of the bar.
+#' @param bar_bg_color Background color of the bar.
+#' @param bar_height Height of the bar (in pixels or as a percentage of cell height, e.g. `"50%"`).
+#' @param show_bar Display the bar, if `FALSE` only the value is displayed.
 #' @param style Other style properties, see [online documentation](https://visactor.io/vtable/option/ListTable-columns-progressbar#style).
 #'
 #' @return A named `list` that can be used in [vcolumns()].
@@ -25,33 +25,34 @@
 #' vtable(
 #'   penguins,
 #'   columns = vcolumns(
-#'     body_mass_g = vcol_progressbar(title = "Body mass", barColor = "#5470c6")
+#'     body_mass_g = vcol_progressbar(title = "Body mass", bar_color = "#5470c6")
 #'   )
 #' )
 vcol_progressbar <- function(title = NULL,
                              min = 0,
                              max = NULL,
-                             barType = c("default", "negative", "negative_no_axis"),
-                             barColor = NULL,
-                             barBgColor = NULL,
-                             barHeight = NULL,
-                             showBar = TRUE,
+                             bar_type = c("default", "negative", "negative_no_axis"),
+                             bar_color = NULL,
+                             bar_bg_color = NULL,
+                             bar_height = NULL,
+                             show_bar = TRUE,
                              style = list(),
                              ...) {
-  barType <- match.arg(barType)
+  args <- old_names(list2(...))
+  bar_type <- match.arg(bar_type)
   style <- c(
     dropNulls(list(
-      barColor = barColor,
-      barBgColor = barBgColor,
-      barHeight = barHeight,
-      showBar = showBar
+      barColor = bar_color,
+      barBgColor = bar_bg_color,
+      barHeight = bar_height,
+      showBar = show_bar
     )),
     style
   )
   col_type_props(
-    list(cellType = "progressbar", min = min, max = max, barType = barType, style = style),
+    list(cellType = "progressbar", min = min, max = max, barType = bar_type, style = style),
     title = title,
-    ...
+    args
   )
 }
 
@@ -62,7 +63,7 @@ vcol_progressbar <- function(title = NULL,
 #'
 #' @inheritParams vcol_props
 #' @param color Color of the line.
-#' @param lineWidth Width of the line.
+#' @param line_width Width of the line.
 #' @param smooth Draw a smooth line.
 #' @param points Points to display: `"none"`, `"all"` or `"isolatedPoint"`
 #'  (points without neighbours, e.g. surrounded by `NA`).
@@ -89,12 +90,13 @@ vcol_progressbar <- function(title = NULL,
 #' )
 vcol_sparkline <- function(title = NULL,
                            color = NULL,
-                           lineWidth = 2,
+                           line_width = 2,
                            smooth = FALSE,
                            points = c("none", "all", "isolatedPoint"),
                            domain = NULL,
                            spec = list(),
                            ...) {
+  args <- old_names(list2(...))
   points <- match.arg(points)
   sparkline_spec <- list(
     type = "line",
@@ -102,14 +104,14 @@ vcol_sparkline <- function(title = NULL,
     yField = if (is.null(domain)) "y" else list(field = "y", domain = as.numeric(domain)),
     smooth = smooth,
     pointShowRule = points,
-    line = list(style = dropNulls(list(stroke = color, strokeWidth = lineWidth)))
+    line = list(style = dropNulls(list(stroke = color, strokeWidth = line_width)))
   )
   if (!is.null(color))
     sparkline_spec$point <- list(style = list(stroke = color, fill = color))
   col_type_props(
     list(cellType = "sparkline", sparklineSpec = modifyList(sparkline_spec, spec), sort = FALSE),
     title = title,
-    ...
+    args
   )
 }
 
@@ -145,6 +147,7 @@ vcol_link <- function(title = NULL,
                       template = NULL,
                       target = "_blank",
                       ...) {
+  args <- old_names(list2(...))
   col_type_props(
     list(
       cellType = "link",
@@ -154,7 +157,7 @@ vcol_link <- function(title = NULL,
       linkTarget = target
     ),
     title = title,
-    ...
+    args
   )
 }
 
@@ -164,9 +167,9 @@ vcol_link <- function(title = NULL,
 #' Display images from URLs (or data URIs) in the column.
 #'
 #' @inheritParams vcol_props
-#' @param keepAspectRatio Keep the aspect ratio of images.
-#' @param imageAutoSizing Adjust cell size to the size of images.
-#' @param clickToPreview Display a larger version of the image when clicked.
+#' @param keep_aspect_ratio Keep the aspect ratio of images.
+#' @param image_auto_sizing Adjust cell size to the size of images.
+#' @param click_to_preview Display a larger version of the image when clicked.
 #'
 #' @return A named `list` that can be used in [vcolumns()].
 #' @export
@@ -184,23 +187,24 @@ vcol_link <- function(title = NULL,
 #' vtable(
 #'   data,
 #'   columns = vcolumns(logo = vcol_image(title = "Logo")),
-#'   defaultRowHeight = 80
+#'   default_row_height = 80
 #' )
 vcol_image <- function(title = NULL,
-                       keepAspectRatio = TRUE,
-                       imageAutoSizing = FALSE,
-                       clickToPreview = TRUE,
+                       keep_aspect_ratio = TRUE,
+                       image_auto_sizing = FALSE,
+                       click_to_preview = TRUE,
                        ...) {
+  args <- old_names(list2(...))
   col_type_props(
     list(
       cellType = "image",
-      keepAspectRatio = keepAspectRatio,
-      imageAutoSizing = imageAutoSizing,
-      clickToPreview = clickToPreview,
+      keepAspectRatio = keep_aspect_ratio,
+      imageAutoSizing = image_auto_sizing,
+      clickToPreview = click_to_preview,
       sort = FALSE
     ),
     title = title,
-    ...
+    args
   )
 }
 
@@ -227,10 +231,11 @@ vcol_image <- function(title = NULL,
 #'   columns = vcolumns(done = vcol_checkbox(title = "Done", disable = TRUE))
 #' )
 vcol_checkbox <- function(title = NULL, disable = FALSE, ...) {
+  args <- old_names(list2(...))
   col_type_props(
     list(cellType = "checkbox", disable = disable),
     title = title,
-    ...
+    args
   )
 }
 
@@ -238,9 +243,9 @@ vcol_checkbox <- function(title = NULL, disable = FALSE, ...) {
 
 # Combine properties specific to a cell type with generic ones,
 # without passing them through vcol_props() arguments (avoid partial matching,
-# e.g. `min` with `minWidth`). Properties given in `...` take precedence.
-col_type_props <- function(type_props, ...) {
-  modifyList(dropNulls(type_props), vcol_props(...))
+# e.g. `min` with `min_width`). Properties given in `args` take precedence.
+col_type_props <- function(type_props, title, args) {
+  modifyList(dropNulls(type_props), do.call(vcol_props, c(list(title = title), args)))
 }
 
 # Resolve properties depending on data

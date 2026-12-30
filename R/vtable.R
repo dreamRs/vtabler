@@ -9,38 +9,38 @@
 #'  own time zone, use [format_date()] to change it.
 #' @param columns Default columns configuration list, see [vcolumns()] or examples.
 #' @param sort Enable columns sorting.
-#' @param groupBy Enable the group display function to display the hierarchical structure of the group fields in the data.
+#' @param group_by Enable the group display function to display the hierarchical structure of the group fields in the data.
 #'  The value is the group field name, which can be configured as one field or an array of multiple fields.
 #' @param selection Selection mode for rows: `"checkbox"` (multiple) or `"radio"` (single).
 #'  In shiny application, retrieve selection through `input$<outputId>_selection`:
 #'  the indices of selected rows in `data` (not affected by sorting or grouping).
-#' @param showHeader Whether to display the table header.
+#' @param show_header Whether to display the table header.
 #' @param transpose Whether to transpose, default is false.
-#' @param frozenColCount The number of frozen columns.
-#' @param frozenRowCount The number of frozen columns(including the header).
-#' @param rightFrozenColCount Freeze Columns Right.
-#' @param widthMode Table column width calculation mode, can be 'standard' (standard mode),
+#' @param frozen_col_count The number of frozen columns.
+#' @param frozen_row_count The number of frozen columns(including the header).
+#' @param right_frozen_col_count Freeze Columns Right.
+#' @param width_mode Table column width calculation mode, can be 'standard' (standard mode),
 #'  'adaptive' (container width adaptive mode) or 'autoWidth' (automatic width mode), default is 'standard'.
 #'   * 'standard': Use the width specified by the width property as the column width.
 #'   * 'adaptive': Use the width of the table container to allocate column width.
 #'   * 'autoWidth': Calculate column width automatically based on the width of the column header and body cells content, ignoring the width property settings.
-#' @param heightMode The calculation mode of table row height, which can be 'standard' (standard mode),
+#' @param height_mode The calculation mode of table row height, which can be 'standard' (standard mode),
 #'  'adaptive' (adaptive container height mode) or 'autoHeight' (automatic row height mode), the default is 'standard'.
-#'   * 'standard': use defaultRowHeight and defaultHeaderRowHeight as row height.
+#'   * 'standard': use `default_row_height` and `defaultHeaderRowHeight` as row height.
 #'   * 'adaptive': Use the height of the container to assign the height of each row.
 #'   * 'autoHeight': Automatically calculate line height based on content, based on fontSize and lineHeight(font height)，include padding.
-#'    The related collocation setting item autoWrapText automatically wraps the line, and the line height can be calculated according to the content of
+#'    The related collocation setting item auto_wrap_text automatically wraps the line, and the line height can be calculated according to the content of
 #'    the multi-line text after the line wrap.
-#' @param autoWrapText Whether to automatically wrap text.
-#' @param autoFillWidth The configuration item autoFillWidth is used to control whether to automatically fill the container width.
-#'  Different from the effect of adaptive adaptive container of width mode widthMode, autoFillWidth controls that only when the number of columns is small,
+#' @param auto_wrap_text Whether to automatically wrap text.
+#' @param auto_fill_width The configuration item auto_fill_width is used to control whether to automatically fill the container width.
+#'  Different from the effect of adaptive adaptive container of width mode width_mode, auto_fill_width controls that only when the number of columns is small,
 #'  the table can automatically fill the width of the container, but when the number of columns exceeds the container, according to the actual situation
 #'  A scroll bar can appear to set the column width.
-#' @param autoFillHeight The configuration item autoFillHeight is used to control whether to automatically fill the container height.
-#'  Different from the effect of adaptive adaptive container of height mode heightMode, autoFillHeight controls that only when the number of rows is small,
+#' @param auto_fill_height The configuration item auto_fill_height is used to control whether to automatically fill the container height.
+#'  Different from the effect of adaptive adaptive container of height mode height_mode, auto_fill_height controls that only when the number of rows is small,
 #'  the table can automatically fill the height of the container, but when the number of rows exceeds the container, according to the actual situation
 #'  A scroll bar can appear to set the row height.
-#' @param enableTreeStickCell Enable the group title sticking function.
+#' @param enable_tree_stick_cell Enable the group title sticking function.
 #' @param theme Table theme: the name of a built-in theme (`"default"`, `"arco"`, `"bright"`, `"dark"`, `"simplify"`),
 #'  `"bootstrap"` to use colors of the page, a theme created with [vtable_theme()],
 #'  or a `list` of theme properties, see [online documentation](https://visactor.io/vtable/option/ListTable#theme).
@@ -71,7 +71,10 @@
 #'  (cleared values are sent as missing values in `input$<outputId>_edit`).
 #'  `Shift+Enter` and `Shift+Tab` move backwards, and `Shift+Enter` adds a new line in text areas ([editor_textarea()]).
 #'  Arrow keys validate the value only when editing was started by typing (otherwise they move the cursor).
-#' @param ... Additional options passed to VTable `ListTable`, see
+#' @param sort_state Initial sort: a `list` with the variable (`field`) and the order (`"asc"` or `"desc"`),
+#'  e.g. `list(field = "mpg", order = "desc")`, or a `list` of such lists to sort by several variables.
+#' @param default_row_height Height of rows in pixels, by default 40.
+#' @param ... Additional options passed to VTable `ListTable`, with their JavaScript names, see
 #'  [https://www.visactor.io/vtable/option/ListTable](https://www.visactor.io/vtable/option/ListTable)
 #'  (e.g. `maintainedColumnCount` for wide tables, see the article
 #'  [Large data](https://dreamrs.github.io/vtabler/articles/large-data.html)).
@@ -92,19 +95,19 @@
 vtable <- function(data,
                    columns = vcolumns(),
                    sort = TRUE,
-                   groupBy = NULL,
+                   group_by = NULL,
                    selection = NULL,
-                   showHeader = TRUE,
+                   show_header = TRUE,
                    transpose = FALSE,
-                   frozenColCount = 0,
-                   frozenRowCount = 0,
-                   rightFrozenColCount = 0,
-                   widthMode = c("standard", "adaptive", "autoWidth"),
-                   heightMode = c("standard", "adaptive", "autoHeight"),
-                   autoWrapText = FALSE,
-                   autoFillWidth = TRUE,
-                   autoFillHeight = FALSE,
-                   enableTreeStickCell = FALSE,
+                   frozen_col_count = 0,
+                   frozen_row_count = 0,
+                   right_frozen_col_count = 0,
+                   width_mode = c("standard", "adaptive", "autoWidth"),
+                   height_mode = c("standard", "adaptive", "autoHeight"),
+                   auto_wrap_text = FALSE,
+                   auto_fill_width = TRUE,
+                   auto_fill_height = FALSE,
+                   enable_tree_stick_cell = FALSE,
                    theme = getOption("vtabler.theme"),
                    editable = FALSE,
                    edit_trigger = "doubleclick",
@@ -116,13 +119,16 @@ vtable <- function(data,
                    column_filters = FALSE,
                    filter_labels = NULL,
                    excel_keyboard = FALSE,
+                   sort_state = NULL,
+                   default_row_height = NULL,
                    ...,
                    width = NULL,
                    height = NULL,
                    elementId = NULL) {
+  args <- old_names(list(...))
   data_orig <- as.data.frame(data)
   data <- process_data(data)
-  check_group_by(groupBy, data)
+  check_group_by(group_by, data)
   cols <- process_columns(data, columns, sort = sort, selection = selection)
   cols <- process_editors(cols, data_orig, editable = editable)
   cols <- process_filters(cols, data_orig, column_filters = column_filters)
@@ -134,26 +140,25 @@ vtable <- function(data,
   excel_keyboard <- editing && isTRUE(excel_keyboard)
   if (excel_keyboard)
     edit_trigger <- union(edit_trigger, "keydown")
-  args <- list(...)
   if (!is.null(context_menu))
     stopifnot("'context_menu' must be created with `vtable_context_menu()`." = inherits(context_menu, "vtabler_context_menu"))
   export_excel <- isTRUE(export_excel) || menu_has(context_menu, "export_excel")
   x <- list(
-    specs = list_(
+    specs = dropNulls(c(list(
       records = add_rowid(data),
       columns = cols,
-      groupBy = groupBy,
-      showHeader = showHeader,
+      groupBy = group_by,
+      showHeader = show_header,
       transpose = transpose,
-      frozenColCount = frozenColCount,
-      frozenRowCount = frozenRowCount,
-      rightFrozenColCount = rightFrozenColCount,
-      widthMode = match.arg(widthMode),
-      heightMode = match.arg(heightMode),
-      autoWrapText = autoWrapText,
-      autoFillWidth = autoFillWidth,
-      autoFillHeight = autoFillHeight,
-      enableTreeStickCell = enableTreeStickCell,
+      frozenColCount = frozen_col_count,
+      frozenRowCount = frozen_row_count,
+      rightFrozenColCount = right_frozen_col_count,
+      widthMode = match.arg(width_mode),
+      heightMode = match.arg(height_mode),
+      autoWrapText = auto_wrap_text,
+      autoFillWidth = auto_fill_width,
+      autoFillHeight = auto_fill_height,
+      enableTreeStickCell = enable_tree_stick_cell,
       theme = process_theme(theme),
       editCellTrigger = if (editing) edit_trigger,
       keyboardOptions = if (editing && is.null(args$keyboardOptions)) {
@@ -167,8 +172,9 @@ vtable <- function(data,
       excelOptions = if (editing && isTRUE(fill_handle) && is.null(args$excelOptions)) {
         list(fillHandle = TRUE)
       },
-      ...
-    ),
+      sortState = sort_state,
+      defaultRowHeight = default_row_height
+    ), args)),
     selectionField = if (!is.null(selection)) selection_field,
     rowidField = rowid_field,
     fieldTypes = get_field_types(data_orig),

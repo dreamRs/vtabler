@@ -41,7 +41,7 @@ vtable(
 ## Table options
 
 # Adjust columns width
-vtable(penguins, widthMode = "autoWidth")
+vtable(penguins, width_mode = "autoWidth")
 
 # Group by a column
-vtable(penguins, groupBy = "species")
+vtable(penguins, group_by = "species")

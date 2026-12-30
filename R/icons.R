@@ -1,7 +1,7 @@
 
 #' Icons in cells and headers
 #'
-#' Icons to use in the `icon` (cells) and `headerIcon` (header) arguments of [vcol_props()] and other
+#' Icons to use in the `icon` (cells) and `header_icon` (header) arguments of [vcol_props()] and other
 #' columns types, or in [vcol_actions()].
 #'
 #' @param svg SVG code of the icon: a string, or an icon created with e.g. `bsicons::bs_icon()` or
@@ -39,7 +39,7 @@
 #'   data.frame(name = c("A", "B"), value = 1:2),
 #'   columns = vcolumns(
 #'     name = vcol_props(icon = icon_svg(circle, color = "#5470c6", size = 12)),
-#'     value = vcol_props(headerIcon = icon_text("?", tooltip = "Number of items"))
+#'     value = vcol_props(header_icon = icon_text("?", tooltip = "Number of items"))
 #'   )
 #' )
 #'

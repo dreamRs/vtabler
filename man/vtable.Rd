@@ -8,19 +8,19 @@ vtable(
   data,
   columns = vcolumns(),
   sort = TRUE,
-  groupBy = NULL,
+  group_by = NULL,
   selection = NULL,
-  showHeader = TRUE,
+  show_header = TRUE,
   transpose = FALSE,
-  frozenColCount = 0,
-  frozenRowCount = 0,
-  rightFrozenColCount = 0,
-  widthMode = c("standard", "adaptive", "autoWidth"),
-  heightMode = c("standard", "adaptive", "autoHeight"),
-  autoWrapText = FALSE,
-  autoFillWidth = TRUE,
-  autoFillHeight = FALSE,
-  enableTreeStickCell = FALSE,
+  frozen_col_count = 0,
+  frozen_row_count = 0,
+  right_frozen_col_count = 0,
+  width_mode = c("standard", "adaptive", "autoWidth"),
+  height_mode = c("standard", "adaptive", "autoHeight"),
+  auto_wrap_text = FALSE,
+  auto_fill_width = TRUE,
+  auto_fill_height = FALSE,
+  enable_tree_stick_cell = FALSE,
   theme = getOption("vtabler.theme"),
   editable = FALSE,
   edit_trigger = "doubleclick",
@@ -32,6 +32,8 @@ vtable(
   column_filters = FALSE,
   filter_labels = NULL,
   excel_keyboard = FALSE,
+  sort_state = NULL,
+  default_row_height = NULL,
   ...,
   width = NULL,
   height = NULL,
@@ -47,24 +49,24 @@ own time zone, use \code{\link[=format_date]{format_date()}} to change it.}
 
 \item{sort}{Enable columns sorting.}
 
-\item{groupBy}{Enable the group display function to display the hierarchical structure of the group fields in the data.
+\item{group_by}{Enable the group display function to display the hierarchical structure of the group fields in the data.
 The value is the group field name, which can be configured as one field or an array of multiple fields.}
 
 \item{selection}{Selection mode for rows: \code{"checkbox"} (multiple) or \code{"radio"} (single).
 In shiny application, retrieve selection through \verb{input$<outputId>_selection}:
 the indices of selected rows in \code{data} (not affected by sorting or grouping).}
 
-\item{showHeader}{Whether to display the table header.}
+\item{show_header}{Whether to display the table header.}
 
 \item{transpose}{Whether to transpose, default is false.}
 
-\item{frozenColCount}{The number of frozen columns.}
+\item{frozen_col_count}{The number of frozen columns.}
 
-\item{frozenRowCount}{The number of frozen columns(including the header).}
+\item{frozen_row_count}{The number of frozen columns(including the header).}
 
-\item{rightFrozenColCount}{Freeze Columns Right.}
+\item{right_frozen_col_count}{Freeze Columns Right.}
 
-\item{widthMode}{Table column width calculation mode, can be 'standard' (standard mode),
+\item{width_mode}{Table column width calculation mode, can be 'standard' (standard mode),
 'adaptive' (container width adaptive mode) or 'autoWidth' (automatic width mode), default is 'standard'.
 \itemize{
 \item 'standard': Use the width specified by the width property as the column width.
@@ -72,29 +74,29 @@ the indices of selected rows in \code{data} (not affected by sorting or grouping
 \item 'autoWidth': Calculate column width automatically based on the width of the column header and body cells content, ignoring the width property settings.
 }}
 
-\item{heightMode}{The calculation mode of table row height, which can be 'standard' (standard mode),
+\item{height_mode}{The calculation mode of table row height, which can be 'standard' (standard mode),
 'adaptive' (adaptive container height mode) or 'autoHeight' (automatic row height mode), the default is 'standard'.
 \itemize{
-\item 'standard': use defaultRowHeight and defaultHeaderRowHeight as row height.
+\item 'standard': use \code{default_row_height} and \code{defaultHeaderRowHeight} as row height.
 \item 'adaptive': Use the height of the container to assign the height of each row.
 \item 'autoHeight': Automatically calculate line height based on content, based on fontSize and lineHeight(font height)，include padding.
-The related collocation setting item autoWrapText automatically wraps the line, and the line height can be calculated according to the content of
+The related collocation setting item auto_wrap_text automatically wraps the line, and the line height can be calculated according to the content of
 the multi-line text after the line wrap.
 }}
 
-\item{autoWrapText}{Whether to automatically wrap text.}
+\item{auto_wrap_text}{Whether to automatically wrap text.}
 
-\item{autoFillWidth}{The configuration item autoFillWidth is used to control whether to automatically fill the container width.
-Different from the effect of adaptive adaptive container of width mode widthMode, autoFillWidth controls that only when the number of columns is small,
+\item{auto_fill_width}{The configuration item auto_fill_width is used to control whether to automatically fill the container width.
+Different from the effect of adaptive adaptive container of width mode width_mode, auto_fill_width controls that only when the number of columns is small,
 the table can automatically fill the width of the container, but when the number of columns exceeds the container, according to the actual situation
 A scroll bar can appear to set the column width.}
 
-\item{autoFillHeight}{The configuration item autoFillHeight is used to control whether to automatically fill the container height.
-Different from the effect of adaptive adaptive container of height mode heightMode, autoFillHeight controls that only when the number of rows is small,
+\item{auto_fill_height}{The configuration item auto_fill_height is used to control whether to automatically fill the container height.
+Different from the effect of adaptive adaptive container of height mode height_mode, auto_fill_height controls that only when the number of rows is small,
 the table can automatically fill the height of the container, but when the number of rows exceeds the container, according to the actual situation
 A scroll bar can appear to set the row height.}
 
-\item{enableTreeStickCell}{Enable the group title sticking function.}
+\item{enable_tree_stick_cell}{Enable the group title sticking function.}
 
 \item{theme}{Table theme: the name of a built-in theme (\code{"default"}, \code{"arco"}, \code{"bright"}, \code{"dark"}, \code{"simplify"}),
 \code{"bootstrap"} to use colors of the page, a theme created with \code{\link[=vtable_theme]{vtable_theme()}},
@@ -137,7 +139,12 @@ validate the value and move to the next cell, and \code{Delete} or \code{Backspa
 \code{Shift+Enter} and \code{Shift+Tab} move backwards, and \code{Shift+Enter} adds a new line in text areas (\code{\link[=editor_textarea]{editor_textarea()}}).
 Arrow keys validate the value only when editing was started by typing (otherwise they move the cursor).}
 
-\item{...}{Additional options passed to VTable \code{ListTable}, see
+\item{sort_state}{Initial sort: a \code{list} with the variable (\code{field}) and the order (\code{"asc"} or \code{"desc"}),
+e.g. \code{list(field = "mpg", order = "desc")}, or a \code{list} of such lists to sort by several variables.}
+
+\item{default_row_height}{Height of rows in pixels, by default 40.}
+
+\item{...}{Additional options passed to VTable \code{ListTable}, with their JavaScript names, see
 \url{https://www.visactor.io/vtable/option/ListTable}
 (e.g. \code{maintainedColumnCount} for wide tables, see the article
 \href{https://dreamrs.github.io/vtabler/articles/large-data.html}{Large data}).}
@@ -208,8 +215,8 @@ vtable(
 ## Table options
 
 # Adjust columns width
-vtable(penguins, widthMode = "autoWidth")
+vtable(penguins, width_mode = "autoWidth")
 
 # Group by a column
-vtable(penguins, groupBy = "species")
+vtable(penguins, group_by = "species")
 }

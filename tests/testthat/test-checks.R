@@ -6,12 +6,12 @@ test_that("unknown variables in vcolumns() give a warning", {
   expect_no_warning(vtable(df, columns = vcolumns(action = vcol_props(cellType = "button", text = "Go"))))
 })
 
-test_that("unknown variables in groupBy give an error", {
+test_that("unknown variables in group_by give an error", {
   df <- data.frame(a = 1:2, b = c("x", "y"))
-  expect_error(vtable(df, groupBy = "nope"), "nope")
-  expect_error(vtable(df, groupBy = list("b", list(key = "nope"))), "nope")
-  expect_no_error(vtable(df, groupBy = "b"))
-  expect_no_error(vtable(df, groupBy = list("b", list(key = "a", sort = "asc"))))
+  expect_error(vtable(df, group_by = "nope"), "nope")
+  expect_error(vtable(df, group_by = list("b", list(key = "nope"))), "nope")
+  expect_no_error(vtable(df, group_by = "b"))
+  expect_no_error(vtable(df, group_by = list("b", list(key = "a", sort = "asc"))))
 })
 
 test_that("date-times are displayed in their time zone by default", {
@@ -59,4 +59,41 @@ test_that("undo is available with checkbox columns only", {
   expect_true(vtable(df, columns = vcolumns(ok = vcol_checkbox()))$x$undo)
   expect_false(vtable(df, columns = vcolumns(ok = vcol_checkbox()), undo = FALSE)$x$undo)
   expect_false(vtable(df, selection = "checkbox")$x$undo)
+})
+
+
+test_that("arguments are sent with the names of VTable", {
+  df <- data.frame(a = 1:2, b = c("x", "y"))
+  specs <- vtable(
+    df, group_by = "b", show_header = FALSE, frozen_col_count = 1, right_frozen_col_count = 1,
+    width_mode = "adaptive", sort_state = list(field = "a", order = "desc"), default_row_height = 30,
+    maintainedColumnCount = 10
+  )$x$specs
+  expect_identical(specs$groupBy, "b")
+  expect_false(specs$showHeader)
+  expect_identical(specs$frozenColCount, 1)
+  expect_identical(specs$rightFrozenColCount, 1)
+  expect_identical(specs$widthMode, "adaptive")
+  expect_identical(specs$sortState, list(field = "a", order = "desc"))
+  expect_identical(specs$defaultRowHeight, 30)
+  expect_identical(specs$maintainedColumnCount, 10)
+  expect_false(any(grepl("_", names(specs))))
+
+  col <- vcol_props(max_width = 100, header_style = list(color = "red"), description = "text")
+  expect_identical(col, list(maxWidth = 100, headerStyle = list(color = "red"), description = "text"))
+})
+
+test_that("old names of arguments still work, with a warning", {
+  df <- data.frame(a = 1:2, b = c("x", "y"))
+  expect_warning(w <- vtable(df, frozenColCount = 2, widthMode = "autoWidth"), "use `frozen_col_count`")
+  expect_identical(w$x$specs$frozenColCount, 2)
+  expect_identical(w$x$specs$widthMode, "autoWidth")
+  expect_identical(sum(names(w$x$specs) == "frozenColCount"), 1L)
+
+  expect_warning(col <- vcol_props(headerStyle = list(color = "red")), "use `header_style`")
+  expect_identical(col, list(headerStyle = list(color = "red")))
+  expect_warning(col <- vcol_progressbar(barColor = "red", max = 1), "use `bar_color`")
+  expect_identical(col$style$barColor, "red")
+  expect_warning(col <- vcol_progressbar(max = 1, minWidth = 50), "use `min_width`")
+  expect_identical(col$minWidth, 50)
 })

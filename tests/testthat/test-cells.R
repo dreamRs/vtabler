@@ -1,6 +1,6 @@
 test_that("vcol_progressbar() sets cell type, style and max from data", {
   df <- data.frame(x = c(2, 8, NA), y = 1:3)
-  col <- vcol_progressbar(title = "X", barColor = "red", width = 100)
+  col <- vcol_progressbar(title = "X", bar_color = "red", width = 100)
   expect_identical(col$cellType, "progressbar")
   expect_identical(col$min, 0)
   expect_null(col$max)
@@ -12,7 +12,7 @@ test_that("vcol_progressbar() sets cell type, style and max from data", {
   expect_identical(cols[[1]]$max, 20)
   expect_null(cols[[1]]$maxWidth)
   expect_null(cols[[1]]$minWidth)
-  expect_error(vcol_progressbar(barType = "other"))
+  expect_error(vcol_progressbar(bar_type = "other"))
 })
 
 test_that("vcol_sparkline() builds a sparkline spec", {
@@ -33,7 +33,7 @@ test_that("vcol_link(), vcol_image() and vcol_checkbox()", {
   expect_identical(link$templateLink, "https://example.com/{id}")
   expect_false(link$linkDetect)
   expect_true(vcol_link()$linkDetect)
-  img <- vcol_image(keepAspectRatio = FALSE)
+  img <- vcol_image(keep_aspect_ratio = FALSE)
   expect_identical(img$cellType, "image")
   expect_false(img$keepAspectRatio)
   cb <- vcol_checkbox(disable = TRUE)
@@ -49,7 +49,7 @@ test_that("format helpers", {
   expect_identical(f$suffix, " g")
   expect_identical(format_percent()$options$style, "percent")
   expect_identical(format_currency("EUR")$options$currency, "EUR")
-  d <- format_date(dateStyle = "long", timeZone = "Europe/Paris")
+  d <- format_date(date_style = "long", time_zone = "Europe/Paris")
   expect_identical(d$vtabler_format, "date")
   expect_identical(d$options$dateStyle, "long")
   d <- format_date(options = list(year = "numeric", month = "short"))

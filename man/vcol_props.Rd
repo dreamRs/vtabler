@@ -8,13 +8,15 @@ vcol_props(
   title = NULL,
   sort = NULL,
   width = NULL,
-  maxWidth = NULL,
-  minWidth = NULL,
+  max_width = NULL,
+  min_width = NULL,
   format = NULL,
   editor = NULL,
   filter = NULL,
   icon = NULL,
-  headerIcon = NULL,
+  header_icon = NULL,
+  style = NULL,
+  header_style = NULL,
   ...
 )
 }
@@ -27,9 +29,9 @@ vcol_props(
 If 'auto' is specified, the column width will be automatically adjusted according to the length of the entire column text.
 If a percentage is specified, the current column width will be adjusted according to the total table width.}
 
-\item{maxWidth}{Limit the maximum column width of this column.}
+\item{max_width}{Limit the maximum column width of this column.}
 
-\item{minWidth}{Limit the minimum column width of this column.}
+\item{min_width}{Limit the minimum column width of this column.}
 
 \item{format}{Format of values displayed, see \code{\link[=format_number]{format_number()}} and \code{\link[=format_date]{format_date()}}.}
 
@@ -38,10 +40,14 @@ If a percentage is specified, the current column width will be adjusted accordin
 \item{filter}{Filter displayed in the header of the column, see \link{column-filters}.
 Use \code{FALSE} to disable the filter of a column when \code{vtable(column_filters = TRUE)}.}
 
-\item{icon, headerIcon}{Icon(s) displayed in cells or in the header of the column: an icon or a (named) list of icons,
+\item{icon, header_icon}{Icon(s) displayed in cells or in the header of the column: an icon or a (named) list of icons,
 see \code{\link[=icon_svg]{icon_svg()}}.}
 
-\item{...}{Additional parameters, see \href{https://visactor.io/vtable/option/ListTable#columns-text}{online documentation}.}
+\item{style, header_style}{Style of cells and of the header: a \code{list} of properties with their JavaScript names
+(\code{color}, \code{bgColor}, \code{fontWeight}, \code{textAlign}, ...), which can be functions written with \code{\link[=JS]{JS()}},
+see \href{https://visactor.io/vtable/option/ListTable-columns-text#style}{online documentation}.}
+
+\item{...}{Additional parameters, with their JavaScript names, see \href{https://visactor.io/vtable/option/ListTable#columns-text}{online documentation}.}
 }
 \value{
 A named list that can be used in \code{\link[=vcolumns]{vcolumns()}} to define columns properties.

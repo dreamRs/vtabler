@@ -7,7 +7,7 @@
 vcol_sparkline(
   title = NULL,
   color = NULL,
-  lineWidth = 2,
+  line_width = 2,
   smooth = FALSE,
   points = c("none", "all", "isolatedPoint"),
   domain = NULL,
@@ -20,7 +20,7 @@ vcol_sparkline(
 
 \item{color}{Color of the line.}
 
-\item{lineWidth}{Width of the line.}
+\item{line_width}{Width of the line.}
 
 \item{smooth}{Draw a smooth line.}
 
@@ -33,7 +33,7 @@ share the same scale across rows.}
 
 \item{spec}{Other properties of the sparkline, see \href{https://visactor.io/vtable/option/ListTable-columns-sparkline#sparklineSpec}{online documentation}.}
 
-\item{...}{Additional parameters, see \href{https://visactor.io/vtable/option/ListTable#columns-text}{online documentation}.}
+\item{...}{Additional parameters, with their JavaScript names, see \href{https://visactor.io/vtable/option/ListTable#columns-text}{online documentation}.}
 }
 \value{
 A named \code{list} that can be used in \code{\link[=vcolumns]{vcolumns()}}.
@@ -54,10 +54,11 @@ vtable(
 )
 }
 \seealso{
-Other columns types:
-\code{\link[=vcol_checkbox]{vcol_checkbox()}},
-\code{\link[=vcol_image]{vcol_image()}},
-\code{\link[=vcol_link]{vcol_link()}},
-\code{\link[=vcol_progressbar]{vcol_progressbar()}}
+Other columns types: 
+\code{\link{vcol_actions}()},
+\code{\link{vcol_checkbox}()},
+\code{\link{vcol_image}()},
+\code{\link{vcol_link}()},
+\code{\link{vcol_progressbar}()}
 }
 \concept{columns types}
