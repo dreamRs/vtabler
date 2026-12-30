@@ -73,7 +73,8 @@
 #'  Arrow keys validate the value only when editing was started by typing (otherwise they move the cursor).
 #' @param ... Additional options passed to VTable `ListTable`, see
 #'  [https://www.visactor.io/vtable/option/ListTable](https://www.visactor.io/vtable/option/ListTable)
-#'  (e.g. `maintainedColumnCount` for wide tables, see the vignette).
+#'  (e.g. `maintainedColumnCount` for wide tables, see the article
+#'  [Large data](https://dreamrs.github.io/vtabler/articles/large-data.html)).
 #'
 #' @inheritParams htmlwidgets::createWidget
 #'

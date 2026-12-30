@@ -1,5 +1,5 @@
 ---
-title: "Sorting and filtering"
+title: "Sorting, filtering, grouping and selecting rows"
 ---
 
 ```{r, include = FALSE}
@@ -14,57 +14,108 @@ library(vtabler)
 library(palmerpenguins)
 ```
 
-## Sorting
+Examples use a few variables of the `penguins` data:
 
-Tables are sortable by default. Disable sorting with:
-
-```{r sort-1}
-vtable(penguins, sort = FALSE)
+```{r data}
+peng <- data.frame(
+  species = penguins$species,
+  island = penguins$island,
+  bill_length = penguins$bill_length_mm,
+  mass = penguins$body_mass_g,
+  sex = penguins$sex
+)
 ```
 
 
-Active sorting on a specific column:
+## Sorting
 
-```{r sort-2}
+Tables are sortable by default: click the icon in a header to sort by this column, in ascending then descending order. Disable sorting for the whole table with `sort = FALSE`, or choose the columns that can be sorted:
+
+```{r sort-column}
 vtable(
-  penguins, 
+  peng,
   sort = FALSE,
   columns = vcolumns(
-    bill_length_mm = vcol_props(sort = TRUE)
+    bill_length = vcol_props(sort = TRUE),
+    mass = vcol_props(sort = TRUE)
   )
 )
 ```
 
-Define initial sorting state with:
+`sortState` defines the initial order, with one or several variables:
 
-```{r sort-3}
+```{r sort-state}
 vtable(
-  penguins, 
+  peng,
   sortState = list(
-    list(field = "bill_length_mm", order = "desc")
+    list(field = "species", order = "desc"),
+    list(field = "mass", order = "desc")
   )
+)
+```
+
+Texts are sorted in alphabetical order. For another order, `sort` accepts a JavaScript function comparing two values (`order` is `"asc"` or `"desc"`):
+
+```{r sort-custom}
+tasks <- data.frame(
+  task = c("Import data", "Write report", "Fix a typo", "Send results"),
+  priority = c("medium", "high", "low", "high")
+)
+vtable(
+  tasks,
+  columns = vcolumns(
+    priority = vcol_props(
+      sort = JS(
+        "(a, b, order) => {
+          const levels = ['low', 'medium', 'high'];
+          const diff = levels.indexOf(a) - levels.indexOf(b);
+          return order === 'desc' ? -diff : diff;
+        }"
+      )
+    )
+  ),
+  sortState = list(field = "priority", order = "desc"),
+  height = 210
 )
 ```
 
 
 ## Column filters
 
-With `column_filters = TRUE`, an icon in the header of each column opens a filter adapted to the type of the column: a slider with minimum and maximum values for numbers, a list of values with a search box for factors, logicals and character columns with few distinct values, a text search for other character columns, and a range of dates for dates. Filters of several columns are combined, and missing values can be excluded:
+With `column_filters = TRUE`, an icon in the header of each column opens a filter adapted to its type:
 
-```{r column-filters}
-vtable(penguins, column_filters = TRUE)
+| Type of the column | Filter | Function |
+|---|---|---|
+| Numbers | slider with minimum and maximum values | `filter_range()` |
+| Factors, logicals, texts with few distinct values | list of values with a search box | `filter_values()` |
+| Other texts | text to search | `filter_text()` |
+| Dates and date-times | range of dates | `filter_date()` |
+
+Filters of several columns are combined, and missing values can be excluded:
+
+```{r filters}
+vtable(peng, column_filters = TRUE)
 ```
 
-Choose filters for some columns only with `filter` in `vcol_props()` (`filter_range()`, `filter_values()`, `filter_text()`, `filter_date()`), or disable the filter of a column with `filter = FALSE`. Labels can be translated:
+Use `filter` in `vcol_props()` to have filters on some columns only, or to change the default one. With `column_filters = TRUE`, `filter = FALSE` removes the filter of a column:
 
-```{r column-filters-some}
+```{r filters-some}
 vtable(
-  penguins,
+  peng,
   columns = vcolumns(
-    species = vcol_props(filter = filter_values()),
-    body_mass_g = vcol_props(filter = filter_range(step = 100)),
-    year = vcol_props(filter = filter_values(search = FALSE))
-  ),
+    species = vcol_props(filter = filter_values(search = FALSE)),
+    island = vcol_props(filter = filter_text()),
+    mass = vcol_props(filter = filter_range(step = 100))
+  )
+)
+```
+
+Labels can be translated with `filter_labels`:
+
+```{r filters-labels}
+vtable(
+  peng,
+  column_filters = TRUE,
   filter_labels = list(
     search = "Rechercher...",
     select_all = "Tout s\u00e9lectionner",
@@ -74,4 +125,44 @@ vtable(
 )
 ```
 
-In Shiny, active filters are sent to `input$<outputId>_filters`, they are combined with filters set with `vtable_filter()`, and `vtable_clear_column_filters()` removes them.
+
+## Grouping rows
+
+`groupBy` groups rows by one or several variables. Groups can be collapsed with the arrow of their title:
+
+```{r group}
+vtable(peng, groupBy = "species")
+```
+
+With `enableTreeStickCell = TRUE`, the title of the current group stays visible when scrolling:
+
+```{r group-several}
+vtable(peng, groupBy = c("species", "island"), enableTreeStickCell = TRUE)
+```
+
+
+## Selecting rows
+
+`selection` adds a column of checkboxes to select several rows, or radio buttons (`"radio"`) to select a single one:
+
+```{r selection}
+vtable(peng, selection = "checkbox")
+```
+
+
+## Freezing columns
+
+Keep the first columns visible when scrolling horizontally with `frozenColCount`, and the last ones with `rightFrozenColCount`:
+
+```{r frozen}
+vtable(
+  penguins,
+  frozenColCount = 1,
+  columns = vcolumns(.default_col_props = vcol_props(width = 180))
+)
+```
+
+
+## In Shiny
+
+The current state of the table is available in `input$<outputId>_sort`, `input$<outputId>_filters` and `input$<outputId>_selection`, where rows are indices in the original data, even if the table is sorted or filtered. From the server, use `vtable_sort()`, `vtable_filter()`, `vtable_clear_column_filters()`, `vtable_select()` and `vtable_clear_selection()`, see the article [Using vtabler in Shiny](https://dreamrs.github.io/vtabler/articles/shiny.html).
