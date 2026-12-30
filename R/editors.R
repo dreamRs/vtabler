@@ -16,7 +16,7 @@
 #'
 #' @name editors
 #'
-#' @examples
+#' @examplesIf requireNamespace("palmerpenguins", quietly = TRUE)
 #' library(palmerpenguins)
 #'
 #' # Make all columns editable (editor chosen according to column type)

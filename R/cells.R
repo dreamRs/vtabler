@@ -19,7 +19,7 @@
 #'
 #' @family columns types
 #'
-#' @examples
+#' @examplesIf requireNamespace("palmerpenguins", quietly = TRUE)
 #' library(palmerpenguins)
 #'
 #' vtable(
@@ -134,7 +134,7 @@ vcol_sparkline <- function(title = NULL,
 #'
 #' @family columns types
 #'
-#' @examples
+#' @examplesIf requireNamespace("palmerpenguins", quietly = TRUE)
 #' library(palmerpenguins)
 #'
 #' vtable(

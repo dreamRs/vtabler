@@ -25,6 +25,7 @@ test_that("vtable() uses theme argument and global option", {
   df <- data.frame(a = 1:2)
   expect_identical(vtable(df, theme = "bootstrap")$x$specs$theme, "bootstrap")
   expect_identical(vtable(df, theme = vtable_theme("arco"))$x$specs$theme$vtabler_theme, "arco")
+  skip_if_not_installed("withr")
   withr::with_options(list(vtabler.theme = vtable_theme("dark")), {
     expect_identical(vtable(df)$x$specs$theme$vtabler_theme, "dark")
     expect_identical(vtable(df, theme = "simplify")$x$specs$theme, "simplify")

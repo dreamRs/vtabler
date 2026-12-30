@@ -2,6 +2,7 @@
 
 `widgets/vtable.js` is the htmlwidgets binding: it creates or updates the VTable instance, then plugs features.
 `excel.js` is the optional bundle for Excel export. After a change, run `npm run production` and `npm test`.
+After an update of the dependencies, also run `npm run copyrights` to update `inst/COPYRIGHTS`.
 
 A feature has up to two functions, called at each render with the context of the table (`widgets/context.js`):
 

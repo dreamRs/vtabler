@@ -32,6 +32,7 @@ A named list of class \code{"vcolumns"} that can be used in \code{\link[=vtable]
 Define columns displayed in table
 }
 \examples{
+\dontshow{if (requireNamespace("palmerpenguins", quietly = TRUE)) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
 library(palmerpenguins)
 
 # Configure one column, keep all others
@@ -62,4 +63,5 @@ vtable(
     .include_all_columns = FALSE
   )
 )
+\dontshow{\}) # examplesIf}
 }

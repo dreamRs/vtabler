@@ -16,7 +16,7 @@
 #'
 #' @importFrom rlang list2 is_named
 #'
-#' @examples
+#' @examplesIf requireNamespace("palmerpenguins", quietly = TRUE)
 #' library(palmerpenguins)
 #'
 #' # Configure one column, keep all others
@@ -91,7 +91,7 @@ vcolumns <- function(...,
 #' @return A named list that can be used in [vcolumns()] to define columns properties.
 #' @export
 #'
-#' @examples
+#' @examplesIf requireNamespace("palmerpenguins", quietly = TRUE)
 #' library(palmerpenguins)
 #'
 #' vtable(

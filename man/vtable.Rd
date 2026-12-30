@@ -172,7 +172,7 @@ This function allow you to use JavaScript function \code{VTable} directly,
 see \url{https://visactor.io/vtable/option/ListTable} for how to specify options.
 }
 \examples{
-
+\dontshow{if (requireNamespace("palmerpenguins", quietly = TRUE)) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
 library(palmerpenguins)
 
 # Default table
@@ -182,7 +182,7 @@ vtable(penguins)
 ## Columns configuration
 # Configure specific column
 vtable(
-  penguins, 
+  penguins,
   columns = vcolumns(
     species = vcol_props(
       title = "Species",
@@ -194,7 +194,7 @@ vtable(
 
 # Display only columns specified
 vtable(
-  penguins, 
+  penguins,
   columns = vcolumns(
     species = vcol_props(title = "Species"),
     bill_length_mm = vcol_props(title = "Bill length"),
@@ -204,7 +204,7 @@ vtable(
 
 # Use default properties for columns
 vtable(
-  penguins, 
+  penguins,
   columns = vcolumns(
     species = vcol_props(title = "Species"),
     .default_col_props = vcol_props(sort = FALSE)
@@ -219,4 +219,5 @@ vtable(penguins, width_mode = "autoWidth")
 
 # Group by a column
 vtable(penguins, group_by = "species")
+\dontshow{\}) # examplesIf}
 }

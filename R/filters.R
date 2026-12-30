@@ -26,7 +26,7 @@
 #'
 #' @name column-filters
 #'
-#' @examples
+#' @examplesIf requireNamespace("palmerpenguins", quietly = TRUE)
 #' library(palmerpenguins)
 #'
 #' # Filters on all columns

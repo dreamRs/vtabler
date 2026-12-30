@@ -58,6 +58,7 @@ if several tables with different header colors are displayed together, icons use
 the colors of the last table rendered.
 }
 \examples{
+\dontshow{if (requireNamespace("palmerpenguins", quietly = TRUE)) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
 library(palmerpenguins)
 
 vtable(
@@ -91,4 +92,5 @@ if (interactive()) {
   }
   shinyApp(ui, server)
 }
+\dontshow{\}) # examplesIf}
 }

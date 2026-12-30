@@ -1,4 +1,5 @@
 fake_session <- function(ns = "") {
+  skip_if_not_installed("shiny")
   env <- new.env()
   env$messages <- list()
   env$ns <- shiny::NS(if (nzchar(ns)) ns else NULL)
