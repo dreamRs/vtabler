@@ -139,7 +139,8 @@ Arrow keys validate the value only when editing was started by typing (otherwise
 
 \item{...}{Additional options passed to VTable \code{ListTable}, see
 \url{https://www.visactor.io/vtable/option/ListTable}
-(e.g. \code{maintainedColumnCount} for wide tables, see the vignette).}
+(e.g. \code{maintainedColumnCount} for wide tables, see the article
+\href{https://dreamrs.github.io/vtabler/articles/large-data.html}{Large data}).}
 
 \item{width}{Fixed width for widget (in css units). The default is
 \code{NULL}, which results in intelligent automatic sizing based on the
