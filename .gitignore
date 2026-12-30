@@ -7,3 +7,4 @@ node_modules
 inst/doc
 tests/browser/results
 tests/browser/report
+docs

@@ -13,3 +13,7 @@
 ^tests/browser$
 ^playwright\.config\.js$
 ^\.github$
+^_pkgdown\.yml$
+^docs$
+^pkgdown$
+^vignettes/articles$
