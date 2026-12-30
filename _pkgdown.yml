@@ -1,0 +1,62 @@
+template:
+  bootstrap: 5
+
+navbar:
+  structure:
+    left: [intro, reference, articles]
+    right: [search, github]
+
+articles:
+- title: Appearance
+  navbar: Appearance
+  contents:
+  - articles/formatting
+  - articles/rich-cells
+- title: Interactions
+  navbar: Interactions
+  contents:
+  - articles/sort-filter
+  - articles/editing
+- title: Performance
+  navbar: Performance
+  contents:
+  - articles/large-data
+
+reference:
+- title: Tables
+  contents:
+  - vtabler-package
+  - vtable
+  - vtable_theme
+- title: Columns
+  contents:
+  - vcolumns
+  - starts_with("vcol_")
+  - format_number
+  - icon_svg
+- title: Filters and editing
+  contents:
+  - filter_range
+  - editor_input
+  - vtable_context_menu
+- title: Shiny
+  desc: Display tables in applications, and use actions of the user.
+  contents:
+  - vtableOutput
+  - vtable_edit_data
+  - vtable_rows_data
+  - insert_rows
+- title: Proxy
+  desc: Update a table from the server without rendering it again.
+  contents:
+  - vtableProxy
+  - vtable_update_data
+  - vtable_update_cells
+  - vtable_update_theme
+  - vtable_add_rows
+  - vtable_select
+  - vtable_sort
+  - vtable_filter
+  - vtable_clear_column_filters
+  - vtable_undo
+  - vtable_export

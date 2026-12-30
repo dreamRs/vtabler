@@ -1,0 +1,77 @@
+---
+title: "Sorting and filtering"
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>"
+)
+```
+
+```{r setup}
+library(vtabler)
+library(palmerpenguins)
+```
+
+## Sorting
+
+Tables are sortable by default. Disable sorting with:
+
+```{r sort-1}
+vtable(penguins, sort = FALSE)
+```
+
+
+Active sorting on a specific column:
+
+```{r sort-2}
+vtable(
+  penguins, 
+  sort = FALSE,
+  columns = vcolumns(
+    bill_length_mm = vcol_props(sort = TRUE)
+  )
+)
+```
+
+Define initial sorting state with:
+
+```{r sort-3}
+vtable(
+  penguins, 
+  sortState = list(
+    list(field = "bill_length_mm", order = "desc")
+  )
+)
+```
+
+
+## Column filters
+
+With `column_filters = TRUE`, an icon in the header of each column opens a filter adapted to the type of the column: a slider with minimum and maximum values for numbers, a list of values with a search box for factors, logicals and character columns with few distinct values, a text search for other character columns, and a range of dates for dates. Filters of several columns are combined, and missing values can be excluded:
+
+```{r column-filters}
+vtable(penguins, column_filters = TRUE)
+```
+
+Choose filters for some columns only with `filter` in `vcol_props()` (`filter_range()`, `filter_values()`, `filter_text()`, `filter_date()`), or disable the filter of a column with `filter = FALSE`. Labels can be translated:
+
+```{r column-filters-some}
+vtable(
+  penguins,
+  columns = vcolumns(
+    species = vcol_props(filter = filter_values()),
+    body_mass_g = vcol_props(filter = filter_range(step = 100)),
+    year = vcol_props(filter = filter_values(search = FALSE))
+  ),
+  filter_labels = list(
+    search = "Rechercher...",
+    select_all = "Tout s\u00e9lectionner",
+    missing = "(Manquant)",
+    reset = "R\u00e9initialiser"
+  )
+)
+```
+
+In Shiny, active filters are sent to `input$<outputId>_filters`, they are combined with filters set with `vtable_filter()`, and `vtable_clear_column_filters()` removes them.

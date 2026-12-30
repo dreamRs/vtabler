@@ -1,8 +1,8 @@
 ---
-title: "vtabler"
+title: "Get started with vtabler"
 output: rmarkdown::html_vignette
 vignette: >
-  %\VignetteIndexEntry{vtabler}
+  %\VignetteIndexEntry{Get started with vtabler}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---
@@ -38,7 +38,6 @@ vtable(penguins, widthMode = "autoWidth")
 ```
 
 
-
 ### Column configuration
 
 Use `vcolumns()` to configure columns:
@@ -69,7 +68,7 @@ vtable(
 )
 ```
 
-You use a default configuration for all columns:
+You can use a default configuration for all columns:
 
 ```{r col-config-3}
 vtable(
@@ -80,378 +79,6 @@ vtable(
   )
 )
 ```
-
-
-
-## Sorting
-
-Tables are sortable by default. Disable sorting with:
-
-```{r sort-1}
-vtable(penguins, sort = FALSE)
-```
-
-
-Active sorting on a specific column:
-
-```{r sort-2}
-vtable(
-  penguins, 
-  sort = FALSE,
-  columns = vcolumns(
-    bill_length_mm = vcol_props(sort = TRUE)
-  )
-)
-```
-
-Define initial sorting state with:
-
-```{r sort-3}
-vtable(
-  penguins, 
-  sortState = list(
-    list(field = "bill_length_mm", order = "desc")
-  )
-)
-```
-
-
-
-
-## Column filters
-
-With `column_filters = TRUE`, an icon in the header of each column opens a filter adapted to the type of the column: a slider with minimum and maximum values for numbers, a list of values with a search box for factors, logicals and character columns with few distinct values, a text search for other character columns, and a range of dates for dates. Filters of several columns are combined, and missing values can be excluded:
-
-```{r column-filters}
-vtable(penguins, column_filters = TRUE)
-```
-
-Choose filters for some columns only with `filter` in `vcol_props()` (`filter_range()`, `filter_values()`, `filter_text()`, `filter_date()`), or disable the filter of a column with `filter = FALSE`. Labels can be translated:
-
-```{r column-filters-some}
-vtable(
-  penguins,
-  columns = vcolumns(
-    species = vcol_props(filter = filter_values()),
-    body_mass_g = vcol_props(filter = filter_range(step = 100)),
-    year = vcol_props(filter = filter_values(search = FALSE))
-  ),
-  filter_labels = list(
-    search = "Rechercher...",
-    select_all = "Tout s\u00e9lectionner",
-    missing = "(Manquant)",
-    reset = "R\u00e9initialiser"
-  )
-)
-```
-
-In Shiny, active filters are sent to `input$<outputId>_filters`, they are combined with filters set with `vtable_filter()`, and `vtable_clear_column_filters()` removes them.
-
-
-## Formatting values
-
-Numbers and dates can be formatted with `format_number()`, `format_percent()`, `format_currency()` and `format_date()`, used in the `format` argument of `vcol_props()`. Only the display changes, sorting still uses the original values:
-
-```{r format-1}
-vtable(
-  penguins,
-  columns = vcolumns(
-    bill_length_mm = vcol_props(format = format_number(digits = 2)),
-    body_mass_g = vcol_props(format = format_number(locale = "fr-FR", suffix = " g"))
-  )
-)
-```
-
-```{r format-2}
-sales <- data.frame(
-  date = as.Date("2024-01-01") + c(0, 31, 60),
-  share = c(0.152, 0.5, 0.987),
-  price = c(9.99, 1500, 23)
-)
-vtable(
-  sales,
-  columns = vcolumns(
-    date = vcol_props(format = format_date(dateStyle = "long", locale = "en-GB")),
-    share = vcol_props(format = format_percent(digits = 1)),
-    price = vcol_props(format = format_currency("EUR", locale = "fr-FR"))
-  )
-)
-```
-
-
-## Conditional formatting
-
-Style properties of columns (`bgColor`, `color`, `fontWeight`, `fontStyle`, `lineThrough`, `borderColor`, ...) can be JavaScript functions, evaluated for each cell. They receive an object with:
-
-* `dataValue`: the value in data, and `value`: the value displayed (after formatting),
-* `row` and `col`: position of the cell,
-* `table`: the table, e.g. to get the whole row with `args.table.getCellOriginRecord(args.col, args.row)`.
-
-A function must return a value for every cell: for instance, a text color returning `undefined` makes the text invisible, so return a default color when the condition is not met. Also check missing values (`null`) explicitly: in JavaScript, `null < 190` is `true`.
-
-These examples use the first four rows of each species:
-
-```{r cf-data}
-peng <- penguins[c(1:4, 153:156, 277:280), ]
-```
-
-### Cells according to their value
-
-```{r cf-cells}
-vtable(
-  peng,
-  columns = vcolumns(
-    bill_length_mm = vcol_props(
-      style = list(
-        color = JS("args => args.dataValue > 45 ? '#C0392B' : '#000'"),
-        fontWeight = JS("args => args.dataValue > 45 ? 'bold' : 'normal'")
-      )
-    ),
-    flipper_length_mm = vcol_props(
-      style = list(
-        bgColor = JS("args => args.dataValue !== null && args.dataValue < 190 ? '#FFF3BF' : '#FFF'")
-      )
-    )
-  )
-)
-```
-
-Several thresholds, and missing values:
-
-```{r cf-thresholds}
-vtable(
-  peng,
-  columns = vcolumns(
-    body_mass_g = vcol_props(
-      style = list(
-        bgColor = JS(
-          "args => {
-            const v = args.dataValue;
-            if (v === null || v === undefined) return '#EEEEEE';
-            if (v < 3500) return '#D3F9D8';
-            if (v < 4500) return '#FFF3BF';
-            return '#FFC9C9';
-          }"
-        )
-      )
-    )
-  )
-)
-```
-
-### Color scale computed in R
-
-To use any palette from R, compute a color for each row in a new variable, hide it with `hide = TRUE`, and use it in the style function:
-
-```{r cf-scale}
-pal <- colorRampPalette(c("#FFF5EB", "#FD8D3C", "#7F2704"))(100)
-peng_colors <- peng
-peng_colors$mass_color <- pal[cut(peng$body_mass_g, breaks = 100, labels = FALSE)]
-
-vtable(
-  peng_colors,
-  columns = vcolumns(
-    mass_color = vcol_props(hide = TRUE),
-    body_mass_g = vcol_props(
-      style = list(
-        bgColor = JS(
-          "args => {
-            const row = args.table.getCellOriginRecord(args.col, args.row);
-            return row && row.mass_color ? row.mass_color : '#FFF';
-          }"
-        ),
-        color = JS(
-          "args => args.dataValue > 5000 ? '#FFF' : '#000'"
-        )
-      )
-    )
-  )
-)
-```
-
-Packages such as {scales} (`scales::col_numeric()`) can be used in the same way to build the colors.
-
-### Whole rows
-
-To format entire rows according to one variable, set the style for all columns with `.default_col_props`, and get the row with `getCellOriginRecord()`:
-
-```{r cf-rows}
-vtable(
-  peng,
-  columns = vcolumns(
-    .default_col_props = vcol_props(
-      style = list(
-        bgColor = JS(
-          "args => {
-            const row = args.table.getCellOriginRecord(args.col, args.row);
-            if (row && row.species === 'Gentoo') return '#E7F5FF';
-            if (row && row.species === 'Chinstrap') return '#FFF4E6';
-            return '#FFF';
-          }"
-        ),
-        fontStyle = JS(
-          "args => {
-            const row = args.table.getCellOriginRecord(args.col, args.row);
-            return row && row.sex === null ? 'italic' : 'normal';
-          }"
-        )
-      )
-    )
-  )
-)
-```
-
-The same function can also be set in the body style of a theme, which then applies to every cell of the body, including the selection column:
-
-```{r cf-rows-theme}
-vtable(
-  peng,
-  selection = "checkbox",
-  theme = vtable_theme(
-    bodyStyle = list(
-      bgColor = JS(
-        "args => {
-          const row = args.table.getCellOriginRecord(args.col, args.row);
-          return row && row.body_mass_g > 5000 ? '#FFE3E3' : '#FFF';
-        }"
-      )
-    )
-  )
-)
-```
-
-### Marking cells
-
-`marked` adds a small triangle in the corner of cells:
-
-```{r cf-marked}
-vtable(
-  peng,
-  columns = vcolumns(
-    bill_depth_mm = vcol_props(
-      style = list(
-        marked = JS("args => args.dataValue !== null && args.dataValue < 15")
-      )
-    )
-  )
-)
-```
-
-### With formatted values
-
-Conditions use values from data, so they can be combined with `format`, and they still apply after sorting, filtering or editing:
-
-```{r cf-format}
-balance <- data.frame(
-  account = c("Sales", "Marketing", "R&D", "Support"),
-  variation = c(0.125, -0.042, 0.31, -0.18)
-)
-vtable(
-  balance,
-  columns = vcolumns(
-    variation = vcol_props(
-      format = format_percent(digits = 1, options = list(signDisplay = "always")),
-      style = list(
-        color = JS("args => args.dataValue < 0 ? '#C92A2A' : '#2B8A3E'"),
-        textAlign = "right"
-      )
-    )
-  ),
-  editable = TRUE
-)
-```
-
-
-## Cell types
-
-Besides text, columns can display progress bars, sparklines, links, images or checkboxes:
-
-```{r cell-progressbar}
-vtable(
-  penguins,
-  columns = vcolumns(
-    body_mass_g = vcol_progressbar(title = "Body mass", barColor = "#5470c6")
-  )
-)
-```
-
-Sparklines need a list-column of numeric vectors:
-
-```{r cell-sparkline}
-set.seed(42)
-trends <- data.frame(
-  product = c("A", "B", "C", "D"),
-  sales = I(lapply(1:4, function(i) cumsum(rnorm(12))))
-)
-vtable(
-  trends,
-  columns = vcolumns(
-    sales = vcol_sparkline(title = "Monthly sales", color = "#91cc75", points = "all")
-  )
-)
-```
-
-```{r cell-link}
-vtable(
-  penguins,
-  columns = vcolumns(
-    species = vcol_link(template = "https://en.wikipedia.org/wiki/{species}_penguin")
-  )
-)
-```
-
-
-## Icons
-
-Icons can be added next to the content of cells or headers, with the arguments `icon` and `headerIcon` of `vcol_props()` and other columns types. An icon is an SVG (`icon_svg()`), an image (`icon_image()`) or a text (`icon_text()`). `icon_image()` accepts the name of a variable containing URLs, to have an image by row, and `icon_svg()` accepts icons from {bsicons} or {fontawesome}.
-
-`vcol_actions()` creates a column of clickable icons, which does not have to be in the data:
-
-```{r icons}
-avatar <- function(letter, color) {
-  svg <- sprintf(
-    '<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28"><rect width="28" height="28" fill="%s"/><text x="14" y="19" font-size="14" font-family="Arial" text-anchor="middle" fill="white">%s</text></svg>',
-    color, letter
-  )
-  paste0("data:image/svg+xml;utf8,", utils::URLencode(svg, reserved = TRUE))
-}
-trash <- '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-  <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>
-</svg>'
-
-team <- data.frame(
-  name = c("Ann", "Bob", "Carl"),
-  score = c(82, 67, 91),
-  photo = avatar(c("A", "B", "C"), c("#5470c6", "#91cc75", "#ee6666"))
-)
-
-vtable(
-  team,
-  columns = vcolumns(
-    name = vcol_props(title = "Name", icon = icon_image("photo", shape = "circle"), width = 160),
-    score = vcol_props(title = "Score", headerIcon = icon_text("?", tooltip = "Out of 100"), width = 140),
-    actions = vcol_actions(
-      title = "Actions",
-      edit = icon_text("Edit"),
-      delete = icon_svg(trash, color = "#e03131", tooltip = "Delete")
-    ),
-    .include_all_columns = FALSE
-  )
-)
-```
-
-In Shiny, clicks are available in `input$<outputId>_icon_click`, with the row in the original data (even if the table is sorted or filtered), the variable and the name of the icon:
-
-```{r icons-shiny, eval=FALSE}
-observeEvent(input$table_icon_click, {
-  click <- input$table_icon_click
-  if (click$name == "delete") {
-    vtable_delete_rows(vtableProxy("table"), click$row)
-  }
-})
-```
-
-Other icons are clickable with `clickable = TRUE`.
 
 
 ## Grouped headers
@@ -467,6 +94,57 @@ vtable(
       Body = c("flipper_length_mm", "body_mass_g")
     )
   )
+)
+```
+
+
+## Formats and styles
+
+Format numbers and dates with `format_number()`, `format_percent()`, `format_currency()` and `format_date()`, and set the style of cells with `style`, where properties can be JavaScript functions evaluated for each cell:
+
+```{r formats}
+vtable(
+  penguins,
+  columns = vcolumns(
+    bill_length_mm = vcol_props(format = format_number(digits = 1, suffix = " mm")),
+    body_mass_g = vcol_props(
+      format = format_number(suffix = " g"),
+      style = list(
+        color = JS("args => args.dataValue > 4500 ? '#C0392B' : '#000'")
+      )
+    )
+  )
+)
+```
+
+Conditions on several columns, colors of rows and color scales are described in the article *Formatting values, cells and rows*.
+
+
+## Cell types and icons
+
+Columns can display progress bars, sparklines, links, images or checkboxes with `vcol_*()` functions, and icons can be added in cells and headers (see `?icon_svg`), or in a column of buttons with `vcol_actions()`:
+
+```{r cell-types}
+vtable(
+  penguins[, c("species", "island", "body_mass_g", "year")],
+  columns = vcolumns(
+    species = vcol_link(template = "https://en.wikipedia.org/wiki/{species}_penguin"),
+    body_mass_g = vcol_progressbar(title = "Body mass", barColor = "#5470c6"),
+    year = vcol_props(headerIcon = icon_text("?", tooltip = "Year of the study"))
+  )
+)
+```
+
+
+## Sorting and filtering
+
+Tables are sortable by default, use `sort = FALSE` in `vtable()` or `vcol_props()` to disable it, and `sortState` to define the initial order. With `column_filters = TRUE`, an icon in headers opens a filter adapted to the type of each column:
+
+```{r sort-filter}
+vtable(
+  penguins[, c("species", "island", "bill_length_mm", "sex")],
+  sortState = list(field = "bill_length_mm", order = "desc"),
+  column_filters = TRUE
 )
 ```
 
@@ -502,110 +180,52 @@ options(vtabler.theme = vtable_theme("bootstrap"))
 
 ## Editing
 
-Make all columns editable with `editable = TRUE`: the editor depends on the type of each column (text input, date picker, drop-down list for factors and logicals). Double-click a cell to edit it, then press Enter:
+With `editable = TRUE`, double-click a cell to edit it. The editor depends on the type of each column, and values can also be pasted from a spreadsheet:
 
-```{r edit-1}
+```{r editing}
 vtable(penguins, editable = TRUE)
 ```
 
-Or choose editors for some columns only, with an optional validation function written in JavaScript:
+Editors can be chosen by column with `editor` in `vcol_props()`, see `?editors`.
 
-```{r edit-2}
-vtable(
-  penguins,
-  columns = vcolumns(
-    species = vcol_props(editor = editor_list()),
-    bill_length_mm = vcol_props(editor = editor_input(validate = "value => value > 0"))
-  ),
-  edit_trigger = "click"
+
+## Shiny
+
+Use `vtableOutput()` and `renderVtable()` in Shiny applications. Actions of the user are available as inputs (see `?vtableOutput` for the complete list), and `vtableProxy()` updates a table without rendering it again:
+
+```{r shiny, eval=FALSE}
+library(shiny)
+
+ui <- fluidPage(
+  actionButton("clear", "Clear selection"),
+  vtableOutput("table"),
+  verbatimTextOutput("selected")
 )
-```
 
-Edited values are converted to the type of the column, and invalid values (text in a numeric column, a value rejected by `validate`) are discarded.
-
-In Shiny, edits are sent to `input$<outputId>_edit`. Use `vtable_edit_data()` to apply them to your data:
-
-```{r edit-shiny, eval=FALSE}
 server <- function(input, output, session) {
   rv <- reactiveValues(data = penguins)
+
   output$table <- renderVtable({
-    vtable(isolate(rv$data), editable = TRUE)
+    vtable(isolate(rv$data), selection = "checkbox", editable = TRUE)
   })
+
   observeEvent(input$table_edit, {
     rv$data <- vtable_edit_data(rv$data, input$table_edit)
   })
+
+  observeEvent(input$clear, {
+    vtable_clear_selection(vtableProxy("table"))
+  })
+
+  output$selected <- renderPrint({
+    rv$data[input$table_selection, ]
+  })
 }
+
+shinyApp(ui, server)
 ```
 
-To change values from the server (for example to revert an edit rejected by a check in R), use `vtable_update_cells()` with a proxy.
-
-Values can also be pasted with `Ctrl+V` (for example from a spreadsheet), and with `fill_handle = TRUE` a handle on the selection copies values to adjacent cells. Pasted and filled values are converted and validated like typed values.
-
-With `excel_keyboard = TRUE`, the keyboard works like in a spreadsheet: start typing on a selected cell to edit it, press `Enter`, `Tab` or an arrow key to validate and move to the next cell (`Shift+Enter` and `Shift+Tab` move backwards), and `Delete` or `Backspace` to clear the selected cells (only editable cells are cleared, and the change can be undone with `Ctrl+Z`):
-
-```{r edit-excel-keyboard, eval=FALSE}
-vtable(penguins, editable = TRUE, excel_keyboard = TRUE)
-```
-
-### Adding and deleting rows
-
-In Shiny, add or delete rows with `vtable_add_rows()` and `vtable_delete_rows()`, and make the same change to your data with `insert_rows()` or by subsetting: row indices used by the table (selection, edits, clicks) then stay aligned with your data.
-
-```{r rows-shiny, eval=FALSE}
-observeEvent(input$add, {
-  new <- data.frame(task = "New task", hours = 0)
-  rv$data <- insert_rows(rv$data, new)
-  vtable_add_rows(vtableProxy("table"), new)
-})
-observeEvent(input$delete, {
-  rv$data <- rv$data[-input$table_selection, , drop = FALSE]
-  vtable_delete_rows(vtableProxy("table"), input$table_selection)
-})
-```
-
-### Undo, context menu and export
-
-In editable tables, `Ctrl+Z` and `Ctrl+Y` undo and redo edits (`undo = TRUE`, default). A menu displayed with a right click can be added with `vtable_context_menu()`, with items to copy and paste, insert or delete rows, undo or redo, and export data displayed as a CSV or an Excel file:
-
-```{r context-menu}
-vtable(
-  penguins,
-  editable = TRUE,
-  context_menu = vtable_context_menu(
-    labels = c(copy = "Copier", paste = "Coller"),
-    filename = "penguins"
-  )
-)
-```
-
-In Shiny, rows inserted or deleted from the menu are sent to `input$<outputId>_rows` (apply them to your data with `vtable_rows_data()`), clicks on custom items to `input$<outputId>_context_menu`, and `vtable_export()`, `vtable_undo()` and `vtable_redo()` can be used with a proxy.
 
 ## Large data
 
-VTable only draws the cells that are visible, so tables with hundreds of thousands of rows stay fluid: on a modest machine, a table of 1 million rows and 8 columns is displayed in less than a second and scrolls at 60 frames per second. All data is still sent to the browser (about 73 MB of JSON for this table, also embedded in a saved HTML page), so for very large data prefer filtering or aggregating in R before.
-
-A few tips to keep large tables responsive:
-
-* **Sorting**: VTable sorts about 8 times slower than a native JavaScript sort (about 5 seconds for 1 million random numbers). Beyond a few hundred thousand rows, you can disable sorting in the table and sort data in R, then send it with `vtable_update_data()`:
-
-```{r large-sort, eval=FALSE}
-output$table <- renderVtable({
-  vtable(isolate(rv$data), sort = FALSE)
-})
-observeEvent(input$sort_by, {
-  rv$data <- rv$data[order(rv$data[[input$sort_by]]), , drop = FALSE]
-  vtable_update_data(vtableProxy("table"), rv$data)
-})
-```
-
-* **Updating values**: `vtable_update_data()` sends all data again (about 50 MB for 1 million rows and 4 columns), use `vtable_update_cells()` to change a few values, and `vtable_add_rows()` / `vtable_delete_rows()` to add or remove rows.
-
-* **Edits**: apply edits to your data with `vtable_edit_data()`, it updates each variable once, even when many cells are pasted at once.
-
-* **Re-rendering**: when `renderVtable()` is invalidated, the existing table is updated, but columns, sort, filters and scroll position are reset; use a proxy to change data only.
-
-* **Wide tables**: VTable keeps cells for up to 100 columns and 200 rows in memory, whatever the size of the screen, which slows down vertical scrolling of tables with many columns. Options `maintainedColumnCount` and `maintainedDataCount` (passed through `...`) reduce these numbers: with 100 columns, vertical scrolling goes from about 30 to 47 frames per second and the table is displayed twice as fast. Keep them above the number of columns and rows visible at once (about twice is a good value):
-
-```{r large-wide, eval=FALSE}
-vtable(wide_data, maintainedColumnCount = 32, maintainedDataCount = 60)
-```
+VTable only draws visible cells, so tables with hundreds of thousands of rows stay fluid. All data is still sent to the browser: for very large data, prefer filtering or aggregating in R before.
