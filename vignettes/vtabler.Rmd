@@ -117,7 +117,7 @@ vtable(
 )
 ```
 
-Conditions on several columns, colors of rows and color scales are described in the article *Formatting values, cells and rows*.
+Conditions on several columns, colors of rows and color scales are described in the article [Formatting values, cells and rows](https://dreamrs.github.io/vtabler/articles/formatting.html).
 
 
 ## Cell types and icons
@@ -135,6 +135,8 @@ vtable(
 )
 ```
 
+See the article [Rich cells](https://dreamrs.github.io/vtabler/articles/rich-cells.html) for other examples.
+
 
 ## Sorting and filtering
 
@@ -147,6 +149,8 @@ vtable(
   column_filters = TRUE
 )
 ```
+
+See the article [Sorting and filtering](https://dreamrs.github.io/vtabler/articles/sort-filter.html) to choose filters and translate labels.
 
 
 ## Themes
@@ -186,7 +190,7 @@ With `editable = TRUE`, double-click a cell to edit it. The editor depends on th
 vtable(penguins, editable = TRUE)
 ```
 
-Editors can be chosen by column with `editor` in `vcol_props()`, see `?editors`.
+Editors can be chosen by column with `editor` in `vcol_props()`, see `?editors` and the article [Editing tables](https://dreamrs.github.io/vtabler/articles/editing.html).
 
 
 ## Shiny
@@ -228,4 +232,4 @@ shinyApp(ui, server)
 
 ## Large data
 
-VTable only draws visible cells, so tables with hundreds of thousands of rows stay fluid. All data is still sent to the browser: for very large data, prefer filtering or aggregating in R before.
+VTable only draws visible cells, so tables with hundreds of thousands of rows stay fluid. All data is still sent to the browser: for very large data, prefer filtering or aggregating in R before. See the article [Large data](https://dreamrs.github.io/vtabler/articles/large-data.html) for more tips.

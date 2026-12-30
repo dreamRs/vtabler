@@ -21,6 +21,8 @@ bars, sparklines, images, links, checkboxes), icons, grouped headers,
 themes, column filters, selection and editing, with a Shiny proxy to
 update tables from the server.
 
+Documentation and examples: <https://dreamrs.github.io/vtabler/>
+
 ## Installation
 
 Install the development version from
@@ -125,8 +127,9 @@ shinyApp(ui, server)
 ## Large data
 
 A table of 1 million rows and 8 columns is displayed in less than a
-second and scrolls at 60 frames per second. See the section “Large data”
-of the vignette for tips on sorting, updating and wide tables.
+second and scrolls at 60 frames per second. See the
+article [Large data](https://dreamrs.github.io/vtabler/articles/large-data.html)
+for tips on sorting, updating and wide tables.
 
 ## Development
 

@@ -1,5 +1,10 @@
+url: https://dreamrs.github.io/vtabler/
 template:
   bootstrap: 5
+  bootswatch: sandstone
+  bslib:
+    base_font: {google: "Poppins"}
+    primary: "#112446"
 
 navbar:
   structure:
