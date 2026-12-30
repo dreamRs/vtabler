@@ -47,6 +47,7 @@ Filters of several columns are combined (a row must match all of them), and with
 with \code{\link[=vtable_filter]{vtable_filter()}}. In Shiny, current filters are sent to \verb{input$<outputId>_filters}.
 }
 \examples{
+\dontshow{if (requireNamespace("palmerpenguins", quietly = TRUE)) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
 library(palmerpenguins)
 
 # Filters on all columns
@@ -73,4 +74,5 @@ vtable(
     reset = "R\u00e9initialiser"
   )
 )
+\dontshow{\}) # examplesIf}
 }

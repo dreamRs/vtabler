@@ -76,6 +76,7 @@ Only the display changes: sorting still uses the original values.
 Use them with the \code{format} argument of \code{\link[=vcol_props]{vcol_props()}}.
 }
 \examples{
+\dontshow{if (requireNamespace("palmerpenguins", quietly = TRUE)) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
 library(palmerpenguins)
 
 vtable(
@@ -99,4 +100,5 @@ vtable(
     price = vcol_props(format = format_currency("EUR", locale = "fr-FR"))
   )
 )
+\dontshow{\}) # examplesIf}
 }

@@ -45,6 +45,7 @@ A named \code{list} that can be used in \code{\link[=vcolumns]{vcolumns()}}.
 Display numeric values as horizontal bars.
 }
 \examples{
+\dontshow{if (requireNamespace("palmerpenguins", quietly = TRUE)) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
 library(palmerpenguins)
 
 vtable(
@@ -53,6 +54,7 @@ vtable(
     body_mass_g = vcol_progressbar(title = "Body mass", bar_color = "#5470c6")
   )
 )
+\dontshow{\}) # examplesIf}
 }
 \seealso{
 Other columns types: 

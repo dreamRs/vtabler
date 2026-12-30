@@ -35,6 +35,7 @@ an invalid value (e.g. text in a numeric column) is rejected and the previous va
 In Shiny, edits are sent to \verb{input$<outputId>_edit}, see \code{\link[=vtable_edit_data]{vtable_edit_data()}}.
 }
 \examples{
+\dontshow{if (requireNamespace("palmerpenguins", quietly = TRUE)) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
 library(palmerpenguins)
 
 # Make all columns editable (editor chosen according to column type)
@@ -56,4 +57,5 @@ vtable(
   editable = TRUE,
   edit_trigger = "click"
 )
+\dontshow{\}) # examplesIf}
 }

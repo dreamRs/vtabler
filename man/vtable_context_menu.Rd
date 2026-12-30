@@ -52,57 +52,61 @@ An object of class \code{"vtabler_context_menu"}.
 Add a menu displayed with a right click on cells, in the \code{context_menu} argument of \code{\link[=vtable]{vtable()}}.
 }
 \examples{
-library(shiny)
-library(vtabler)
+if (interactive()) {
 
-ui <- fluidPage(
-  tags$h2("Context menu, undo and export"),
-  tags$p("Right-click on a cell. Double-click to edit, Ctrl+Z / Ctrl+Y to undo / redo."),
-  actionButton("excel", "Download Excel file"),
-  vtableOutput("table", height = "300px"),
-  verbatimTextOutput("data"),
-  verbatimTextOutput("details")
-)
+  library(shiny)
+  library(vtabler)
 
-server <- function(input, output, session) {
-
-  rv <- reactiveValues(
-    data = data.frame(
-      task = c("Write code", "Write tests", "Write docs"),
-      hours = c(12, 4.5, 2),
-      due = as.Date(c("2025-01-10", "2025-01-20", "2025-02-01"))
-    )
+  ui <- fluidPage(
+    tags$h2("Context menu, undo and export"),
+    tags$p("Right-click on a cell. Double-click to edit, Ctrl+Z / Ctrl+Y to undo / redo."),
+    actionButton("excel", "Download Excel file"),
+    vtableOutput("table", height = "300px"),
+    verbatimTextOutput("data"),
+    verbatimTextOutput("details")
   )
 
-  output$table <- renderVtable({
-    vtable(
-      isolate(rv$data),
-      editable = TRUE,
-      context_menu = vtable_context_menu(
-        custom = c(details = "Show details"),
-        filename = "tasks"
+  server <- function(input, output, session) {
+
+    rv <- reactiveValues(
+      data = data.frame(
+        task = c("Write code", "Write tests", "Write docs"),
+        hours = c(12, 4.5, 2),
+        due = as.Date(c("2025-01-10", "2025-01-20", "2025-02-01"))
       )
     )
-  })
 
-  observeEvent(input$table_edit, {
-    rv$data <- vtable_edit_data(rv$data, input$table_edit)
-  })
+    output$table <- renderVtable({
+      vtable(
+        isolate(rv$data),
+        editable = TRUE,
+        context_menu = vtable_context_menu(
+          custom = c(details = "Show details"),
+          filename = "tasks"
+        )
+      )
+    })
 
-  observeEvent(input$table_rows, {
-    rv$data <- vtable_rows_data(rv$data, input$table_rows)
-  })
+    observeEvent(input$table_edit, {
+      rv$data <- vtable_edit_data(rv$data, input$table_edit)
+    })
 
-  observeEvent(input$excel, {
-    vtable_export(vtableProxy("table"), format = "xlsx", filename = "tasks")
-  })
+    observeEvent(input$table_rows, {
+      rv$data <- vtable_rows_data(rv$data, input$table_rows)
+    })
 
-  output$data <- renderPrint(rv$data)
-  output$details <- renderPrint(str(input$table_context_menu))
-}
+    observeEvent(input$excel, {
+      vtable_export(vtableProxy("table"), format = "xlsx", filename = "tasks")
+    })
 
-if (interactive())
+    output$data <- renderPrint(rv$data)
+    output$details <- renderPrint(str(input$table_context_menu))
+  }
+
   shinyApp(ui, server)
+
+}
+\dontshow{if (requireNamespace("palmerpenguins", quietly = TRUE)) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
 library(palmerpenguins)
 
 vtable(
@@ -120,4 +124,5 @@ vtable(
     filename = "manchots"
   )
 )
+\dontshow{\}) # examplesIf}
 }

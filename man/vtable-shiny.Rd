@@ -25,6 +25,10 @@ string and have \code{"px"} appended.}
 \item{quoted}{Is \code{expr} a quoted expression (with \code{quote()})? This
 is useful if you want to save an expression in a variable.}
 }
+\value{
+\code{vtableOutput()} returns an output to use in the interface of the application, and \code{renderVtable()}
+a render function to assign to this output in the server.
+}
 \description{
 Output and render functions for using vtable within Shiny
 applications and interactive Rmd documents.

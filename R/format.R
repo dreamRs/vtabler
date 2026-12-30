@@ -21,7 +21,7 @@
 #'
 #' @name format-values
 #'
-#' @examples
+#' @examplesIf requireNamespace("palmerpenguins", quietly = TRUE)
 #' library(palmerpenguins)
 #'
 #' vtable(

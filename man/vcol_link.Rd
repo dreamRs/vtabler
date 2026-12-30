@@ -27,6 +27,7 @@ A named \code{list} that can be used in \code{\link[=vcolumns]{vcolumns()}}.
 Display values as clickable links.
 }
 \examples{
+\dontshow{if (requireNamespace("palmerpenguins", quietly = TRUE)) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
 library(palmerpenguins)
 
 vtable(
@@ -35,6 +36,7 @@ vtable(
     species = vcol_link(template = "https://en.wikipedia.org/wiki/{species}_penguin")
   )
 )
+\dontshow{\}) # examplesIf}
 }
 \seealso{
 Other columns types: 

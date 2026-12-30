@@ -31,7 +31,7 @@
 #'
 #' @example examples/shiny-context-menu.R
 #'
-#' @examples
+#' @examplesIf requireNamespace("palmerpenguins", quietly = TRUE)
 #' library(palmerpenguins)
 #'
 #' vtable(

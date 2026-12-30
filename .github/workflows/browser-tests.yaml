@@ -28,7 +28,8 @@ jobs:
       - name: Check that the bundles are up to date with srcjs/
         run: |
           npm run production
-          git diff --exit-code --stat -- inst/htmlwidgets
+          npm run copyrights
+          git diff --exit-code --stat -- inst
       - run: npx playwright install --with-deps chromium
       - run: npm test
       - uses: actions/upload-artifact@v4

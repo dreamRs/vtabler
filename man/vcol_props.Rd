@@ -56,6 +56,7 @@ A named list that can be used in \code{\link[=vcolumns]{vcolumns()}} to define c
 Columns properties
 }
 \examples{
+\dontshow{if (requireNamespace("palmerpenguins", quietly = TRUE)) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
 library(palmerpenguins)
 
 vtable(
@@ -65,4 +66,5 @@ vtable(
     .default_col_props = vcol_props(style = list(textAlign = "center"))
   )
 )
+\dontshow{\}) # examplesIf}
 }

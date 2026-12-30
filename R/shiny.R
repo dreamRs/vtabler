@@ -29,6 +29,9 @@
 #' @inheritParams htmlwidgets::shinyWidgetOutput
 #' @inheritParams htmlwidgets::shinyRenderWidget
 #'
+#' @return `vtableOutput()` returns an output to use in the interface of the application, and `renderVtable()`
+#'  a render function to assign to this output in the server.
+#'
 #' @name vtable-shiny
 #'
 #' @importFrom htmlwidgets shinyWidgetOutput shinyRenderWidget

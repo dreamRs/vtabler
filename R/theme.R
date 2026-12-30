@@ -31,7 +31,7 @@
 #'
 #' @importFrom rlang list2
 #'
-#' @examples
+#' @examplesIf requireNamespace("palmerpenguins", quietly = TRUE)
 #' library(palmerpenguins)
 #'
 #' vtable(
