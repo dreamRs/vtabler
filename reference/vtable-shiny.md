@@ -37,6 +37,12 @@ renderVtable(expr, env = parent.frame(), quoted = FALSE)
   [`quote()`](https://rdrr.io/r/base/substitute.html))? This is useful
   if you want to save an expression in a variable.
 
+## Value
+
+`vtableOutput()` returns an output to use in the interface of the
+application, and `renderVtable()` a render function to assign to this
+output in the server.
+
 ## Inputs
 
 A table with output ID `table` sends the following inputs to the server:

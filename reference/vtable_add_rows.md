@@ -56,55 +56,58 @@ Other vtable proxy:
 ## Examples
 
 ``` r
-library(shiny)
-library(vtabler)
+if (interactive()) {
 
-ui <- fluidPage(
-  tags$h2("Add and delete rows"),
-  actionButton("add", "Add a row at the end"),
-  actionButton("insert", "Insert a row at position 2"),
-  actionButton("delete", "Delete selected rows"),
-  vtableOutput("table", height = "300px"),
-  verbatimTextOutput("data")
-)
+  library(shiny)
+  library(vtabler)
 
-server <- function(input, output, session) {
-
-  rv <- reactiveValues(
-    data = data.frame(task = c("Code", "Tests", "Docs"), hours = c(12, 4.5, 2))
+  ui <- fluidPage(
+    tags$h2("Add and delete rows"),
+    actionButton("add", "Add a row at the end"),
+    actionButton("insert", "Insert a row at position 2"),
+    actionButton("delete", "Delete selected rows"),
+    vtableOutput("table", height = "300px"),
+    verbatimTextOutput("data")
   )
 
-  output$table <- renderVtable({
-    vtable(isolate(rv$data), editable = TRUE, selection = "checkbox")
-  })
+  server <- function(input, output, session) {
 
-  observeEvent(input$add, {
-    new <- data.frame(task = "New task", hours = 0)
-    rv$data <- insert_rows(rv$data, new)
-    vtable_add_rows(vtableProxy("table"), new)
-  })
+    rv <- reactiveValues(
+      data = data.frame(task = c("Code", "Tests", "Docs"), hours = c(12, 4.5, 2))
+    )
 
-  observeEvent(input$insert, {
-    new <- data.frame(task = "Inserted", hours = 1)
-    rv$data <- insert_rows(rv$data, new, position = 2)
-    vtable_add_rows(vtableProxy("table"), new, position = 2)
-  })
+    output$table <- renderVtable({
+      vtable(isolate(rv$data), editable = TRUE, selection = "checkbox")
+    })
 
-  observeEvent(input$delete, {
-    req(input$table_selection)
-    data <- rv$data[-input$table_selection, , drop = FALSE]
-    rownames(data) <- NULL
-    rv$data <- data
-    vtable_delete_rows(vtableProxy("table"), input$table_selection)
-  })
+    observeEvent(input$add, {
+      new <- data.frame(task = "New task", hours = 0)
+      rv$data <- insert_rows(rv$data, new)
+      vtable_add_rows(vtableProxy("table"), new)
+    })
 
-  observeEvent(input$table_edit, {
-    rv$data <- vtable_edit_data(rv$data, input$table_edit)
-  })
+    observeEvent(input$insert, {
+      new <- data.frame(task = "Inserted", hours = 1)
+      rv$data <- insert_rows(rv$data, new, position = 2)
+      vtable_add_rows(vtableProxy("table"), new, position = 2)
+    })
 
-  output$data <- renderPrint(rv$data)
-}
+    observeEvent(input$delete, {
+      req(input$table_selection)
+      data <- rv$data[-input$table_selection, , drop = FALSE]
+      rownames(data) <- NULL
+      rv$data <- data
+      vtable_delete_rows(vtableProxy("table"), input$table_selection)
+    })
 
-if (interactive())
+    observeEvent(input$table_edit, {
+      rv$data <- vtable_edit_data(rv$data, input$table_edit)
+    })
+
+    output$data <- renderPrint(rv$data)
+  }
+
   shinyApp(ui, server)
+
+}
 ```
