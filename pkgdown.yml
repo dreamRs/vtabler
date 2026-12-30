@@ -4,11 +4,13 @@ pkgdown_sha: ~
 articles:
   articles/editing: editing.html
   articles/formatting: formatting.html
+  articles/gallery: gallery.html
   articles/large-data: large-data.html
   articles/rich-cells: rich-cells.html
+  articles/shiny: shiny.html
   articles/sort-filter: sort-filter.html
   vtabler: vtabler.html
-last_built: 2026-12-30T12:33Z
+last_built: 2026-12-30T13:33Z
 urls:
   reference: https://dreamrs.github.io/vtabler/reference
   article: https://dreamrs.github.io/vtabler/articles

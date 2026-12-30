@@ -152,7 +152,9 @@ vtable(
 
 See the article [Rich
 cells](https://dreamrs.github.io/vtabler/articles/rich-cells.html) for
-other examples.
+other examples, and the
+[gallery](https://dreamrs.github.io/vtabler/articles/gallery.html) for
+complete tables.
 
 ## Sorting and filtering
 
@@ -273,6 +275,10 @@ server <- function(input, output, session) {
 
 shinyApp(ui, server)
 ```
+
+The article [Using vtabler in
+Shiny](https://dreamrs.github.io/vtabler/articles/shiny.html) lists all
+inputs and shows a complete application.
 
 ## Large data
 
