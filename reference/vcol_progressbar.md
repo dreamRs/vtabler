@@ -9,11 +9,11 @@ vcol_progressbar(
   title = NULL,
   min = 0,
   max = NULL,
-  barType = c("default", "negative", "negative_no_axis"),
-  barColor = NULL,
-  barBgColor = NULL,
-  barHeight = NULL,
-  showBar = TRUE,
+  bar_type = c("default", "negative", "negative_no_axis"),
+  bar_color = NULL,
+  bar_bg_color = NULL,
+  bar_height = NULL,
+  show_bar = TRUE,
   style = list(),
   ...
 )
@@ -30,25 +30,25 @@ vcol_progressbar(
   Minimum and maximum values of the bar. If `max` is `NULL` (default),
   the maximum of the column is used.
 
-- barType:
+- bar_type:
 
   Type of bar: `"default"`, `"negative"` (bars start from an axis at
   zero) or `"negative_no_axis"`.
 
-- barColor:
+- bar_color:
 
   Color of the bar.
 
-- barBgColor:
+- bar_bg_color:
 
   Background color of the bar.
 
-- barHeight:
+- bar_height:
 
   Height of the bar (in pixels or as a percentage of cell height, e.g.
   `"50%"`).
 
-- showBar:
+- show_bar:
 
   Display the bar, if `FALSE` only the value is displayed.
 
@@ -59,7 +59,7 @@ vcol_progressbar(
 
 - ...:
 
-  Additional parameters, see [online
+  Additional parameters, with their JavaScript names, see [online
   documentation](https://visactor.io/vtable/option/ListTable#columns-text).
 
 ## Value
@@ -70,6 +70,7 @@ A named `list` that can be used in
 ## See also
 
 Other columns types:
+[`vcol_actions()`](https://dreamrs.github.io/vtabler/reference/vcol_actions.md),
 [`vcol_checkbox()`](https://dreamrs.github.io/vtabler/reference/vcol_checkbox.md),
 [`vcol_image()`](https://dreamrs.github.io/vtabler/reference/vcol_image.md),
 [`vcol_link()`](https://dreamrs.github.io/vtabler/reference/vcol_link.md),
@@ -83,7 +84,7 @@ library(palmerpenguins)
 vtable(
   penguins,
   columns = vcolumns(
-    body_mass_g = vcol_progressbar(title = "Body mass", barColor = "#5470c6")
+    body_mass_g = vcol_progressbar(title = "Body mass", bar_color = "#5470c6")
   )
 )
 

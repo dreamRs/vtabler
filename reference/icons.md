@@ -1,6 +1,6 @@
 # Icons in cells and headers
 
-Icons to use in the `icon` (cells) and `headerIcon` (header) arguments
+Icons to use in the `icon` (cells) and `header_icon` (header) arguments
 of
 [`vcol_props()`](https://dreamrs.github.io/vtabler/reference/vcol_props.md)
 and other columns types, or in
@@ -124,7 +124,7 @@ vtable(
   data.frame(name = c("A", "B"), value = 1:2),
   columns = vcolumns(
     name = vcol_props(icon = icon_svg(circle, color = "#5470c6", size = 12)),
-    value = vcol_props(headerIcon = icon_text("?", tooltip = "Number of items"))
+    value = vcol_props(header_icon = icon_text("?", tooltip = "Number of items"))
   )
 )
 

@@ -134,7 +134,7 @@ the original values:</p>
 <span><span class="fu"><a href="../reference/vtable.html">vtable</a></span><span class="op">(</span></span>
 <span>  <span class="va">sales</span>,</span>
 <span>  columns <span class="op">=</span> <span class="fu"><a href="../reference/vcolumns.html">vcolumns</a></span><span class="op">(</span></span>
-<span>    date <span class="op">=</span> <span class="fu"><a href="../reference/vcol_props.html">vcol_props</a></span><span class="op">(</span>format <span class="op">=</span> <span class="fu"><a href="../reference/format-values.html">format_date</a></span><span class="op">(</span>dateStyle <span class="op">=</span> <span class="st">"long"</span>, locale <span class="op">=</span> <span class="st">"en-GB"</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>    date <span class="op">=</span> <span class="fu"><a href="../reference/vcol_props.html">vcol_props</a></span><span class="op">(</span>format <span class="op">=</span> <span class="fu"><a href="../reference/format-values.html">format_date</a></span><span class="op">(</span>date_style <span class="op">=</span> <span class="st">"long"</span>, locale <span class="op">=</span> <span class="st">"en-GB"</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>    share <span class="op">=</span> <span class="fu"><a href="../reference/vcol_props.html">vcol_props</a></span><span class="op">(</span>format <span class="op">=</span> <span class="fu"><a href="../reference/format-values.html">format_percent</a></span><span class="op">(</span>digits <span class="op">=</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>    price <span class="op">=</span> <span class="fu"><a href="../reference/vcol_props.html">vcol_props</a></span><span class="op">(</span>format <span class="op">=</span> <span class="fu"><a href="../reference/format-values.html">format_currency</a></span><span class="op">(</span><span class="st">"EUR"</span>, locale <span class="op">=</span> <span class="st">"fr-FR"</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="op">)</span>,</span>
@@ -175,7 +175,7 @@ numbers in a compact way or to display a month and a year.
 <h2 id="style-of-a-column">Style of a column<a class="anchor" aria-label="anchor" href="#style-of-a-column"></a>
 </h2>
 <p><code>style</code> applies to the cells of a column and
-<code>headerStyle</code> to its header. Use
+<code>header_style</code> to its header. Use
 <code>.default_col_props</code> for properties common to all
 columns:</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
@@ -187,7 +187,7 @@ columns:</p>
 <span>    <span class="op">)</span>,</span>
 <span>    mass <span class="op">=</span> <span class="fu"><a href="../reference/vcol_props.html">vcol_props</a></span><span class="op">(</span></span>
 <span>      style <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>textAlign <span class="op">=</span> <span class="st">"right"</span>, bgColor <span class="op">=</span> <span class="st">"#F1F3F5"</span><span class="op">)</span>,</span>
-<span>      headerStyle <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>textAlign <span class="op">=</span> <span class="st">"right"</span>, bgColor <span class="op">=</span> <span class="st">"#DEE2E6"</span><span class="op">)</span></span>
+<span>      header_style <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>textAlign <span class="op">=</span> <span class="st">"right"</span>, bgColor <span class="op">=</span> <span class="st">"#DEE2E6"</span><span class="op">)</span></span>
 <span>    <span class="op">)</span>,</span>
 <span>    .default_col_props <span class="op">=</span> <span class="fu"><a href="../reference/vcol_props.html">vcol_props</a></span><span class="op">(</span>style <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>fontSize <span class="op">=</span> <span class="fl">13</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
@@ -487,7 +487,7 @@ conditional colors and a mark on margins below 10%:</p>
 <span>        fontWeight <span class="op">=</span> <span class="fu"><a href="../reference/JS.html">JS</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="va">is_total</span>, <span class="st">"bold"</span>, <span class="st">"normal"</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>        bgColor <span class="op">=</span> <span class="fu"><a href="../reference/JS.html">JS</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="va">is_total</span>, <span class="st">"#F1F3F5"</span>, <span class="st">"#FFFFFF"</span><span class="op">)</span><span class="op">)</span></span>
 <span>      <span class="op">)</span>,</span>
-<span>      headerStyle <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>textAlign <span class="op">=</span> <span class="st">"center"</span><span class="op">)</span></span>
+<span>      header_style <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>textAlign <span class="op">=</span> <span class="st">"center"</span><span class="op">)</span></span>
 <span>    <span class="op">)</span>,</span>
 <span>    .groups <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>Revenue <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"revenue_2023"</span>, <span class="st">"revenue_2024"</span>, <span class="st">"variation"</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="op">)</span>,</span>

@@ -9,13 +9,15 @@ vcol_props(
   title = NULL,
   sort = NULL,
   width = NULL,
-  maxWidth = NULL,
-  minWidth = NULL,
+  max_width = NULL,
+  min_width = NULL,
   format = NULL,
   editor = NULL,
   filter = NULL,
   icon = NULL,
-  headerIcon = NULL,
+  header_icon = NULL,
+  style = NULL,
+  header_style = NULL,
   ...
 )
 ```
@@ -39,11 +41,11 @@ vcol_props(
   text. If a percentage is specified, the current column width will be
   adjusted according to the total table width.
 
-- maxWidth:
+- max_width:
 
   Limit the maximum column width of this column.
 
-- minWidth:
+- min_width:
 
   Limit the minimum column width of this column.
 
@@ -66,15 +68,24 @@ vcol_props(
   Use `FALSE` to disable the filter of a column when
   `vtable(column_filters = TRUE)`.
 
-- icon, headerIcon:
+- icon, header_icon:
 
   Icon(s) displayed in cells or in the header of the column: an icon or
   a (named) list of icons, see
   [`icon_svg()`](https://dreamrs.github.io/vtabler/reference/icons.md).
 
+- style, header_style:
+
+  Style of cells and of the header: a `list` of properties with their
+  JavaScript names (`color`, `bgColor`, `fontWeight`, `textAlign`, ...),
+  which can be functions written with
+  [`JS()`](https://dreamrs.github.io/vtabler/reference/JS.md), see
+  [online
+  documentation](https://visactor.io/vtable/option/ListTable-columns-text#style).
+
 - ...:
 
-  Additional parameters, see [online
+  Additional parameters, with their JavaScript names, see [online
   documentation](https://visactor.io/vtable/option/ListTable#columns-text).
 
 ## Value

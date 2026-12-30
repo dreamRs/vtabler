@@ -96,10 +96,10 @@ Use them with the <code>format</code> argument of <code><a href="vcol_props.html
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">format_date</span><span class="op">(</span></span>
-<span>  dateStyle <span class="op">=</span> <span class="st">"medium"</span>,</span>
-<span>  timeStyle <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  date_style <span class="op">=</span> <span class="st">"medium"</span>,</span>
+<span>  time_style <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  locale <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  timeZone <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  time_zone <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  na <span class="op">=</span> <span class="st">""</span>,</span>
 <span>  options <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
@@ -135,12 +135,12 @@ e.g. <code>list(notation = "compact")</code> or <code>list(weekday = "long")</co
 <dd><p>Currency code, e.g. <code>"EUR"</code> or <code>"USD"</code> (for <code>format_currency()</code>).</p></dd>
 
 
-<dt id="arg-datestyle-timestyle">dateStyle, timeStyle<a class="anchor" aria-label="anchor" href="#arg-datestyle-timestyle"></a></dt>
+<dt id="arg-date-style-time-style">date_style, time_style<a class="anchor" aria-label="anchor" href="#arg-date-style-time-style"></a></dt>
 <dd><p>Style for date and time parts: <code>"full"</code>, <code>"long"</code>, <code>"medium"</code>
-or <code>"short"</code>. Use <code>timeStyle = NULL</code> to display only the date (default).</p></dd>
+or <code>"short"</code>. Use <code>time_style = NULL</code> to display only the date (default).</p></dd>
 
 
-<dt id="arg-timezone">timeZone<a class="anchor" aria-label="anchor" href="#arg-timezone"></a></dt>
+<dt id="arg-time-zone">time_zone<a class="anchor" aria-label="anchor" href="#arg-time-zone"></a></dt>
 <dd><p>Time zone used to display date-times, e.g. <code>"Europe/Paris"</code>.
 If <code>NULL</code>, dates (<code>Date</code>) are displayed in UTC (so that the day does not change)
 and date-times (<code>POSIXct</code>) in the browser time zone.</p></dd>
@@ -172,7 +172,7 @@ and date-times (<code>POSIXct</code>) in the browser time zone.</p></dd>
 <span class="r-in"><span><span class="fu"><a href="vtable.html">vtable</a></span><span class="op">(</span></span></span>
 <span class="r-in"><span>  <span class="va">data</span>,</span></span>
 <span class="r-in"><span>  columns <span class="op">=</span> <span class="fu"><a href="vcolumns.html">vcolumns</a></span><span class="op">(</span></span></span>
-<span class="r-in"><span>    date <span class="op">=</span> <span class="fu"><a href="vcol_props.html">vcol_props</a></span><span class="op">(</span>format <span class="op">=</span> <span class="fu">format_date</span><span class="op">(</span>dateStyle <span class="op">=</span> <span class="st">"long"</span>, locale <span class="op">=</span> <span class="st">"fr-FR"</span><span class="op">)</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>    date <span class="op">=</span> <span class="fu"><a href="vcol_props.html">vcol_props</a></span><span class="op">(</span>format <span class="op">=</span> <span class="fu">format_date</span><span class="op">(</span>date_style <span class="op">=</span> <span class="st">"long"</span>, locale <span class="op">=</span> <span class="st">"fr-FR"</span><span class="op">)</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>    share <span class="op">=</span> <span class="fu"><a href="vcol_props.html">vcol_props</a></span><span class="op">(</span>format <span class="op">=</span> <span class="fu">format_percent</span><span class="op">(</span>digits <span class="op">=</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>    price <span class="op">=</span> <span class="fu"><a href="vcol_props.html">vcol_props</a></span><span class="op">(</span>format <span class="op">=</span> <span class="fu">format_currency</span><span class="op">(</span><span class="st">"EUR"</span>, locale <span class="op">=</span> <span class="st">"fr-FR"</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span>  <span class="op">)</span></span></span>

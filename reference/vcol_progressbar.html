@@ -61,11 +61,11 @@
 <span>  title <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  min <span class="op">=</span> <span class="fl">0</span>,</span>
 <span>  max <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  barType <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"default"</span>, <span class="st">"negative"</span>, <span class="st">"negative_no_axis"</span><span class="op">)</span>,</span>
-<span>  barColor <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  barBgColor <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  barHeight <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  showBar <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  bar_type <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"default"</span>, <span class="st">"negative"</span>, <span class="st">"negative_no_axis"</span><span class="op">)</span>,</span>
+<span>  bar_color <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  bar_bg_color <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  bar_height <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  show_bar <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  style <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span></code></pre></div>
@@ -84,24 +84,24 @@
 the maximum of the column is used.</p></dd>
 
 
-<dt id="arg-bartype">barType<a class="anchor" aria-label="anchor" href="#arg-bartype"></a></dt>
+<dt id="arg-bar-type">bar_type<a class="anchor" aria-label="anchor" href="#arg-bar-type"></a></dt>
 <dd><p>Type of bar: <code>"default"</code>, <code>"negative"</code> (bars start from an axis at zero)
 or <code>"negative_no_axis"</code>.</p></dd>
 
 
-<dt id="arg-barcolor">barColor<a class="anchor" aria-label="anchor" href="#arg-barcolor"></a></dt>
+<dt id="arg-bar-color">bar_color<a class="anchor" aria-label="anchor" href="#arg-bar-color"></a></dt>
 <dd><p>Color of the bar.</p></dd>
 
 
-<dt id="arg-barbgcolor">barBgColor<a class="anchor" aria-label="anchor" href="#arg-barbgcolor"></a></dt>
+<dt id="arg-bar-bg-color">bar_bg_color<a class="anchor" aria-label="anchor" href="#arg-bar-bg-color"></a></dt>
 <dd><p>Background color of the bar.</p></dd>
 
 
-<dt id="arg-barheight">barHeight<a class="anchor" aria-label="anchor" href="#arg-barheight"></a></dt>
+<dt id="arg-bar-height">bar_height<a class="anchor" aria-label="anchor" href="#arg-bar-height"></a></dt>
 <dd><p>Height of the bar (in pixels or as a percentage of cell height, e.g. <code>"50%"</code>).</p></dd>
 
 
-<dt id="arg-showbar">showBar<a class="anchor" aria-label="anchor" href="#arg-showbar"></a></dt>
+<dt id="arg-show-bar">show_bar<a class="anchor" aria-label="anchor" href="#arg-show-bar"></a></dt>
 <dd><p>Display the bar, if <code>FALSE</code> only the value is displayed.</p></dd>
 
 
@@ -110,7 +110,7 @@ or <code>"negative_no_axis"</code>.</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
-<dd><p>Additional parameters, see <a href="https://visactor.io/vtable/option/ListTable#columns-text" class="external-link">online documentation</a>.</p></dd>
+<dd><p>Additional parameters, with their JavaScript names, see <a href="https://visactor.io/vtable/option/ListTable#columns-text" class="external-link">online documentation</a>.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -120,6 +120,7 @@ or <code>"negative_no_axis"</code>.</p></dd>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index"><p>Other columns types:
+<code><a href="vcol_actions.html">vcol_actions()</a></code>,
 <code><a href="vcol_checkbox.html">vcol_checkbox()</a></code>,
 <code><a href="vcol_image.html">vcol_image()</a></code>,
 <code><a href="vcol_link.html">vcol_link()</a></code>,
@@ -133,7 +134,7 @@ or <code>"negative_no_axis"</code>.</p></dd>
 <span class="r-in"><span><span class="fu"><a href="vtable.html">vtable</a></span><span class="op">(</span></span></span>
 <span class="r-in"><span>  <span class="va">penguins</span>,</span></span>
 <span class="r-in"><span>  columns <span class="op">=</span> <span class="fu"><a href="vcolumns.html">vcolumns</a></span><span class="op">(</span></span></span>
-<span class="r-in"><span>    body_mass_g <span class="op">=</span> <span class="fu">vcol_progressbar</span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Body mass"</span>, barColor <span class="op">=</span> <span class="st">"#5470c6"</span><span class="op">)</span></span></span>
+<span class="r-in"><span>    body_mass_g <span class="op">=</span> <span class="fu">vcol_progressbar</span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Body mass"</span>, bar_color <span class="op">=</span> <span class="st">"#5470c6"</span><span class="op">)</span></span></span>
 <span class="r-in"><span>  <span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <div id="htmlwidget-1834a22cd196f3aa03a1" style="width:700px;height:432.632880098888px;" class="vtable html-widget"></div>

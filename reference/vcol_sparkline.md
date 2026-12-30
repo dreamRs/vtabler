@@ -9,7 +9,7 @@ numeric vectors.
 vcol_sparkline(
   title = NULL,
   color = NULL,
-  lineWidth = 2,
+  line_width = 2,
   smooth = FALSE,
   points = c("none", "all", "isolatedPoint"),
   domain = NULL,
@@ -28,7 +28,7 @@ vcol_sparkline(
 
   Color of the line.
 
-- lineWidth:
+- line_width:
 
   Width of the line.
 
@@ -55,7 +55,7 @@ vcol_sparkline(
 
 - ...:
 
-  Additional parameters, see [online
+  Additional parameters, with their JavaScript names, see [online
   documentation](https://visactor.io/vtable/option/ListTable#columns-text).
 
 ## Value
@@ -66,6 +66,7 @@ A named `list` that can be used in
 ## See also
 
 Other columns types:
+[`vcol_actions()`](https://dreamrs.github.io/vtabler/reference/vcol_actions.md),
 [`vcol_checkbox()`](https://dreamrs.github.io/vtabler/reference/vcol_checkbox.md),
 [`vcol_image()`](https://dreamrs.github.io/vtabler/reference/vcol_image.md),
 [`vcol_link()`](https://dreamrs.github.io/vtabler/reference/vcol_link.md),

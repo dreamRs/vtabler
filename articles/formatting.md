@@ -66,7 +66,7 @@ sales <- data.frame(
 vtable(
   sales,
   columns = vcolumns(
-    date = vcol_props(format = format_date(dateStyle = "long", locale = "en-GB")),
+    date = vcol_props(format = format_date(date_style = "long", locale = "en-GB")),
     share = vcol_props(format = format_percent(digits = 1)),
     price = vcol_props(format = format_currency("EUR", locale = "fr-FR"))
   ),
@@ -109,7 +109,7 @@ vtable(
 
 ## Style of a column
 
-`style` applies to the cells of a column and `headerStyle` to its
+`style` applies to the cells of a column and `header_style` to its
 header. Use `.default_col_props` for properties common to all columns:
 
 ``` r
@@ -122,7 +122,7 @@ vtable(
     ),
     mass = vcol_props(
       style = list(textAlign = "right", bgColor = "#F1F3F5"),
-      headerStyle = list(textAlign = "right", bgColor = "#DEE2E6")
+      header_style = list(textAlign = "right", bgColor = "#DEE2E6")
     ),
     .default_col_props = vcol_props(style = list(fontSize = 13))
   )
@@ -422,7 +422,7 @@ vtable(
         fontWeight = JS(sprintf(is_total, "bold", "normal")),
         bgColor = JS(sprintf(is_total, "#F1F3F5", "#FFFFFF"))
       ),
-      headerStyle = list(textAlign = "center")
+      header_style = list(textAlign = "center")
     ),
     .groups = list(Revenue = c("revenue_2023", "revenue_2024", "variation"))
   ),

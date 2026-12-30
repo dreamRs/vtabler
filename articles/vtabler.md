@@ -30,7 +30,7 @@ body cells content, ignoring the width property settings).
 
 ``` r
 
-vtable(penguins, widthMode = "autoWidth")
+vtable(penguins, width_mode = "autoWidth")
 ```
 
 ### Column configuration
@@ -77,6 +77,29 @@ vtable(
   columns = vcolumns(
     species = vcol_props(title = "Species"),
     .default_col_props = vcol_props(style = list(textAlign = "center"))
+  )
+)
+```
+
+### Options of VTable
+
+Arguments of functions are written in snake case (`frozen_col_count`,
+`header_style`). Other options of VTable can be used with their
+JavaScript names: those of
+[`ListTable`](https://visactor.io/vtable/option/ListTable) in
+[`vtable()`](https://dreamrs.github.io/vtabler/reference/vtable.md),
+those of columns in
+[`vcol_props()`](https://dreamrs.github.io/vtabler/reference/vcol_props.md),
+and properties in lists such as `style`:
+
+``` r
+
+vtable(
+  penguins,
+  frozen_col_count = 1,           # argument of vtable()
+  defaultHeaderRowHeight = 60,    # option of VTable
+  columns = vcolumns(
+    species = vcol_props(header_style = list(bgColor = "#D0EBFF"))
   )
 )
 ```
@@ -144,8 +167,8 @@ vtable(
   penguins[, c("species", "island", "body_mass_g", "year")],
   columns = vcolumns(
     species = vcol_link(template = "https://en.wikipedia.org/wiki/{species}_penguin"),
-    body_mass_g = vcol_progressbar(title = "Body mass", barColor = "#5470c6"),
-    year = vcol_props(headerIcon = icon_text("?", tooltip = "Year of the study"))
+    body_mass_g = vcol_progressbar(title = "Body mass", bar_color = "#5470c6"),
+    year = vcol_props(header_icon = icon_text("?", tooltip = "Year of the study"))
   )
 )
 ```
@@ -161,7 +184,7 @@ complete tables.
 Tables are sortable by default, use `sort = FALSE` in
 [`vtable()`](https://dreamrs.github.io/vtabler/reference/vtable.md) or
 [`vcol_props()`](https://dreamrs.github.io/vtabler/reference/vcol_props.md)
-to disable it, and `sortState` to define the initial order. With
+to disable it, and `sort_state` to define the initial order. With
 `column_filters = TRUE`, an icon in headers opens a filter adapted to
 the type of each column:
 
@@ -169,7 +192,7 @@ the type of each column:
 
 vtable(
   penguins[, c("species", "island", "bill_length_mm", "sex")],
-  sortState = list(field = "bill_length_mm", order = "desc"),
+  sort_state = list(field = "bill_length_mm", order = "desc"),
   column_filters = TRUE
 )
 ```

@@ -31,7 +31,7 @@ vcol_link(title = NULL, template = NULL, target = "_blank", ...)
 
 - ...:
 
-  Additional parameters, see [online
+  Additional parameters, with their JavaScript names, see [online
   documentation](https://visactor.io/vtable/option/ListTable#columns-text).
 
 ## Value
@@ -42,6 +42,7 @@ A named `list` that can be used in
 ## See also
 
 Other columns types:
+[`vcol_actions()`](https://dreamrs.github.io/vtabler/reference/vcol_actions.md),
 [`vcol_checkbox()`](https://dreamrs.github.io/vtabler/reference/vcol_checkbox.md),
 [`vcol_image()`](https://dreamrs.github.io/vtabler/reference/vcol_image.md),
 [`vcol_progressbar()`](https://dreamrs.github.io/vtabler/reference/vcol_progressbar.md),

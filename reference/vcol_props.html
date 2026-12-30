@@ -61,13 +61,15 @@
 <span>  title <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  sort <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  width <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  maxWidth <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  minWidth <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  max_width <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  min_width <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  format <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  editor <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  filter <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  icon <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  headerIcon <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  header_icon <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  style <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  header_style <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -90,11 +92,11 @@ If 'auto' is specified, the column width will be automatically adjusted accordin
 If a percentage is specified, the current column width will be adjusted according to the total table width.</p></dd>
 
 
-<dt id="arg-maxwidth">maxWidth<a class="anchor" aria-label="anchor" href="#arg-maxwidth"></a></dt>
+<dt id="arg-max-width">max_width<a class="anchor" aria-label="anchor" href="#arg-max-width"></a></dt>
 <dd><p>Limit the maximum column width of this column.</p></dd>
 
 
-<dt id="arg-minwidth">minWidth<a class="anchor" aria-label="anchor" href="#arg-minwidth"></a></dt>
+<dt id="arg-min-width">min_width<a class="anchor" aria-label="anchor" href="#arg-min-width"></a></dt>
 <dd><p>Limit the minimum column width of this column.</p></dd>
 
 
@@ -111,13 +113,19 @@ If a percentage is specified, the current column width will be adjusted accordin
 Use <code>FALSE</code> to disable the filter of a column when <code>vtable(column_filters = TRUE)</code>.</p></dd>
 
 
-<dt id="arg-icon-headericon">icon, headerIcon<a class="anchor" aria-label="anchor" href="#arg-icon-headericon"></a></dt>
+<dt id="arg-icon-header-icon">icon, header_icon<a class="anchor" aria-label="anchor" href="#arg-icon-header-icon"></a></dt>
 <dd><p>Icon(s) displayed in cells or in the header of the column: an icon or a (named) list of icons,
 see <code><a href="icons.html">icon_svg()</a></code>.</p></dd>
 
 
+<dt id="arg-style-header-style">style, header_style<a class="anchor" aria-label="anchor" href="#arg-style-header-style"></a></dt>
+<dd><p>Style of cells and of the header: a <code>list</code> of properties with their JavaScript names
+(<code>color</code>, <code>bgColor</code>, <code>fontWeight</code>, <code>textAlign</code>, ...), which can be functions written with <code><a href="JS.html">JS()</a></code>,
+see <a href="https://visactor.io/vtable/option/ListTable-columns-text#style" class="external-link">online documentation</a>.</p></dd>
+
+
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
-<dd><p>Additional parameters, see <a href="https://visactor.io/vtable/option/ListTable#columns-text" class="external-link">online documentation</a>.</p></dd>
+<dd><p>Additional parameters, with their JavaScript names, see <a href="https://visactor.io/vtable/option/ListTable#columns-text" class="external-link">online documentation</a>.</p></dd>
 
 </dl></div>
     <div class="section level2">

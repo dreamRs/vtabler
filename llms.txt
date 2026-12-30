@@ -37,7 +37,7 @@ vtable(
     island = vcol_props(title = "Island"),
     bill_length_mm = vcol_props(title = "Bill length", format = format_number(digits = 1, suffix = " mm")),
     flipper_length_mm = vcol_props(title = "Flipper", format = format_number(suffix = " mm")),
-    body_mass_g = vcol_progressbar(title = "Body mass", min = 2500, max = 6500, barColor = "#5470c6"),
+    body_mass_g = vcol_progressbar(title = "Body mass", min = 2500, max = 6500, bar_color = "#5470c6"),
     .include_all_columns = FALSE
   ),
   selection = "checkbox",

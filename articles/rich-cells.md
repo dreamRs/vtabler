@@ -28,19 +28,19 @@ states <- data.frame(
 vtable(
   states,
   columns = vcolumns(
-    population = vcol_progressbar(format = format_number(locale = "en-US"), barColor = "#5470C6"),
+    population = vcol_progressbar(format = format_number(locale = "en-US"), bar_color = "#5470C6"),
     illiteracy = vcol_progressbar(
       max = 0.03,
       format = format_percent(digits = 1, locale = "en-US"),
-      barColor = "#FFD8A8",
-      barBgColor = "#FFF4E6",
-      barHeight = "100%"
+      bar_color = "#FFD8A8",
+      bar_bg_color = "#FFF4E6",
+      bar_height = "100%"
     )
   )
 )
 ```
 
-With `barType = "negative"`, bars start from an axis at zero, with a
+With `bar_type = "negative"`, bars start from an axis at zero, with a
 color for positive values and another for negative ones:
 
 ``` r
@@ -54,8 +54,8 @@ vtable(
   columns = vcolumns(
     variation = vcol_progressbar(
       min = -40, max = 40,
-      barType = "negative",
-      barHeight = "60%",
+      bar_type = "negative",
+      bar_height = "60%",
       style = list(barPositiveColor = "#8CE99A", barNegativeColor = "#FFA8A8")
     )
   ),
@@ -125,7 +125,7 @@ vtable(
 
 [`vcol_image()`](https://dreamrs.github.io/vtabler/reference/vcol_image.md)
 displays images from URLs or data URIs. Click an image to enlarge it.
-Increase the height of rows with `defaultRowHeight`:
+Increase the height of rows with `default_row_height`:
 
 ``` r
 
@@ -151,7 +151,7 @@ countries <- data.frame(
 vtable(
   countries,
   columns = vcolumns(flag = vcol_image(title = "Flag")),
-  defaultRowHeight = 60,
+  default_row_height = 60,
   height = 305
 )
 ```
@@ -177,7 +177,7 @@ vtable(
 ## Icons
 
 Icons are displayed next to the content of cells or headers, with the
-arguments `icon` and `headerIcon` of all columns functions. Three
+arguments `icon` and `header_icon` of all columns functions. Three
 functions create them:
 
 - [`icon_svg()`](https://dreamrs.github.io/vtabler/reference/icons.md):
@@ -219,7 +219,7 @@ vtable(
     photo = vcol_props(hide = TRUE),
     name = vcol_props(icon = icon_image("photo", shape = "circle")),
     email = vcol_props(icon = icon_svg(mail, color = "#868E96", size = 16)),
-    score = vcol_props(headerIcon = icon_text("?", tooltip = "Out of 100"))
+    score = vcol_props(header_icon = icon_text("?", tooltip = "Out of 100"))
   ),
   height = 170
 )

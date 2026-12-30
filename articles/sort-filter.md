@@ -43,13 +43,13 @@ vtable(
 )
 ```
 
-`sortState` defines the initial order, with one or several variables:
+`sort_state` defines the initial order, with one or several variables:
 
 ``` r
 
 vtable(
   peng,
-  sortState = list(
+  sort_state = list(
     list(field = "species", order = "desc"),
     list(field = "mass", order = "desc")
   )
@@ -79,7 +79,7 @@ vtable(
       )
     )
   ),
-  sortState = list(field = "priority", order = "desc"),
+  sort_state = list(field = "priority", order = "desc"),
   height = 210
 )
 ```
@@ -140,20 +140,20 @@ vtable(
 
 ## Grouping rows
 
-`groupBy` groups rows by one or several variables. Groups can be
+`group_by` groups rows by one or several variables. Groups can be
 collapsed with the arrow of their title:
 
 ``` r
 
-vtable(peng, groupBy = "species")
+vtable(peng, group_by = "species")
 ```
 
-With `enableTreeStickCell = TRUE`, the title of the current group stays
-visible when scrolling:
+With `enable_tree_stick_cell = TRUE`, the title of the current group
+stays visible when scrolling:
 
 ``` r
 
-vtable(peng, groupBy = c("species", "island"), enableTreeStickCell = TRUE)
+vtable(peng, group_by = c("species", "island"), enable_tree_stick_cell = TRUE)
 ```
 
 ## Selecting rows
@@ -169,13 +169,13 @@ vtable(peng, selection = "checkbox")
 ## Freezing columns
 
 Keep the first columns visible when scrolling horizontally with
-`frozenColCount`, and the last ones with `rightFrozenColCount`:
+`frozen_col_count`, and the last ones with `right_frozen_col_count`:
 
 ``` r
 
 vtable(
   penguins,
-  frozenColCount = 1,
+  frozen_col_count = 1,
   columns = vcolumns(.default_col_props = vcol_props(width = 180))
 )
 ```

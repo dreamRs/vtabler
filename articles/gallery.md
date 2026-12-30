@@ -90,7 +90,7 @@ vtable(
     lost = vcol_props(title = "L", width = 45),
     points = vcol_props(title = "Pts", width = 55, style = list(fontWeight = "bold")),
     progress = vcol_sparkline(title = "Progress", width = 120, color = "#1864AB", domain = c(0, 54)),
-    form = vcol_image(title = "Last 5", width = 150, clickToPreview = FALSE),
+    form = vcol_image(title = "Last 5", width = 150, click_to_preview = FALSE),
     badge = vcol_props(hide = TRUE)
   ),
   theme = vtable_theme("simplify", stripe_color = NA),
@@ -135,11 +135,11 @@ vtable(
       format = format_percent(digits = 2, locale = "en-US", options = list(signDisplay = "always")),
       style = list(color = JS("args => args.dataValue < 0 ? '#FF8787' : '#69DB7C'"))
     ),
-    trend = vcol_sparkline(title = "Last 60 days", width = 170, color = "#74C0FC", lineWidth = 1.5),
+    trend = vcol_sparkline(title = "Last 60 days", width = 170, color = "#74C0FC", line_width = 1.5),
     value = vcol_progressbar(
       title = "Value", width = 150,
       format = format_currency("USD", digits = 0, locale = "en-US"),
-      barColor = "#FFD43B", barBgColor = "#343A40", barHeight = 4
+      bar_color = "#FFD43B", bar_bg_color = "#343A40", bar_height = 4
     ),
     arrow = vcol_props(hide = TRUE)
   ),
@@ -150,7 +150,7 @@ vtable(
     border_color = "#343A40", accent = "#FFD43B",
     font_family = "Arial, sans-serif"
   ),
-  sortState = list(field = "value", order = "desc"),
+  sort_state = list(field = "value", order = "desc"),
   height = 375
 )
 ```
@@ -199,7 +199,7 @@ trash <- '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-widt
 
 vtable(
   tasks,
-  groupBy = "project",
+  group_by = "project",
   columns = vcolumns(
     project = vcol_props(hide = TRUE),
     task = vcol_props(title = "Task", width = 170, filter = filter_text(), editor = editor_input()),
@@ -209,8 +209,8 @@ vtable(
       title = "Progress", width = 120, max = 100,
       editor = editor_input(validate = "value => value >= 0 && value <= 100"),
       format = format_number(suffix = "%"),
-      barColor = JS("args => args.dataValue === 100 ? '#B2F2BB' : '#D0EBFF'"),
-      barHeight = "100%"
+      bar_color = JS("args => args.dataValue === 100 ? '#B2F2BB' : '#D0EBFF'"),
+      bar_height = "100%"
     ),
     due = vcol_props(title = "Due", width = 110, format = format_date(locale = "en-GB"), editor = editor_date()),
     actions = vcol_actions(
@@ -251,7 +251,7 @@ heat <- JS(sprintf(
 vtable(
   temperatures,
   sort = FALSE,
-  frozenColCount = 1,
+  frozen_col_count = 1,
   columns = vcolumns(
     year = vcol_props(
       title = "Year", width = 60,
@@ -262,14 +262,14 @@ vtable(
       width = 52,
       format = format_number(digits = 1, locale = "en-US"),
       style = list(bgColor = heat, textAlign = "center", padding = 4, borderColor = "#FFF"),
-      headerStyle = list(textAlign = "center", padding = 4)
+      header_style = list(textAlign = "center", padding = 4)
     ),
     .groups = list(
       Q1 = month.abb[1:3], Q2 = month.abb[4:6],
       Q3 = month.abb[7:9], Q4 = month.abb[10:12]
     )
   ),
-  defaultRowHeight = 28,
+  default_row_height = 28,
   height = 645
 )
 ```
@@ -302,7 +302,7 @@ vtable(
     amount = vcol_progressbar(
       title = "Amount", max = 500,
       format = format_currency("EUR", digits = 0, locale = "en-IE"),
-      barColor = "#74C0FC"
+      bar_color = "#74C0FC"
     ),
     paid = vcol_checkbox(title = "Paid", disable = TRUE)
   ),
